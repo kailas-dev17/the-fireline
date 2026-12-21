@@ -14,6 +14,11 @@ import {
 import { executeAdaptionAnalysis, getAdaptionStatus } from './server/adaptionClient.ts';
 import { adaptionLogStore } from './server/adaptionLogStore.ts';
 import { getRegisteredProviders, runAIAnalysis } from './server/aiAdapters.ts';
+import { envDataStore } from './server/envDataStore.ts';
+import { createEnvDataRouter } from './server/envDataRoutes.ts';
+import { createStressTestRouter } from './server/stressTestRoutes.ts';
+import { stressTestStore } from './server/stressTestStore.ts';
+import { createDecisionIntelRouter } from './server/decisionIntelRoutes.ts';
 import { experimentStore } from './server/experimentStore.ts';
 import { predictiveStore } from './server/predictiveStore.ts';
 import { stateStore } from './server/stateStore.ts';
@@ -409,6 +414,15 @@ app.post('/api/experiments', (req, res) => {
 
 // Multi-seed paired batch experiment persistence endpoints (registered before /:id)
 app.use('/api/experiments/multi-seed', createMultiSeedRouter(experimentStore));
+
+// Stage F3 Environmental Data & Offline Scenario asset endpoints
+app.use('/api/env-data', createEnvDataRouter(envDataStore));
+
+// Stage F5 Scenario Stress Testing & Robustness endpoints
+app.use('/api/stress-tests', createStressTestRouter(stressTestStore, predictiveStore));
+
+// Stage F6 Explainable Decision Intelligence read-only evidence endpoint
+app.use('/api/decision-intel', createDecisionIntelRouter(experimentStore, stressTestStore));
 
 app.delete('/api/experiments/:id', (req, res) => {
   const result = experimentStore.remove(req.params.id);

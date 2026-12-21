@@ -523,6 +523,9 @@ export function migrateUnitRecord(raw: unknown): FirefightingUnit | null {
           : 'HIGH',
       reason: typeof t.reason === 'string' ? t.reason.slice(0, 160) : 'Assigned target',
       assignedAtTick: Math.max(0, Math.round(clampFinite(t.assignedAtTick, 0, 100000, 0))),
+      ...(typeof t.initialDispatchTick === 'number' && Number.isFinite(t.initialDispatchTick)
+        ? { initialDispatchTick: Math.max(0, Math.round(clampFinite(t.initialDispatchTick, 0, 100000, 0))) }
+        : {}),
       ...(rawReassignCount > 0 ? { reassignmentCount: rawReassignCount } : {}),
       ...(prevT ? { previousTarget: prevT } : {}),
     };
@@ -595,6 +598,9 @@ export function migrateUnitRecord(raw: unknown): FirefightingUnit | null {
         : null,
     totalDistanceCells: Math.max(0, Math.round(clampFinite(obj.totalDistanceCells, 0, 1e6, 0) * 10) / 10),
     totalResourcesConsumed: Math.max(0, Math.round(clampFinite(obj.totalResourcesConsumed, 0, 1e7, 0) * 10) / 10),
+    ...(typeof obj.totalResourcesRefilled === 'number' && Number.isFinite(obj.totalResourcesRefilled)
+      ? { totalResourcesRefilled: Math.max(0, Math.round(clampFinite(obj.totalResourcesRefilled, 0, 1e7, 0) * 10) / 10) }
+      : {}),
     interventionsCount: Math.max(0, Math.round(clampFinite(obj.interventionsCount, 0, 1e6, 0))),
     suppressionsCount: Math.max(0, Math.round(clampFinite(obj.suppressionsCount, 0, 1e6, 0))),
     responseTimeTicks: Math.max(0, Math.round(clampFinite(obj.responseTimeTicks, 0, 1e6, 0))),
@@ -725,6 +731,7 @@ export function resetFleetForNewRun(
       assignedIncidentId: null,
       totalDistanceCells: 0,
       totalResourcesConsumed: 0,
+      totalResourcesRefilled: 0,
       interventionsCount: 0,
       suppressionsCount: 0,
       responseTimeTicks: 0,

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Crosshair, RotateCcw } from 'lucide-react';
+import type { CoordinationMetrics, PriorityTarget } from '../agents/types';
 import { getUnitWaterPct } from '../agents/fleetModel';
 import { unitStatusColor, unitTypeGlyph, unitTypeLabel } from '../lib/formatters';
 import type {
@@ -9,6 +10,10 @@ import type {
   SimulationGridData,
   UnitStatus,
 } from '../types/fireline';
+import {
+  buildAllocationExplanations,
+  computeWorkloadDistribution,
+} from '../visualization/operationalIntelligence';
 import { FireGridCanvas } from './FireGridCanvas';
 
 interface ResourcesViewProps {
@@ -16,6 +21,8 @@ interface ResourcesViewProps {
   riskField: Float32Array;
   params: EnvironmentalParams;
   units: FirefightingUnit[];
+  coordinationMetrics?: CoordinationMetrics | null;
+  priorityTargets?: PriorityTarget[];
   onDeployUnit: (unitId: string, target: GridPoint) => Promise<void>;
   onRecallUnit: (unitId: string) => Promise<void>;
 }
@@ -25,6 +32,8 @@ export function ResourcesView({
   riskField,
   params,
   units,
+  coordinationMetrics,
+  priorityTargets = [],
   onDeployUnit,
   onRecallUnit,
 }: ResourcesViewProps) {
@@ -81,6 +90,12 @@ export function ResourcesView({
   }
 
   const totalCrew = units.reduce((acc, u) => acc + u.crewCount, 0);
+  const workloadRows = computeWorkloadDistribution(units);
+  const explanations = buildAllocationExplanations(units, priorityTargets);
+  const totalWaterCap = units.reduce((acc, u) => acc + u.waterCapacity, 0);
+  const totalRemaining = units.reduce((acc, u) => acc + u.remainingResources, 0);
+  const totalConsumed = units.reduce((acc, u) => acc + u.totalResourcesConsumed, 0);
+  const totalRefilled = units.reduce((acc, u) => acc + (u.totalResourcesRefilled ?? 0), 0);
 
   return (
     <div className="space-y-6">
@@ -107,6 +122,57 @@ export function ResourcesView({
           <div className="text-xs text-[#98aba0]">Total Personnel</div>
           <div className="mt-2 font-mono text-2xl font-semibold text-[#e6ece8] tabular-nums">{totalCrew}</div>
           <div className="mt-1 text-xs text-[#687c71]">{counts.offline} unit(s) offline</div>
+        </div>
+      </div>
+
+      {/* Consolidated Resource Deployment Intelligence Strip (F4.5) */}
+      <div className="grid grid-cols-2 divide-y divide-[#213029] border border-[#213029] bg-[#0c1210] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
+        <div className="px-4 py-3">
+          <div className="text-[11px] text-[#98aba0]">Available Water Cap.</div>
+          <div className="mt-0.5 font-mono text-base font-semibold text-[#42b87e] tabular-nums">
+            {totalRemaining}/{totalWaterCap}
+          </div>
+          <div className="text-[10px] text-[#687c71]">units remaining in tanks</div>
+        </div>
+        <div className="px-4 py-3">
+          <div className="text-[11px] text-[#98aba0]">Cumulative Consumed</div>
+          <div className="mt-0.5 font-mono text-base font-semibold text-[#f2b154] tabular-nums">
+            {totalConsumed}
+          </div>
+          <div className="text-[10px] text-[#687c71] font-mono">
+            +{totalRefilled} refilled
+            {coordinationMetrics?.tankTurnoverRatio !== undefined
+              ? ` (${coordinationMetrics.tankTurnoverRatio.toFixed(2)}× turnover)`
+              : ''}
+          </div>
+        </div>
+        <div className="px-4 py-3">
+          <div className="text-[11px] text-[#98aba0]">Avg. Response Time</div>
+          <div className="mt-0.5 font-mono text-base font-semibold text-[#e6ece8] tabular-nums">
+            {coordinationMetrics ? `${coordinationMetrics.averageResponseTimeMin.toFixed(1)} min` : '—'}
+          </div>
+          <div className="text-[10px] text-[#687c71]">dispatch → arrival</div>
+        </div>
+        <div className="px-4 py-3">
+          <div className="text-[11px] text-[#98aba0]">Suppression Success</div>
+          <div className="mt-0.5 font-mono text-base font-semibold text-[#42b87e] tabular-nums">
+            {coordinationMetrics ? `${coordinationMetrics.successfulSuppressions} (${coordinationMetrics.successfulSuppressionRatePct.toFixed(0)}%)` : '0'}
+          </div>
+          <div className="text-[10px] text-[#687c71]">extinguished cells</div>
+        </div>
+        <div className="px-4 py-3">
+          <div className="text-[11px] text-[#98aba0]">Duplicate Assignments</div>
+          <div className="mt-0.5 font-mono text-base font-semibold text-[#e6ece8] tabular-nums">
+            {coordinationMetrics?.duplicateAssignments ?? 0}
+          </div>
+          <div className="text-[10px] text-[#687c71]">overlapping active cells</div>
+        </div>
+        <div className="px-4 py-3">
+          <div className="text-[11px] text-[#98aba0]">Unattended Threats</div>
+          <div className="mt-0.5 font-mono text-base font-semibold text-[#ef6a56] tabular-nums">
+            {coordinationMetrics?.unattendedThreats ?? 0}
+          </div>
+          <div className="text-[10px] text-[#687c71]">uncovered burning cells</div>
         </div>
       </div>
 
@@ -143,6 +209,10 @@ export function ResourcesView({
             riskField={riskField}
             params={params}
             units={units}
+            agents={units}
+            showAgentPaths
+            showPerimeter
+            enableZoomPan
             layer="fire"
             tool={deployMode ? 'deploy' : 'inspect'}
             showUnits
@@ -302,6 +372,85 @@ export function ResourcesView({
             Deployed units actively damp neighboring fuel cells inside their suppression radius during simulation steps.
             Unit positions are persisted on the backend server.
           </div>
+        </section>
+      </div>
+
+      {/* Workload Distribution & Grounded Assignment Explanations (F4.5) */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="border border-[#213029] bg-[#0f1613] p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-[#e6ece8]">Workload Distribution Across Fleet</h2>
+              <p className="text-xs text-[#687c71]">
+                Descriptive operational split (heterogeneous capacities — higher air tanker load is expected)
+              </p>
+            </div>
+            {coordinationMetrics && (
+              <span className="font-mono text-xs text-[#98aba0] tabular-nums">
+                Jain {coordinationMetrics.agentWorkloadBalancePct.toFixed(1)}%
+              </span>
+            )}
+          </div>
+          <div className="space-y-2.5">
+            {workloadRows.map((row) => (
+              <div key={row.id} className="space-y-1 text-xs">
+                <div className="flex items-center justify-between font-mono tabular-nums">
+                  <span className="font-sans text-[#e6ece8]">{row.callsign}</span>
+                  <span className="text-[#98aba0]">
+                    {row.distanceKm.toFixed(1)} km · {row.waterConsumed}u ({row.shareOfWaterPct}%) · {row.suppressions} ext.
+                  </span>
+                </div>
+                <div className="h-1.5 w-full bg-[#1a2620]">
+                  <div
+                    className="h-full bg-[#2d9e68]"
+                    style={{ width: `${Math.min(100, row.shareOfWaterPct)}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="border border-[#213029] bg-[#0f1613] p-5 space-y-3">
+          <div>
+            <h2 className="text-sm font-semibold text-[#e6ece8]">Grounded Assignment Explanations</h2>
+            <p className="text-xs text-[#687c71]">
+              Derived directly from active algorithm outputs (`assignedTarget` &amp; `priorityTargets`). No fabricated rationale.
+            </p>
+          </div>
+          {explanations.length === 0 ? (
+            <div className="border border-[#1c2822] bg-[#090e0c] p-4 text-xs text-[#687c71]">
+              No active assignments right now. Start or step the simulation to inspect live allocation decisions.
+            </div>
+          ) : (
+            <div className="divide-y divide-[#1a2620] max-h-72 overflow-auto text-xs">
+              {explanations.map((ex) => (
+                <div key={ex.agentId} className="py-2.5 space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-medium text-[#e6ece8]">
+                      {ex.callsign} → ({ex.target.x}, {ex.target.y})
+                    </span>
+                    <span className="font-mono text-[10px] text-[#42b87e]">
+                      {ex.mode === 'manual_override'
+                        ? 'Manual Override'
+                        : ex.mode === 'recon_patrol'
+                          ? 'Recon'
+                          : 'Hungarian'} · Score {ex.priorityScore}
+                    </span>
+                  </div>
+                  <div className="text-[#98aba0]">{ex.reason}</div>
+                  <div className="font-mono text-[10px] text-[#687c71] tabular-nums">
+                    Dispatched t={ex.initialDispatchTick}
+                    {ex.reassignmentCount > 0 && ex.previousTarget
+                      ? ` · Reassigned ${ex.reassignmentCount}× (from ${ex.previousTarget.x},${ex.previousTarget.y})`
+                      : ''}
+                    {ex.assetThreatBonus !== null ? ` · Asset bonus +${ex.assetThreatBonus}` : ''}
+                    {ex.remainingPathSteps > 0 ? ` · ${ex.remainingPathSteps} step(s) on A* path` : ''}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </div>

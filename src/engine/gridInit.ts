@@ -143,25 +143,36 @@ export interface MonitoredAsset {
   name: string;
   gridCell: GridPoint;
   assetType: string;
+  category?: 'settlement' | 'infrastructure' | 'operations' | 'ecological' | 'wildlife';
 }
 
+export const PRESET_ECOLOGICAL_RESERVE_POSITIONS: Record<TerrainPresetId, GridPoint> = {
+  cedar_ridge: { x: 30, y: 36 },
+  mesa_canyon: { x: 22, y: 12 },
+  delta_basin: { x: 26, y: 18 },
+};
+
 export const MONITORED_ASSETS: MonitoredAsset[] = [
-  { id: 'asset-relay', name: 'North Pine Communications Relay', gridCell: { x: 34, y: 14 }, assetType: 'Communications' },
-  { id: 'asset-wui', name: 'Oak Creek WUI Perimeter', gridCell: { x: 49, y: 46 }, assetType: 'Settlement Edge' },
-  { id: 'asset-substation', name: 'East Basin Power Substation', gridCell: { x: 52, y: 29 }, assetType: 'Grid Infrastructure' },
-  { id: 'asset-station', name: 'Ranger Outpost Station 04', gridCell: { ...PRESET_PRIMARY_STATIONS.cedar_ridge.position }, assetType: 'Operations Base' },
-  { id: 'asset-intake', name: 'Watershed Filtration Intake', gridCell: { x: 40, y: 54 }, assetType: 'Water Utility' },
+  { id: 'asset-relay', name: 'North Pine Communications Relay', gridCell: { x: 34, y: 14 }, assetType: 'Communications', category: 'infrastructure' },
+  { id: 'asset-wui', name: 'Oak Creek WUI Perimeter', gridCell: { x: 49, y: 46 }, assetType: 'Settlement Edge', category: 'settlement' },
+  { id: 'asset-substation', name: 'East Basin Power Substation', gridCell: { x: 52, y: 29 }, assetType: 'Grid Infrastructure', category: 'infrastructure' },
+  { id: 'asset-station', name: 'Ranger Outpost Station 04', gridCell: { ...PRESET_PRIMARY_STATIONS.cedar_ridge.position }, assetType: 'Operations Base', category: 'operations' },
+  { id: 'asset-intake', name: 'Watershed Filtration Intake', gridCell: { x: 40, y: 54 }, assetType: 'Water Utility', category: 'infrastructure' },
+  { id: 'asset-ecology-reserve', name: 'Old-Growth Ecological Reserve', gridCell: { ...PRESET_ECOLOGICAL_RESERVE_POSITIONS.cedar_ridge }, assetType: 'Ecological Reserve', category: 'ecological' },
+  { id: 'asset-wildlife-corridor', name: 'Sensitive Wildlife Habitat Corridor', gridCell: { x: 19, y: 46 }, assetType: 'Wildlife Habitat', category: 'wildlife' },
 ];
 
 /**
- * Returns monitored assets with only the operations base (`asset-station`) resolved
- * to the active preset's primary station coordinates. Unrelated infrastructure assets
- * and all asset IDs are preserved unchanged.
+ * Returns monitored assets with the operations base (`asset-station`) and scenario
+ * ecological reserve (`asset-ecology-reserve`) resolved to terrain-valid preset
+ * coordinates. All other asset coordinates and IDs are preserved unchanged.
  */
 export function getMonitoredAssetsForPreset(
   presetId: TerrainPresetId = 'cedar_ridge'
 ): MonitoredAsset[] {
   const primary = PRESET_PRIMARY_STATIONS[presetId] ?? PRESET_PRIMARY_STATIONS.cedar_ridge;
+  const reservePos =
+    PRESET_ECOLOGICAL_RESERVE_POSITIONS[presetId] ?? PRESET_ECOLOGICAL_RESERVE_POSITIONS.cedar_ridge;
   return MONITORED_ASSETS.map((asset) =>
     asset.id === 'asset-station'
       ? {
@@ -169,10 +180,15 @@ export function getMonitoredAssetsForPreset(
           name: presetId === 'cedar_ridge' ? asset.name : primary.name,
           gridCell: { ...primary.position },
         }
-      : {
-          ...asset,
-          gridCell: { ...asset.gridCell },
-        }
+      : asset.id === 'asset-ecology-reserve'
+        ? {
+            ...asset,
+            gridCell: { ...reservePos },
+          }
+        : {
+            ...asset,
+            gridCell: { ...asset.gridCell },
+          }
   );
 }
 

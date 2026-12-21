@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Crosshair,
   Droplets,
@@ -18,6 +18,10 @@ import {
   type SimulationLifecycleStatus,
   type SimulationMetrics,
 } from '../types/fireline';
+import {
+  classifyAgentOperationalBadge,
+  computeThreatenedAssetsIntelligence,
+} from '../visualization/operationalIntelligence';
 import { FireGridCanvas, type GridLayerMode } from './FireGridCanvas';
 
 interface MultiAgentViewProps {
@@ -42,17 +46,22 @@ interface MultiAgentViewProps {
   ) => void;
 }
 
-function statusBadgeStyle(status: FirefightingAgent['status']): string {
-  switch (status) {
+function statusBadgeStyle(agent: FirefightingAgent): string {
+  const b = classifyAgentOperationalBadge(agent);
+  switch (b.badge) {
     case 'suppressing':
       return 'text-[#ef6a56]';
+    case 'reassigned':
+      return 'text-[#fbbf24]';
     case 'en_route':
       return 'text-[#f2b154]';
     case 'cooldown':
       return 'text-[#98aba0]';
     case 'refilling':
       return 'text-[#60a5fa]';
-    case 'idle':
+    case 'recon':
+      return 'text-[#7dd3fc]';
+    case 'available':
       return 'text-[#42b87e]';
     default:
       return 'text-[#687c71]';
@@ -87,6 +96,7 @@ export function MultiAgentView({
     agentState.agents.find((a) => a.id === selectedAgentId) ?? agentState.agents[0] ?? null;
   const isRunning = lifecycle === 'running';
   const m = agentState.metrics;
+  const monitoredAssets = useMemo(() => computeThreatenedAssetsIntelligence(grid), [grid]);
 
   function handleMapClick(pt: GridPoint) {
     if (!deployMode || !selectedAgent) return;
@@ -149,12 +159,69 @@ export function MultiAgentView({
         <div className="p-4">
           <div className="text-[11px] text-[#98aba0]">Avg. Response Time</div>
           <div className="mt-1 font-mono text-xl font-semibold text-[#e6ece8] tabular-nums">
-            {m.averageResponseTimeMin}
+            {m.averageResponseTimeMin.toFixed(1)}
             <span className="ml-1 text-[11px] font-normal text-[#687c71]">min</span>
           </div>
           <div className="text-[11px] font-mono text-[#687c71] tabular-nums">
             {formatSimDuration(metrics.elapsedMinutes)} elapsed
           </div>
+        </div>
+      </div>
+
+      {/* Coordination & Resource Efficiency Metrics Strip */}
+      <div className="grid grid-cols-2 divide-y divide-[#213029] border border-[#213029] bg-[#0c1210] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
+        <div className="px-4 py-3">
+          <div className="text-[11px] text-[#98aba0]">Resource Utilisation</div>
+          <div className="mt-0.5 font-mono text-base font-semibold text-[#f2b154] tabular-nums">
+            {m.resourceUtilizationPct.toFixed(1)}
+            <span className="ml-0.5 text-[11px] font-normal text-[#687c71]">%</span>
+          </div>
+          <div className="text-[10px] text-[#687c71]">
+            incl. refills{m.tankTurnoverRatio !== undefined ? ` · ${m.tankTurnoverRatio.toFixed(2)}× turnover` : ''}
+          </div>
+        </div>
+
+        <div className="px-4 py-3">
+          <div className="text-[11px] text-[#98aba0]">Suppression Success Rate</div>
+          <div className="mt-0.5 font-mono text-base font-semibold text-[#42b87e] tabular-nums">
+            {m.successfulSuppressionRatePct.toFixed(1)}
+            <span className="ml-0.5 text-[11px] font-normal text-[#687c71]">%</span>
+          </div>
+          <div className="text-[10px] text-[#687c71]">extinguishing interventions</div>
+        </div>
+
+        <div className="px-4 py-3">
+          <div className="text-[11px] text-[#98aba0]">Duplicate Assignments</div>
+          <div className="mt-0.5 font-mono text-base font-semibold text-[#e6ece8] tabular-nums">
+            {m.duplicateAssignments}
+          </div>
+          <div className="text-[10px] text-[#687c71]">active cell overlaps now</div>
+        </div>
+
+        <div className="px-4 py-3">
+          <div className="text-[11px] text-[#98aba0]">Unattended Threats</div>
+          <div className="mt-0.5 font-mono text-base font-semibold text-[#ef6a56] tabular-nums">
+            {m.unattendedThreats}
+          </div>
+          <div className="text-[10px] text-[#687c71]">uncovered burning cells</div>
+        </div>
+
+        <div className="px-4 py-3">
+          <div className="text-[11px] text-[#98aba0]">Workload Balance</div>
+          <div className="mt-0.5 font-mono text-base font-semibold text-[#e6ece8] tabular-nums">
+            {m.agentWorkloadBalancePct.toFixed(1)}
+            <span className="ml-0.5 text-[11px] font-normal text-[#687c71]">%</span>
+          </div>
+          <div className="text-[10px] text-[#687c71]">Jain fairness across units</div>
+        </div>
+
+        <div className="px-4 py-3">
+          <div className="text-[11px] text-[#98aba0]">Allocation Efficiency</div>
+          <div className="mt-0.5 font-mono text-base font-semibold text-[#84d8ad] tabular-nums">
+            {m.resourceAllocationEfficiency.toFixed(2)}
+            <span className="ml-1 text-[10px] font-normal text-[#687c71]">cells/100u</span>
+          </div>
+          <div className="text-[10px] text-[#687c71]">extinguished per 100 water</div>
         </div>
       </div>
 
@@ -297,8 +364,12 @@ export function MultiAgentView({
             units={agentState.agents}
             agents={agentState.agents}
             priorityTargets={agentState.priorityTargets}
+            monitoredAssets={monitoredAssets}
             showAgentPaths={showPaths}
             showPriorityTargets={showTargets}
+            showPerimeter
+            showAssets
+            enableZoomPan
             layer={layer}
             tool={deployMode ? 'deploy' : 'inspect'}
             showUnits
@@ -358,8 +429,8 @@ export function MultiAgentView({
                           </div>
                         </td>
                         <td className="px-3 py-2.5">
-                          <div className={`font-medium capitalize ${statusBadgeStyle(a.status)}`}>
-                            {a.status.replace('_', ' ')}
+                          <div className={`font-medium ${statusBadgeStyle(a)}`}>
+                            {classifyAgentOperationalBadge(a).label}
                           </div>
                           {a.cooldownRemaining > 0 && (
                             <div className="font-mono text-[10px] text-[#687c71]">
@@ -410,7 +481,12 @@ export function MultiAgentView({
                   </h3>
                   <p className="text-[11px] text-[#687c71]">
                     {selectedAgent.assignedTarget
-                      ? `${selectedAgent.assignedTarget.reason} · ${selectedAgent.manualOverride ? 'Manual Override' : 'Autonomous'}`
+                      ? `${selectedAgent.assignedTarget.reason} · ${selectedAgent.manualOverride ? 'Manual Override' : 'Autonomous'}${
+                          (selectedAgent.assignedTarget.reassignmentCount ?? 0) > 0 &&
+                          selectedAgent.assignedTarget.previousTarget
+                            ? ` · Reassigned ${selectedAgent.assignedTarget.reassignmentCount}× (prev ${selectedAgent.assignedTarget.previousTarget.x},${selectedAgent.assignedTarget.previousTarget.y})`
+                            : ''
+                        } · Dispatched t=${selectedAgent.assignedTarget.initialDispatchTick ?? selectedAgent.assignedTarget.assignedAtTick}`
                       : 'No target currently assigned'}
                   </p>
                 </div>

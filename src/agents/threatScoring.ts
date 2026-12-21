@@ -15,7 +15,9 @@ export const ASSET_TYPE_CRITICALITY: Record<string, number> = {
   'Settlement Edge': 1.0,
   'Operations Base': 0.95,
   'Grid Infrastructure': 0.9,
+  'Ecological Reserve': 0.88,
   'Water Utility': 0.85,
+  'Wildlife Habitat': 0.82,
   'Communications': 0.8,
 };
 
@@ -38,6 +40,7 @@ export interface PrecomputedAssetNode {
   y: number;
   criticality: number;
   localRiskNorm: number;
+  isEcological: boolean;
 }
 
 export interface ThreatEvaluationContext {
@@ -56,6 +59,7 @@ export interface BurningCellThreat {
   fuelScore: number;            // [0, 22]
   assetScore: number;           // [0, 30]
   assetThreatBonus: number;     // [0, 20]
+  ecologicalThreatBonus: number;// [0, 20]
   escapeProb: number;           // [0, 1]
   expectedEdgeIgnitions: number;
   unburnedNeighborCount: number;
@@ -107,6 +111,11 @@ export function createThreatEvaluationContext(
       y: a.gridCell.y,
       criticality: ASSET_TYPE_CRITICALITY[a.assetType] ?? 0.8,
       localRiskNorm: Math.max(0, Math.min(1, localRisk / 100)),
+      isEcological:
+        a.category === 'ecological' ||
+        a.category === 'wildlife' ||
+        a.assetType === 'Ecological Reserve' ||
+        a.assetType === 'Wildlife Habitat',
     };
   });
 
@@ -204,8 +213,10 @@ export function evaluateBurningCellThreat(
     fuelScore = 14 * downwindFuelContinuity + 4 * exposureRatio + 4 * persistenceRatio;
   }
 
-  // 3. Monitored infrastructure threat (distance, downwind direction, local risk, escape prob)
+  // 3. Monitored settlement, critical infrastructure & ecological/wildlife threat
   let maxAssetThreat = 0;
+  let maxEcologicalThreat = 0;
+  let maxSettlementInfraThreat = 0;
   let sumAssetThreat = 0;
   let nearestAssetDist = Infinity;
 
@@ -234,6 +245,11 @@ export function evaluateBurningCellThreat(
       asset.criticality * distDecay * (dirFactor / 1.45) * spreadActivity
     );
     if (threat > maxAssetThreat) maxAssetThreat = threat;
+    if (asset.isEcological && threat > maxEcologicalThreat) {
+      maxEcologicalThreat = threat;
+    } else if (!asset.isEcological && threat > maxSettlementInfraThreat) {
+      maxSettlementInfraThreat = threat;
+    }
     sumAssetThreat += threat;
   }
 
@@ -242,6 +258,7 @@ export function evaluateBurningCellThreat(
     30 * (0.75 * maxAssetThreat + 0.25 * Math.min(1, sumAssetThreat))
   );
   const assetThreatBonus = Math.round(assetScore * (20 / 30));
+  const ecologicalThreatBonus = Math.round(Math.min(1, maxEcologicalThreat) * 20);
 
   const rawThreatScore = Math.max(
     0,
@@ -254,9 +271,15 @@ export function evaluateBurningCellThreat(
   if (unburnedNeighborCount === 0) {
     reason = 'Interior burning cell (contained by burn scar)';
   } else if (assetThreatBonus >= 8 && escapeProb >= 0.35) {
-    reason = 'High-spread front threatening monitored infrastructure';
+    reason =
+      maxEcologicalThreat > maxSettlementInfraThreat
+        ? 'High-spread front threatening ecological & wildlife reserve'
+        : 'High-spread front threatening settlement / critical infrastructure';
   } else if (assetThreatBonus >= 8) {
-    reason = 'Active fire near monitored infrastructure';
+    reason =
+      maxEcologicalThreat > maxSettlementInfraThreat
+        ? 'Active fire near ecological / wildlife-sensitive zone'
+        : 'Active fire near settlement / monitored infrastructure';
   } else if (spreadScore >= 28) {
     reason = 'High-spread downwind head fire';
   } else if (downwindFuelContinuity >= 0.55) {
@@ -272,6 +295,7 @@ export function evaluateBurningCellThreat(
     fuelScore,
     assetScore,
     assetThreatBonus,
+    ecologicalThreatBonus,
     escapeProb,
     expectedEdgeIgnitions,
     unburnedNeighborCount,

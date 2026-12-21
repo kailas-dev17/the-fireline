@@ -21,6 +21,7 @@ import type {
   MultiSeedExperimentRecord,
   MultiSeedMetricSummary,
 } from '../optimization/types';
+import { classifyMultiSeedOutcome } from '../visualization/operationalIntelligence';
 
 interface MultiSeedEvaluationPanelProps {
   progress: MultiSeedExecutionProgress | null;
@@ -63,6 +64,17 @@ function fmtPct(rate: number | null): string {
   return `${(rate * 100).toFixed(1)}%`;
 }
 
+function metricDigits(key: string): number {
+  if (
+    key === 'tankTurnoverRatio' ||
+    key === 'resourceAllocationEfficiency' ||
+    key === 'meanUnattendedThreats'
+  ) {
+    return 2;
+  }
+  return 1;
+}
+
 export function MultiSeedEvaluationPanel({
   progress,
   onCancelBatch,
@@ -101,12 +113,17 @@ export function MultiSeedEvaluationPanel({
           ? 'Failed at Seed'
           : 'Seed';
 
-  const allMetrics: MultiSeedMetricSummary[] = selectedBatch
+  const coreMetrics: MultiSeedMetricSummary[] = selectedBatch
     ? [
         ...selectedBatch.metricSummaries,
         selectedBatch.containmentContingency.commonContainedTimeMetric,
       ]
     : [];
+
+  const coordinationMetrics: MultiSeedMetricSummary[] =
+    selectedBatch?.coordinationMetricSummaries ?? [];
+
+  const allMetrics: MultiSeedMetricSummary[] = [...coreMetrics, ...coordinationMetrics];
 
   const anySmallSample = allMetrics.some(
     (m) => m.validPairCount > 0 && (m.meanDiffCI95.smallSampleWarning || m.wilcoxonTest.smallSampleWarning)
@@ -325,10 +342,15 @@ export function MultiSeedEvaluationPanel({
             </div>
             <p className="text-[11px] leading-relaxed">
               Sign convention: <strong className="text-[#e6ece8]">positive paired differences always favor Optimised (Hungarian)</strong>{' '}
-              (Baseline − Optimised for lower-is-better metrics; Optimised − Baseline for Successful Suppressions).{' '}
+              (Baseline − Optimised for lower-is-better metrics; Optimised − Baseline for higher-is-better metrics such as Successful Suppressions, Suppression Success Rate, Workload Balance, and Resource Allocation Efficiency).{' '}
               {syntheticSeedNotice}
               {anySmallSample &&
                 ' Current sample size has n < 10 pairs: treat t-intervals and percentile bootstrap bounds as exploratory.'}
+            </p>
+            <p className="text-[11px] leading-relaxed text-[#cbb589]">
+              {selectedBatch.methodology.multipleComparisonsWarning ??
+                'Multiple-comparisons caveat: p-values are unadjusted exact two-sided Wilcoxon tests computed per metric and preset. Apply Holm-Bonferroni or FDR adjustment when interpreting multiple metrics across presets.'}{' '}
+              Note: paired Wilcoxon tests evaluate within-seed differences (e.g., Baseline − Optimised), so skewed distributions can yield a significant paired difference even when marginal medians move in the opposite direction.
             </p>
           </section>
 
@@ -393,6 +415,54 @@ export function MultiSeedEvaluationPanel({
             </p>
           </section>
 
+          {/* F4.6 Statistical Significance vs Descriptive Trade-Off Summary */}
+          <section className="border border-[#213029] bg-[#0f1613] p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-display text-sm font-semibold text-[#e6ece8]">
+                Paired Effect Overview &amp; Operational Trade-Offs (95% CI)
+              </h3>
+              <div className="flex flex-wrap items-center gap-3 text-[10px] font-mono">
+                <span className="text-[#42b87e]">● Sig. Optimised (p&lt;0.05)</span>
+                <span className="text-[#ef6a56]">● Sig. Baseline / Trade-off</span>
+                <span className="text-[#98aba0]">● Descriptive / NS</span>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+              {coreMetrics.map((ms) => {
+                const ev = classifyMultiSeedOutcome(ms);
+                const ci = ms.meanDiffCI95;
+                const valColor =
+                  ev.evidenceClass === 'sig_opt_favored'
+                    ? 'text-[#42b87e]'
+                    : ev.evidenceClass === 'sig_base_favored'
+                      ? 'text-[#ef6a56]'
+                      : 'text-[#98aba0]';
+                const borderColor =
+                  ev.evidenceClass === 'sig_opt_favored'
+                    ? 'border-[#2d9e68]/40 bg-[#0d1913]'
+                    : ev.evidenceClass === 'sig_base_favored'
+                      ? 'border-[#ef6a56]/40 bg-[#1a1110]'
+                      : 'border-[#213029] bg-[#0b110f]';
+                return (
+                  <div key={ms.key} className={`border px-3 py-2 text-xs ${borderColor}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-[#e6ece8] truncate">{ms.label}</span>
+                      <span className={`font-mono text-[10px] shrink-0 ${valColor}`}>{ev.label}</span>
+                    </div>
+                    <div className="mt-1 flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums">
+                      <span className={valColor}>
+                        Δ {fmtSigned(ms.meanDiff, ms.unit, metricDigits(ms.key))}
+                      </span>
+                      <span className="text-[#687c71]">
+                        CI {fmtCI(ci, metricDigits(ms.key))} · p={fmtPValue(ms.wilcoxonTest.pValue)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
           {/* Aggregate Statistical Comparison Table */}
           <section className="border border-[#213029] bg-[#0f1613] p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -418,7 +488,7 @@ export function MultiSeedEvaluationPanel({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#16211c]">
-                  {allMetrics.map((m) => (
+                  {coreMetrics.map((m) => (
                     <tr key={m.key} className="align-top text-[#e6ece8]">
                       <td className="py-2.5 pr-3">
                         <div className="font-medium">{m.label}</div>
@@ -503,6 +573,117 @@ export function MultiSeedEvaluationPanel({
                       </td>
                     </tr>
                   ))}
+                  {coordinationMetrics.length > 0 && (
+                    <tr className="bg-[#0c1210]">
+                      <td
+                        colSpan={7}
+                        className="py-2 pr-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#84d8ad]"
+                      >
+                        Coordination &amp; Resource Efficiency Metrics
+                      </td>
+                    </tr>
+                  )}
+                  {coordinationMetrics.map((m) => {
+                    const digits = metricDigits(m.key);
+                    return (
+                      <tr key={m.key} className="align-top text-[#e6ece8]">
+                        <td className="py-2.5 pr-3">
+                          <div className="font-medium">{m.label}</div>
+                          <div className="font-mono text-[10px] text-[#687c71]">
+                            n={m.validPairCount}/{m.pairCount} · {m.unit}
+                            {m.isTradeOffMetric
+                              ? ' (descriptive trade-off)'
+                              : m.higherIsBetter
+                                ? ' (higher better)'
+                                : ' (lower better)'}
+                          </div>
+                          {m.isTradeOffMetric && m.note && (
+                            <div className="mt-0.5 max-w-[260px] text-[10px] leading-snug text-[#98aba0]">
+                              {m.note}
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-2.5 pr-3 font-mono tabular-nums text-[#e59834]">
+                          <div>
+                            {fmtNum(m.baselineStats.median, digits)} ({fmtNum(m.baselineStats.iqr, digits)})
+                          </div>
+                          <div className="text-[10px] text-[#98aba0]">
+                            μ {fmtNum(m.baselineStats.mean, digits)}
+                          </div>
+                        </td>
+                        <td className="py-2.5 pr-3 font-mono tabular-nums text-[#42b87e]">
+                          <div>
+                            {fmtNum(m.optimizedStats.median, digits)} ({fmtNum(m.optimizedStats.iqr, digits)})
+                          </div>
+                          <div className="text-[10px] text-[#98aba0]">
+                            μ {fmtNum(m.optimizedStats.mean, digits)}
+                          </div>
+                        </td>
+                        <td className="py-2.5 pr-3 font-mono tabular-nums">
+                          <div
+                            className={
+                              m.isTradeOffMetric
+                                ? 'text-[#e6ece8]'
+                                : m.medianDiff === null
+                                  ? 'text-[#687c71]'
+                                  : m.medianDiff > 0
+                                    ? 'text-[#42b87e]'
+                                    : m.medianDiff < 0
+                                      ? 'text-[#ef6a56]'
+                                      : 'text-[#98aba0]'
+                            }
+                          >
+                            Med {fmtSigned(m.medianDiff, m.unit, digits)}
+                          </div>
+                          <div className="text-[10px] text-[#98aba0]">
+                            Mean {fmtSigned(m.meanDiff, m.unit, digits)}
+                          </div>
+                        </td>
+                        <td className="py-2.5 pr-3 font-mono text-[11px] tabular-nums text-[#98aba0]">
+                          <div>t: {fmtCI(m.meanDiffCI95, digits)}</div>
+                          <div>b: {fmtCI(m.medianDiffCI95, digits)}</div>
+                        </td>
+                        <td className="py-2.5 pr-3 font-mono text-[11px] tabular-nums">
+                          <div>
+                            <span className="text-[#42b87e]">{m.outcomes.wins}</span>/
+                            <span className="text-[#ef6a56]">{m.outcomes.losses}</span>/
+                            <span className="text-[#98aba0]">{m.outcomes.ties}</span>
+                          </div>
+                          <div className="text-[10px] text-[#98aba0]">
+                            {m.medianRelativeImprovementPct !== null
+                              ? `${m.medianRelativeImprovementPct > 0 ? '+' : ''}${m.medianRelativeImprovementPct.toFixed(1)}%`
+                              : 'N/A'}
+                          </div>
+                        </td>
+                        <td className="py-2.5 font-mono text-[11px] tabular-nums">
+                          {m.wilcoxonTest.sufficientData ? (
+                            <>
+                              <div
+                                className={
+                                  m.wilcoxonTest.significantAtAlpha05
+                                    ? m.isTradeOffMetric
+                                      ? 'text-[#e0c385]'
+                                      : 'text-[#42b87e]'
+                                    : 'text-[#e6ece8]'
+                                }
+                              >
+                                p = {fmtPValue(m.wilcoxonTest.pValue)}
+                                {m.wilcoxonTest.significantAtAlpha05 ? ' *' : ''}
+                              </div>
+                              <div className="text-[10px] text-[#687c71]">
+                                n_eff={m.wilcoxonTest.effectiveSampleSize} · W={m.wilcoxonTest.statisticW}
+                                {m.wilcoxonTest.tiesPresent ? ' (ties)' : ''}
+                              </div>
+                            </>
+                          ) : (
+                            <span className="text-[#687c71]">
+                              Insufficient (n_eff={m.wilcoxonTest.effectiveSampleSize})
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -533,7 +714,7 @@ export function MultiSeedEvaluationPanel({
 
             {showPairsTable && (
               <div className="mt-3 max-h-80 overflow-auto">
-                <table className="w-full min-w-[780px] text-left text-xs">
+                <table className="w-full min-w-[960px] text-left text-xs">
                   <thead>
                     <tr className="border-b border-[#213029] text-[11px] text-[#687c71]">
                       <th className="py-1.5 pr-3 font-medium">Pair</th>
@@ -543,6 +724,8 @@ export function MultiSeedEvaluationPanel({
                       <th className="py-1.5 pr-3 font-medium">Time (B / O min)</th>
                       <th className="py-1.5 pr-3 font-medium">Water (B → O)</th>
                       <th className="py-1.5 pr-3 font-medium">Dist (B → O km)</th>
+                      <th className="py-1.5 pr-3 font-medium">Succ% (B → O)</th>
+                      <th className="py-1.5 pr-3 font-medium">Dup (B → O)</th>
                       <th className="py-1.5 font-medium">Verdict</th>
                     </tr>
                   </thead>
@@ -569,6 +752,19 @@ export function MultiSeedEvaluationPanel({
                         </td>
                         <td className="py-1.5 pr-3">
                           {p.baseline.totalTravelDistanceKm} → {p.optimized.totalTravelDistanceKm}
+                        </td>
+                        <td className="py-1.5 pr-3 text-[#98aba0]">
+                          {p.baseline.successfulSuppressionRatePct !== undefined
+                            ? `${p.baseline.successfulSuppressionRatePct.toFixed(0)}%`
+                            : 'N/A'}
+                          {' → '}
+                          {p.optimized.successfulSuppressionRatePct !== undefined
+                            ? `${p.optimized.successfulSuppressionRatePct.toFixed(0)}%`
+                            : 'N/A'}
+                        </td>
+                        <td className="py-1.5 pr-3 text-[#98aba0]">
+                          {p.baseline.duplicateAssignments ?? 'N/A'} →{' '}
+                          {p.optimized.duplicateAssignments ?? 'N/A'}
                         </td>
                         <td className="py-1.5 capitalize text-[#98aba0]">
                           {p.overallVerdict.replace('_', ' ')}

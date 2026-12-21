@@ -468,3 +468,70 @@ export function buildCompactProvenanceSummary(
     ],
   };
 }
+
+/**
+ * Backwards-compatible provenance enrichment attaching Stage F3 imported dataset
+ * origins (observed, synthetic, derived, estimated_imputed) onto existing
+ * scenario-configured entries without modifying default registry callers.
+ */
+export function enrichProvenanceWithEnvScenario(
+  registry: EnvironmentalInputProvenance[],
+  context: {
+    datasetId: string;
+    originalFilename: string;
+    importedAtIso: string;
+    paramSources: Record<
+      string,
+      {
+        sourceKind: 'supplied' | 'derived' | 'estimated_imputed' | 'defaulted';
+        originClassification: 'observed' | 'synthetic' | 'derived' | 'estimated_imputed' | 'missing' | 'unknown';
+        sourceColumn: string | null;
+        originalUnit: string | null;
+        note: string;
+      }
+    >;
+  }
+): EnvironmentalInputProvenance[] {
+  const inputToParam: Record<string, string> = {
+    wind_speed: 'windSpeedKmh',
+    wind_direction: 'windDirectionDeg',
+    relative_humidity: 'humidityPct',
+    ambient_temperature: 'temperatureC',
+    vegetation_density: 'vegetationDensity',
+    scenario_vegetation_moisture: 'vegetationMoisturePct',
+    terrain_elevation_offset: 'terrainElevationOffsetM',
+    terrain_slope_factor: 'terrainSlopeFactor',
+  };
+
+  return registry.map((entry) => {
+    const paramKey = inputToParam[entry.inputId];
+    if (!paramKey) return entry;
+    const src = context.paramSources[paramKey];
+    if (!src || src.sourceKind === 'defaulted') return entry;
+
+    const category: EnvironmentalInputProvenance['sourceCategory'] =
+      src.sourceKind === 'derived' || src.sourceKind === 'estimated_imputed'
+        ? 'derived'
+        : src.originClassification === 'observed'
+          ? 'external_observed'
+          : src.originClassification === 'synthetic'
+            ? 'synthetic_procedural'
+            : 'user_uploaded';
+
+    const validationStatus: EnvironmentalInputProvenance['validationStatus'] =
+      src.sourceKind === 'derived' || src.sourceKind === 'estimated_imputed'
+        ? 'user_supplied'
+        : src.originClassification === 'observed'
+          ? 'user_supplied'
+          : 'unvalidated_synthetic';
+
+    return {
+      ...entry,
+      sourceCategory: category,
+      sourceName: `${context.originalFilename} (${context.datasetId})`,
+      acquiredAtIso: context.importedAtIso,
+      validationStatus,
+      processingNotes: `${src.note} (Original column: ${src.sourceColumn ?? 'N/A'}, unit: ${src.originalUnit ?? 'N/A'}).`,
+    };
+  });
+}

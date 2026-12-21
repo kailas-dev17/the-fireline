@@ -1,6 +1,1098 @@
 {
   "logs": [
     {
+      "id": "ADP-455766C3",
+      "createdAt": "2026-12-21T13:55:17.525Z",
+      "focusTopic": "Secondary Adaption preservation",
+      "provenance": {
+        "requestId": "ADP-455766C3",
+        "responseId": "resp_test_1",
+        "providerId": "adaption_ai",
+        "status": "live_ok",
+        "isLiveAdaptionResponse": true,
+        "isFallback": false,
+        "modelReported": "qwen3.5-397b",
+        "configuredModelEnv": "qwen3.5-397b",
+        "endpointHost": "api.prod.adaptionlabs.ai",
+        "httpStatus": 200,
+        "latencyMs": 70,
+        "tokenUsage": null,
+        "payloadSha256Prefix": "e5cb4acf91a7",
+        "timestamp": "2026-12-21T13:55:17.525Z",
+        "reason": "Authenticated live response received from Adaption AI with 4 grounding warning(s) (original response preserved).",
+        "errorCode": null
+      },
+      "sections": {
+        "wildfireSituationAnalysis": "There are 999 burning cells on the grid.",
+        "highRiskRegionExplanations": [
+          "Trained Random Forest test accuracy is 94%."
+        ],
+        "infrastructureThreats": [
+          "Asset exposure noted."
+        ],
+        "resourceDeploymentAssessment": [
+          "Units staged cleanly."
+        ],
+        "alternativeInterventionRecommendations": [
+          "Hold flanks."
+        ],
+        "baselineVsOptimizedExplanation": "Optimized beat baseline by 20%.",
+        "uncertaintyAndLimits": "Synthetic demonstration terrain and scenario weather only."
+      },
+      "validation": {
+        "status": "passed_with_warnings",
+        "isComplete": true,
+        "wasTruncated": false,
+        "extractedFromProse": false,
+        "warnings": [
+          {
+            "code": "EXPERIMENT_UNSUPPORTED_PERCENTAGE",
+            "section": "baselineVsOptimizedExplanation",
+            "severity": "warning",
+            "message": "No controlled experiment is attached, but baselineVsOptimizedExplanation contains a percentage (20%).",
+            "expected": "No percentage comparisons (hasLatestExperiment=false)",
+            "observed": "20%"
+          },
+          {
+            "code": "EXPERIMENT_UNSUPPORTED_WINNER",
+            "section": "baselineVsOptimizedExplanation",
+            "severity": "warning",
+            "message": "No controlled experiment is attached, but baselineVsOptimizedExplanation implies a superior strategy (\"beat\").",
+            "expected": "No superiority/winner claims (hasLatestExperiment=false)",
+            "observed": "beat"
+          },
+          {
+            "code": "BURNING_CELLS_MISMATCH",
+            "section": "wildfireSituationAnalysis",
+            "severity": "warning",
+            "message": "Reported burning cell count (999) does not match attached simulation context (2).",
+            "expected": "2",
+            "observed": "999"
+          },
+          {
+            "code": "MODEL_PROVENANCE_MISMATCH",
+            "section": "highRiskRegionExplanations",
+            "severity": "warning",
+            "message": "highRiskRegionExplanations describes a trained ML / Random Forest model (\"Trained Random Forest\"), but predictive.modelSource is \"heuristic_baseline\".",
+            "expected": "heuristic_baseline (no trained ML model)",
+            "observed": "Trained Random Forest"
+          }
+        ],
+        "checkedAt": "2026-12-21T13:55:17.525Z"
+      },
+      "rawOutputPreview": "{\"wildfireSituationAnalysis\":\"There are 999 burning cells on the grid.\",\"highRiskRegionExplanations\":[\"Trained Random Forest test accuracy is 94%.\"],\"infrastructureThreats\":[\"Asset exposure noted.\"],\"resourceDeploymentAssessment\":[\"Units staged cleanly.\"],\"alternativeInterventionRecommendations\":[\"Hold flanks.\"],\"baselineVsOptimizedExplanation\":\"Optimized beat baseline by 20%.\",\"uncertaintyAndLimits\":\"Synthetic demonstration terrain and scenario weather only.\"}",
+      "contextSnapshot": {
+        "presetId": "cedar_ridge",
+        "tick": 8,
+        "elapsedMinutes": 80,
+        "burningCells": 2,
+        "burnedCells": 0,
+        "totalAffectedHa": 2,
+        "windDirectionDeg": 315,
+        "windFrom": "NW",
+        "windToward": "SE",
+        "windSpeedKmh": 34,
+        "humidityPct": 21,
+        "highestCaSectorMeanRisk": 58.6,
+        "highestPredictiveRegionMeanScore": 42.6,
+        "predictiveSource": "heuristic_baseline",
+        "isTrainedMlModel": false,
+        "totalUnits": 8,
+        "activeOrEnRouteUnits": 0,
+        "idleUnits": 7,
+        "remainingResourcePct": 99,
+        "waterUnitsConsumed": 0,
+        "hasLatestExperiment": false,
+        "experimentId": null,
+        "projectedSpreadAvailable": false
+      },
+      "errorDetail": null
+    },
+    {
+      "id": "ADP-14B576E7",
+      "createdAt": "2026-12-21T13:55:17.419Z",
+      "focusTopic": "Secondary Adaption preservation",
+      "provenance": {
+        "requestId": "ADP-14B576E7",
+        "responseId": null,
+        "providerId": "adaption_ai",
+        "status": "fallback_used",
+        "isLiveAdaptionResponse": false,
+        "isFallback": true,
+        "modelReported": null,
+        "configuredModelEnv": "qwen3.5-397b",
+        "endpointHost": "api.prod.adaptionlabs.ai",
+        "httpStatus": null,
+        "latencyMs": 3,
+        "tokenUsage": null,
+        "payloadSha256Prefix": "e5cb4acf91a7",
+        "timestamp": "2026-12-21T13:55:17.419Z",
+        "reason": "ADAPTION_API_KEY is not configured in server environment variables. Deterministic fallback remains available.",
+        "errorCode": "ADAPTION_NOT_CONFIGURED"
+      },
+      "sections": {
+        "wildfireSituationAnalysis": "[DETERMINISTIC FALLBACK — NOT AN ADAPTION AI RESPONSE] At step 8 (80 min elapsed on cedar_ridge), the 64×64 grid shows 2 currently burning cell(s), 0 already burned cell(s), and 2 total affected hectares (12.5 ha/hr spread rate; geometric perimeter protection estimate 0%, not operational containment; no projected future spread envelopes attached). Wind is 34 km/h (315° meteorological FROM NW toward downwind SE) with 21% relative humidity.",
+        "highRiskRegionExplanations": [
+          "CA Simulation Ignition-Risk Index (0–99 heuristic scale): highest sector mean is NW Highland Timber (58.6/99, 126 cells ≥ 68).",
+          "Predictive risk model (heuristic baseline (deterministic weighted heuristic scoring system with MODERATE ≥ 32, HIGH ≥ 52, CRITICAL ≥ 72 on an uncalibrated 0–100 scale — not a trained ML model; no validation accuracy metrics)): identifies 2 CRITICAL and 65 HIGH risk cells.",
+          "Static heuristic baseline weights (non-ML; not learned importance): distanceToFireM (22%), neighborBurningCount (16%), vegetationMoisturePct (14%).",
+          "Predictive risk model peak region is NW Highland Timber (NW) classified MODERATE (mean 42.6/100 on uncalibrated 0–100 heuristic baseline scale; 0 critical / 65 high cells)."
+        ],
+        "infrastructureThreats": [
+          "Old-Growth Ecological Reserve (Ecological Reserve) at (30, 36) carries MODERATE exposure (46/100 on uncalibrated predictive model score scale).",
+          "Ranger Outpost Station 04 (Operations Base) at (27, 44) carries MODERATE exposure (43/100 on uncalibrated predictive model score scale).",
+          "Sensitive Wildlife Habitat Corridor (Wildlife Habitat) at (19, 46) carries MODERATE exposure (43/100 on uncalibrated predictive model score scale)."
+        ],
+        "resourceDeploymentAssessment": [
+          "8 configured firefighting unit(s): 0 active/en route, 0 refilling, 99% total water capacity remaining.",
+          "Cumulative coordination output: 0 cell(s) extinguished across 0 km traveled (0 water units spent, avg response 0 min).",
+          "Unassigned HIGH/CRITICAL suppression priority targets (0–100 tactical dispatch urgency scale, distinct from risk scores): 0."
+        ],
+        "alternativeInterventionRecommendations": [
+          "Position indirect containment lines downwind toward SE ahead of the 2-cell active perimeter.",
+          "Run a controlled benchmark in Performance Evaluation with alternative ignition or wind seeds before committing to a tactical change."
+        ],
+        "baselineVsOptimizedExplanation": "No controlled Baseline vs. Optimised experiment is attached. No performance comparison, improvement percentage, or superior strategy claim can be made until an experiment is run in Performance Evaluation.",
+        "uncertaintyAndLimits": "Fallback triggered because: ADAPTION_API_KEY is not configured in server environment variables. Deterministic fallback remains available.. Output was generated by local deterministic threshold rules rather than an Adaption AI model. Terrain, environmental, and simulation data are synthetic/procedurally generated for demonstration on a 64×64 grid and are not validated real-world wildfire predictions or live observations. Predictive outputs come from uncalibrated heuristic baseline rules (no ML model loaded). Spatial grid arrays reflect a server-side default-seed reconstruction rather than guaranteed live client simulation cells."
+      },
+      "contextSnapshot": {
+        "presetId": "cedar_ridge",
+        "tick": 8,
+        "elapsedMinutes": 80,
+        "burningCells": 2,
+        "burnedCells": 0,
+        "totalAffectedHa": 2,
+        "windDirectionDeg": 315,
+        "windFrom": "NW",
+        "windToward": "SE",
+        "windSpeedKmh": 34,
+        "humidityPct": 21,
+        "highestCaSectorMeanRisk": 58.6,
+        "highestPredictiveRegionMeanScore": 42.6,
+        "predictiveSource": "heuristic_baseline",
+        "isTrainedMlModel": false,
+        "totalUnits": 8,
+        "activeOrEnRouteUnits": 0,
+        "idleUnits": 7,
+        "remainingResourcePct": 99,
+        "waterUnitsConsumed": 0,
+        "hasLatestExperiment": false,
+        "experimentId": null,
+        "projectedSpreadAvailable": false
+      },
+      "errorDetail": null
+    },
+    {
+      "id": "ADP-EB62923E",
+      "createdAt": "2026-12-21T13:27:01.939Z",
+      "focusTopic": "Secondary Adaption preservation",
+      "provenance": {
+        "requestId": "ADP-EB62923E",
+        "responseId": "resp_test_1",
+        "providerId": "adaption_ai",
+        "status": "live_ok",
+        "isLiveAdaptionResponse": true,
+        "isFallback": false,
+        "modelReported": "qwen3.5-397b",
+        "configuredModelEnv": "qwen3.5-397b",
+        "endpointHost": "api.prod.adaptionlabs.ai",
+        "httpStatus": 200,
+        "latencyMs": 5,
+        "tokenUsage": null,
+        "payloadSha256Prefix": "e5cb4acf91a7",
+        "timestamp": "2026-12-21T13:27:01.939Z",
+        "reason": "Authenticated live response received from Adaption AI with 4 grounding warning(s) (original response preserved).",
+        "errorCode": null
+      },
+      "sections": {
+        "wildfireSituationAnalysis": "There are 999 burning cells on the grid.",
+        "highRiskRegionExplanations": [
+          "Trained Random Forest test accuracy is 94%."
+        ],
+        "infrastructureThreats": [
+          "Asset exposure noted."
+        ],
+        "resourceDeploymentAssessment": [
+          "Units staged cleanly."
+        ],
+        "alternativeInterventionRecommendations": [
+          "Hold flanks."
+        ],
+        "baselineVsOptimizedExplanation": "Optimized beat baseline by 20%.",
+        "uncertaintyAndLimits": "Synthetic demonstration terrain and scenario weather only."
+      },
+      "validation": {
+        "status": "passed_with_warnings",
+        "isComplete": true,
+        "wasTruncated": false,
+        "extractedFromProse": false,
+        "warnings": [
+          {
+            "code": "EXPERIMENT_UNSUPPORTED_PERCENTAGE",
+            "section": "baselineVsOptimizedExplanation",
+            "severity": "warning",
+            "message": "No controlled experiment is attached, but baselineVsOptimizedExplanation contains a percentage (20%).",
+            "expected": "No percentage comparisons (hasLatestExperiment=false)",
+            "observed": "20%"
+          },
+          {
+            "code": "EXPERIMENT_UNSUPPORTED_WINNER",
+            "section": "baselineVsOptimizedExplanation",
+            "severity": "warning",
+            "message": "No controlled experiment is attached, but baselineVsOptimizedExplanation implies a superior strategy (\"beat\").",
+            "expected": "No superiority/winner claims (hasLatestExperiment=false)",
+            "observed": "beat"
+          },
+          {
+            "code": "BURNING_CELLS_MISMATCH",
+            "section": "wildfireSituationAnalysis",
+            "severity": "warning",
+            "message": "Reported burning cell count (999) does not match attached simulation context (2).",
+            "expected": "2",
+            "observed": "999"
+          },
+          {
+            "code": "MODEL_PROVENANCE_MISMATCH",
+            "section": "highRiskRegionExplanations",
+            "severity": "warning",
+            "message": "highRiskRegionExplanations describes a trained ML / Random Forest model (\"Trained Random Forest\"), but predictive.modelSource is \"heuristic_baseline\".",
+            "expected": "heuristic_baseline (no trained ML model)",
+            "observed": "Trained Random Forest"
+          }
+        ],
+        "checkedAt": "2026-12-21T13:27:01.939Z"
+      },
+      "rawOutputPreview": "{\"wildfireSituationAnalysis\":\"There are 999 burning cells on the grid.\",\"highRiskRegionExplanations\":[\"Trained Random Forest test accuracy is 94%.\"],\"infrastructureThreats\":[\"Asset exposure noted.\"],\"resourceDeploymentAssessment\":[\"Units staged cleanly.\"],\"alternativeInterventionRecommendations\":[\"Hold flanks.\"],\"baselineVsOptimizedExplanation\":\"Optimized beat baseline by 20%.\",\"uncertaintyAndLimits\":\"Synthetic demonstration terrain and scenario weather only.\"}",
+      "contextSnapshot": {
+        "presetId": "cedar_ridge",
+        "tick": 8,
+        "elapsedMinutes": 80,
+        "burningCells": 2,
+        "burnedCells": 0,
+        "totalAffectedHa": 2,
+        "windDirectionDeg": 315,
+        "windFrom": "NW",
+        "windToward": "SE",
+        "windSpeedKmh": 34,
+        "humidityPct": 21,
+        "highestCaSectorMeanRisk": 58.6,
+        "highestPredictiveRegionMeanScore": 42.6,
+        "predictiveSource": "heuristic_baseline",
+        "isTrainedMlModel": false,
+        "totalUnits": 8,
+        "activeOrEnRouteUnits": 0,
+        "idleUnits": 7,
+        "remainingResourcePct": 99,
+        "waterUnitsConsumed": 0,
+        "hasLatestExperiment": false,
+        "experimentId": null,
+        "projectedSpreadAvailable": false
+      },
+      "errorDetail": null
+    },
+    {
+      "id": "ADP-E898EC04",
+      "createdAt": "2026-12-21T13:27:01.925Z",
+      "focusTopic": "Secondary Adaption preservation",
+      "provenance": {
+        "requestId": "ADP-E898EC04",
+        "responseId": null,
+        "providerId": "adaption_ai",
+        "status": "fallback_used",
+        "isLiveAdaptionResponse": false,
+        "isFallback": true,
+        "modelReported": null,
+        "configuredModelEnv": "qwen3.5-397b",
+        "endpointHost": "api.prod.adaptionlabs.ai",
+        "httpStatus": null,
+        "latencyMs": 2,
+        "tokenUsage": null,
+        "payloadSha256Prefix": "e5cb4acf91a7",
+        "timestamp": "2026-12-21T13:27:01.925Z",
+        "reason": "ADAPTION_API_KEY is not configured in server environment variables. Deterministic fallback remains available.",
+        "errorCode": "ADAPTION_NOT_CONFIGURED"
+      },
+      "sections": {
+        "wildfireSituationAnalysis": "[DETERMINISTIC FALLBACK — NOT AN ADAPTION AI RESPONSE] At step 8 (80 min elapsed on cedar_ridge), the 64×64 grid shows 2 currently burning cell(s), 0 already burned cell(s), and 2 total affected hectares (12.5 ha/hr spread rate; geometric perimeter protection estimate 0%, not operational containment; no projected future spread envelopes attached). Wind is 34 km/h (315° meteorological FROM NW toward downwind SE) with 21% relative humidity.",
+        "highRiskRegionExplanations": [
+          "CA Simulation Ignition-Risk Index (0–99 heuristic scale): highest sector mean is NW Highland Timber (58.6/99, 126 cells ≥ 68).",
+          "Predictive risk model (heuristic baseline (deterministic weighted heuristic scoring system with MODERATE ≥ 32, HIGH ≥ 52, CRITICAL ≥ 72 on an uncalibrated 0–100 scale — not a trained ML model; no validation accuracy metrics)): identifies 2 CRITICAL and 65 HIGH risk cells.",
+          "Static heuristic baseline weights (non-ML; not learned importance): distanceToFireM (22%), neighborBurningCount (16%), vegetationMoisturePct (14%).",
+          "Predictive risk model peak region is NW Highland Timber (NW) classified MODERATE (mean 42.6/100 on uncalibrated 0–100 heuristic baseline scale; 0 critical / 65 high cells)."
+        ],
+        "infrastructureThreats": [
+          "Old-Growth Ecological Reserve (Ecological Reserve) at (30, 36) carries MODERATE exposure (46/100 on uncalibrated predictive model score scale).",
+          "Ranger Outpost Station 04 (Operations Base) at (27, 44) carries MODERATE exposure (43/100 on uncalibrated predictive model score scale).",
+          "Sensitive Wildlife Habitat Corridor (Wildlife Habitat) at (19, 46) carries MODERATE exposure (43/100 on uncalibrated predictive model score scale)."
+        ],
+        "resourceDeploymentAssessment": [
+          "8 configured firefighting unit(s): 0 active/en route, 0 refilling, 99% total water capacity remaining.",
+          "Cumulative coordination output: 0 cell(s) extinguished across 0 km traveled (0 water units spent, avg response 0 min).",
+          "Unassigned HIGH/CRITICAL suppression priority targets (0–100 tactical dispatch urgency scale, distinct from risk scores): 0."
+        ],
+        "alternativeInterventionRecommendations": [
+          "Position indirect containment lines downwind toward SE ahead of the 2-cell active perimeter.",
+          "Run a controlled benchmark in Performance Evaluation with alternative ignition or wind seeds before committing to a tactical change."
+        ],
+        "baselineVsOptimizedExplanation": "No controlled Baseline vs. Optimised experiment is attached. No performance comparison, improvement percentage, or superior strategy claim can be made until an experiment is run in Performance Evaluation.",
+        "uncertaintyAndLimits": "Fallback triggered because: ADAPTION_API_KEY is not configured in server environment variables. Deterministic fallback remains available.. Output was generated by local deterministic threshold rules rather than an Adaption AI model. Terrain, environmental, and simulation data are synthetic/procedurally generated for demonstration on a 64×64 grid and are not validated real-world wildfire predictions or live observations. Predictive outputs come from uncalibrated heuristic baseline rules (no ML model loaded). Spatial grid arrays reflect a server-side default-seed reconstruction rather than guaranteed live client simulation cells."
+      },
+      "contextSnapshot": {
+        "presetId": "cedar_ridge",
+        "tick": 8,
+        "elapsedMinutes": 80,
+        "burningCells": 2,
+        "burnedCells": 0,
+        "totalAffectedHa": 2,
+        "windDirectionDeg": 315,
+        "windFrom": "NW",
+        "windToward": "SE",
+        "windSpeedKmh": 34,
+        "humidityPct": 21,
+        "highestCaSectorMeanRisk": 58.6,
+        "highestPredictiveRegionMeanScore": 42.6,
+        "predictiveSource": "heuristic_baseline",
+        "isTrainedMlModel": false,
+        "totalUnits": 8,
+        "activeOrEnRouteUnits": 0,
+        "idleUnits": 7,
+        "remainingResourcePct": 99,
+        "waterUnitsConsumed": 0,
+        "hasLatestExperiment": false,
+        "experimentId": null,
+        "projectedSpreadAvailable": false
+      },
+      "errorDetail": null
+    },
+    {
+      "id": "ADP-4F838298",
+      "createdAt": "2026-12-21T13:17:41.499Z",
+      "focusTopic": "Secondary Adaption preservation",
+      "provenance": {
+        "requestId": "ADP-4F838298",
+        "responseId": "resp_test_1",
+        "providerId": "adaption_ai",
+        "status": "live_ok",
+        "isLiveAdaptionResponse": true,
+        "isFallback": false,
+        "modelReported": "qwen3.5-397b",
+        "configuredModelEnv": "qwen3.5-397b",
+        "endpointHost": "api.prod.adaptionlabs.ai",
+        "httpStatus": 200,
+        "latencyMs": 5,
+        "tokenUsage": null,
+        "payloadSha256Prefix": "e5cb4acf91a7",
+        "timestamp": "2026-12-21T13:17:41.499Z",
+        "reason": "Authenticated live response received from Adaption AI with 4 grounding warning(s) (original response preserved).",
+        "errorCode": null
+      },
+      "sections": {
+        "wildfireSituationAnalysis": "There are 999 burning cells on the grid.",
+        "highRiskRegionExplanations": [
+          "Trained Random Forest test accuracy is 94%."
+        ],
+        "infrastructureThreats": [
+          "Asset exposure noted."
+        ],
+        "resourceDeploymentAssessment": [
+          "Units staged cleanly."
+        ],
+        "alternativeInterventionRecommendations": [
+          "Hold flanks."
+        ],
+        "baselineVsOptimizedExplanation": "Optimized beat baseline by 20%.",
+        "uncertaintyAndLimits": "Synthetic demonstration terrain and scenario weather only."
+      },
+      "validation": {
+        "status": "passed_with_warnings",
+        "isComplete": true,
+        "wasTruncated": false,
+        "extractedFromProse": false,
+        "warnings": [
+          {
+            "code": "EXPERIMENT_UNSUPPORTED_PERCENTAGE",
+            "section": "baselineVsOptimizedExplanation",
+            "severity": "warning",
+            "message": "No controlled experiment is attached, but baselineVsOptimizedExplanation contains a percentage (20%).",
+            "expected": "No percentage comparisons (hasLatestExperiment=false)",
+            "observed": "20%"
+          },
+          {
+            "code": "EXPERIMENT_UNSUPPORTED_WINNER",
+            "section": "baselineVsOptimizedExplanation",
+            "severity": "warning",
+            "message": "No controlled experiment is attached, but baselineVsOptimizedExplanation implies a superior strategy (\"beat\").",
+            "expected": "No superiority/winner claims (hasLatestExperiment=false)",
+            "observed": "beat"
+          },
+          {
+            "code": "BURNING_CELLS_MISMATCH",
+            "section": "wildfireSituationAnalysis",
+            "severity": "warning",
+            "message": "Reported burning cell count (999) does not match attached simulation context (2).",
+            "expected": "2",
+            "observed": "999"
+          },
+          {
+            "code": "MODEL_PROVENANCE_MISMATCH",
+            "section": "highRiskRegionExplanations",
+            "severity": "warning",
+            "message": "highRiskRegionExplanations describes a trained ML / Random Forest model (\"Trained Random Forest\"), but predictive.modelSource is \"heuristic_baseline\".",
+            "expected": "heuristic_baseline (no trained ML model)",
+            "observed": "Trained Random Forest"
+          }
+        ],
+        "checkedAt": "2026-12-21T13:17:41.499Z"
+      },
+      "rawOutputPreview": "{\"wildfireSituationAnalysis\":\"There are 999 burning cells on the grid.\",\"highRiskRegionExplanations\":[\"Trained Random Forest test accuracy is 94%.\"],\"infrastructureThreats\":[\"Asset exposure noted.\"],\"resourceDeploymentAssessment\":[\"Units staged cleanly.\"],\"alternativeInterventionRecommendations\":[\"Hold flanks.\"],\"baselineVsOptimizedExplanation\":\"Optimized beat baseline by 20%.\",\"uncertaintyAndLimits\":\"Synthetic demonstration terrain and scenario weather only.\"}",
+      "contextSnapshot": {
+        "presetId": "cedar_ridge",
+        "tick": 8,
+        "elapsedMinutes": 80,
+        "burningCells": 2,
+        "burnedCells": 0,
+        "totalAffectedHa": 2,
+        "windDirectionDeg": 315,
+        "windFrom": "NW",
+        "windToward": "SE",
+        "windSpeedKmh": 34,
+        "humidityPct": 21,
+        "highestCaSectorMeanRisk": 58.6,
+        "highestPredictiveRegionMeanScore": 42.6,
+        "predictiveSource": "heuristic_baseline",
+        "isTrainedMlModel": false,
+        "totalUnits": 8,
+        "activeOrEnRouteUnits": 0,
+        "idleUnits": 7,
+        "remainingResourcePct": 99,
+        "waterUnitsConsumed": 0,
+        "hasLatestExperiment": false,
+        "experimentId": null,
+        "projectedSpreadAvailable": false
+      },
+      "errorDetail": null
+    },
+    {
+      "id": "ADP-2799B2C5",
+      "createdAt": "2026-12-21T13:17:41.485Z",
+      "focusTopic": "Secondary Adaption preservation",
+      "provenance": {
+        "requestId": "ADP-2799B2C5",
+        "responseId": null,
+        "providerId": "adaption_ai",
+        "status": "fallback_used",
+        "isLiveAdaptionResponse": false,
+        "isFallback": true,
+        "modelReported": null,
+        "configuredModelEnv": "qwen3.5-397b",
+        "endpointHost": "api.prod.adaptionlabs.ai",
+        "httpStatus": null,
+        "latencyMs": 2,
+        "tokenUsage": null,
+        "payloadSha256Prefix": "e5cb4acf91a7",
+        "timestamp": "2026-12-21T13:17:41.485Z",
+        "reason": "ADAPTION_API_KEY is not configured in server environment variables. Deterministic fallback remains available.",
+        "errorCode": "ADAPTION_NOT_CONFIGURED"
+      },
+      "sections": {
+        "wildfireSituationAnalysis": "[DETERMINISTIC FALLBACK — NOT AN ADAPTION AI RESPONSE] At step 8 (80 min elapsed on cedar_ridge), the 64×64 grid shows 2 currently burning cell(s), 0 already burned cell(s), and 2 total affected hectares (12.5 ha/hr spread rate; geometric perimeter protection estimate 0%, not operational containment; no projected future spread envelopes attached). Wind is 34 km/h (315° meteorological FROM NW toward downwind SE) with 21% relative humidity.",
+        "highRiskRegionExplanations": [
+          "CA Simulation Ignition-Risk Index (0–99 heuristic scale): highest sector mean is NW Highland Timber (58.6/99, 126 cells ≥ 68).",
+          "Predictive risk model (heuristic baseline (deterministic weighted heuristic scoring system with MODERATE ≥ 32, HIGH ≥ 52, CRITICAL ≥ 72 on an uncalibrated 0–100 scale — not a trained ML model; no validation accuracy metrics)): identifies 2 CRITICAL and 65 HIGH risk cells.",
+          "Static heuristic baseline weights (non-ML; not learned importance): distanceToFireM (22%), neighborBurningCount (16%), vegetationMoisturePct (14%).",
+          "Predictive risk model peak region is NW Highland Timber (NW) classified MODERATE (mean 42.6/100 on uncalibrated 0–100 heuristic baseline scale; 0 critical / 65 high cells)."
+        ],
+        "infrastructureThreats": [
+          "Old-Growth Ecological Reserve (Ecological Reserve) at (30, 36) carries MODERATE exposure (46/100 on uncalibrated predictive model score scale).",
+          "Ranger Outpost Station 04 (Operations Base) at (27, 44) carries MODERATE exposure (43/100 on uncalibrated predictive model score scale).",
+          "Sensitive Wildlife Habitat Corridor (Wildlife Habitat) at (19, 46) carries MODERATE exposure (43/100 on uncalibrated predictive model score scale)."
+        ],
+        "resourceDeploymentAssessment": [
+          "8 configured firefighting unit(s): 0 active/en route, 0 refilling, 99% total water capacity remaining.",
+          "Cumulative coordination output: 0 cell(s) extinguished across 0 km traveled (0 water units spent, avg response 0 min).",
+          "Unassigned HIGH/CRITICAL suppression priority targets (0–100 tactical dispatch urgency scale, distinct from risk scores): 0."
+        ],
+        "alternativeInterventionRecommendations": [
+          "Position indirect containment lines downwind toward SE ahead of the 2-cell active perimeter.",
+          "Run a controlled benchmark in Performance Evaluation with alternative ignition or wind seeds before committing to a tactical change."
+        ],
+        "baselineVsOptimizedExplanation": "No controlled Baseline vs. Optimised experiment is attached. No performance comparison, improvement percentage, or superior strategy claim can be made until an experiment is run in Performance Evaluation.",
+        "uncertaintyAndLimits": "Fallback triggered because: ADAPTION_API_KEY is not configured in server environment variables. Deterministic fallback remains available.. Output was generated by local deterministic threshold rules rather than an Adaption AI model. Terrain, environmental, and simulation data are synthetic/procedurally generated for demonstration on a 64×64 grid and are not validated real-world wildfire predictions or live observations. Predictive outputs come from uncalibrated heuristic baseline rules (no ML model loaded). Spatial grid arrays reflect a server-side default-seed reconstruction rather than guaranteed live client simulation cells."
+      },
+      "contextSnapshot": {
+        "presetId": "cedar_ridge",
+        "tick": 8,
+        "elapsedMinutes": 80,
+        "burningCells": 2,
+        "burnedCells": 0,
+        "totalAffectedHa": 2,
+        "windDirectionDeg": 315,
+        "windFrom": "NW",
+        "windToward": "SE",
+        "windSpeedKmh": 34,
+        "humidityPct": 21,
+        "highestCaSectorMeanRisk": 58.6,
+        "highestPredictiveRegionMeanScore": 42.6,
+        "predictiveSource": "heuristic_baseline",
+        "isTrainedMlModel": false,
+        "totalUnits": 8,
+        "activeOrEnRouteUnits": 0,
+        "idleUnits": 7,
+        "remainingResourcePct": 99,
+        "waterUnitsConsumed": 0,
+        "hasLatestExperiment": false,
+        "experimentId": null,
+        "projectedSpreadAvailable": false
+      },
+      "errorDetail": null
+    },
+    {
+      "id": "ADP-AB9A5F5D",
+      "createdAt": "2026-12-21T13:09:43.988Z",
+      "focusTopic": "Secondary Adaption preservation",
+      "provenance": {
+        "requestId": "ADP-AB9A5F5D",
+        "responseId": "resp_test_1",
+        "providerId": "adaption_ai",
+        "status": "live_ok",
+        "isLiveAdaptionResponse": true,
+        "isFallback": false,
+        "modelReported": "qwen3.5-397b",
+        "configuredModelEnv": "qwen3.5-397b",
+        "endpointHost": "api.prod.adaptionlabs.ai",
+        "httpStatus": 200,
+        "latencyMs": 11,
+        "tokenUsage": null,
+        "payloadSha256Prefix": "e5cb4acf91a7",
+        "timestamp": "2026-12-21T13:09:43.988Z",
+        "reason": "Authenticated live response received from Adaption AI with 4 grounding warning(s) (original response preserved).",
+        "errorCode": null
+      },
+      "sections": {
+        "wildfireSituationAnalysis": "There are 999 burning cells on the grid.",
+        "highRiskRegionExplanations": [
+          "Trained Random Forest test accuracy is 94%."
+        ],
+        "infrastructureThreats": [
+          "Asset exposure noted."
+        ],
+        "resourceDeploymentAssessment": [
+          "Units staged cleanly."
+        ],
+        "alternativeInterventionRecommendations": [
+          "Hold flanks."
+        ],
+        "baselineVsOptimizedExplanation": "Optimized beat baseline by 20%.",
+        "uncertaintyAndLimits": "Synthetic demonstration terrain and scenario weather only."
+      },
+      "validation": {
+        "status": "passed_with_warnings",
+        "isComplete": true,
+        "wasTruncated": false,
+        "extractedFromProse": false,
+        "warnings": [
+          {
+            "code": "EXPERIMENT_UNSUPPORTED_PERCENTAGE",
+            "section": "baselineVsOptimizedExplanation",
+            "severity": "warning",
+            "message": "No controlled experiment is attached, but baselineVsOptimizedExplanation contains a percentage (20%).",
+            "expected": "No percentage comparisons (hasLatestExperiment=false)",
+            "observed": "20%"
+          },
+          {
+            "code": "EXPERIMENT_UNSUPPORTED_WINNER",
+            "section": "baselineVsOptimizedExplanation",
+            "severity": "warning",
+            "message": "No controlled experiment is attached, but baselineVsOptimizedExplanation implies a superior strategy (\"beat\").",
+            "expected": "No superiority/winner claims (hasLatestExperiment=false)",
+            "observed": "beat"
+          },
+          {
+            "code": "BURNING_CELLS_MISMATCH",
+            "section": "wildfireSituationAnalysis",
+            "severity": "warning",
+            "message": "Reported burning cell count (999) does not match attached simulation context (2).",
+            "expected": "2",
+            "observed": "999"
+          },
+          {
+            "code": "MODEL_PROVENANCE_MISMATCH",
+            "section": "highRiskRegionExplanations",
+            "severity": "warning",
+            "message": "highRiskRegionExplanations describes a trained ML / Random Forest model (\"Trained Random Forest\"), but predictive.modelSource is \"heuristic_baseline\".",
+            "expected": "heuristic_baseline (no trained ML model)",
+            "observed": "Trained Random Forest"
+          }
+        ],
+        "checkedAt": "2026-12-21T13:09:43.988Z"
+      },
+      "rawOutputPreview": "{\"wildfireSituationAnalysis\":\"There are 999 burning cells on the grid.\",\"highRiskRegionExplanations\":[\"Trained Random Forest test accuracy is 94%.\"],\"infrastructureThreats\":[\"Asset exposure noted.\"],\"resourceDeploymentAssessment\":[\"Units staged cleanly.\"],\"alternativeInterventionRecommendations\":[\"Hold flanks.\"],\"baselineVsOptimizedExplanation\":\"Optimized beat baseline by 20%.\",\"uncertaintyAndLimits\":\"Synthetic demonstration terrain and scenario weather only.\"}",
+      "contextSnapshot": {
+        "presetId": "cedar_ridge",
+        "tick": 8,
+        "elapsedMinutes": 80,
+        "burningCells": 2,
+        "burnedCells": 0,
+        "totalAffectedHa": 2,
+        "windDirectionDeg": 315,
+        "windFrom": "NW",
+        "windToward": "SE",
+        "windSpeedKmh": 34,
+        "humidityPct": 21,
+        "highestCaSectorMeanRisk": 58.6,
+        "highestPredictiveRegionMeanScore": 42.6,
+        "predictiveSource": "heuristic_baseline",
+        "isTrainedMlModel": false,
+        "totalUnits": 8,
+        "activeOrEnRouteUnits": 0,
+        "idleUnits": 7,
+        "remainingResourcePct": 99,
+        "waterUnitsConsumed": 0,
+        "hasLatestExperiment": false,
+        "experimentId": null,
+        "projectedSpreadAvailable": false
+      },
+      "errorDetail": null
+    },
+    {
+      "id": "ADP-4242BA77",
+      "createdAt": "2026-12-21T13:09:43.968Z",
+      "focusTopic": "Secondary Adaption preservation",
+      "provenance": {
+        "requestId": "ADP-4242BA77",
+        "responseId": null,
+        "providerId": "adaption_ai",
+        "status": "fallback_used",
+        "isLiveAdaptionResponse": false,
+        "isFallback": true,
+        "modelReported": null,
+        "configuredModelEnv": "qwen3.5-397b",
+        "endpointHost": "api.prod.adaptionlabs.ai",
+        "httpStatus": null,
+        "latencyMs": 3,
+        "tokenUsage": null,
+        "payloadSha256Prefix": "e5cb4acf91a7",
+        "timestamp": "2026-12-21T13:09:43.968Z",
+        "reason": "ADAPTION_API_KEY is not configured in server environment variables. Deterministic fallback remains available.",
+        "errorCode": "ADAPTION_NOT_CONFIGURED"
+      },
+      "sections": {
+        "wildfireSituationAnalysis": "[DETERMINISTIC FALLBACK — NOT AN ADAPTION AI RESPONSE] At step 8 (80 min elapsed on cedar_ridge), the 64×64 grid shows 2 currently burning cell(s), 0 already burned cell(s), and 2 total affected hectares (12.5 ha/hr spread rate; geometric perimeter protection estimate 0%, not operational containment; no projected future spread envelopes attached). Wind is 34 km/h (315° meteorological FROM NW toward downwind SE) with 21% relative humidity.",
+        "highRiskRegionExplanations": [
+          "CA Simulation Ignition-Risk Index (0–99 heuristic scale): highest sector mean is NW Highland Timber (58.6/99, 126 cells ≥ 68).",
+          "Predictive risk model (heuristic baseline (deterministic weighted heuristic scoring system with MODERATE ≥ 32, HIGH ≥ 52, CRITICAL ≥ 72 on an uncalibrated 0–100 scale — not a trained ML model; no validation accuracy metrics)): identifies 2 CRITICAL and 65 HIGH risk cells.",
+          "Static heuristic baseline weights (non-ML; not learned importance): distanceToFireM (22%), neighborBurningCount (16%), vegetationMoisturePct (14%).",
+          "Predictive risk model peak region is NW Highland Timber (NW) classified MODERATE (mean 42.6/100 on uncalibrated 0–100 heuristic baseline scale; 0 critical / 65 high cells)."
+        ],
+        "infrastructureThreats": [
+          "Old-Growth Ecological Reserve (Ecological Reserve) at (30, 36) carries MODERATE exposure (46/100 on uncalibrated predictive model score scale).",
+          "Ranger Outpost Station 04 (Operations Base) at (27, 44) carries MODERATE exposure (43/100 on uncalibrated predictive model score scale).",
+          "Sensitive Wildlife Habitat Corridor (Wildlife Habitat) at (19, 46) carries MODERATE exposure (43/100 on uncalibrated predictive model score scale)."
+        ],
+        "resourceDeploymentAssessment": [
+          "8 configured firefighting unit(s): 0 active/en route, 0 refilling, 99% total water capacity remaining.",
+          "Cumulative coordination output: 0 cell(s) extinguished across 0 km traveled (0 water units spent, avg response 0 min).",
+          "Unassigned HIGH/CRITICAL suppression priority targets (0–100 tactical dispatch urgency scale, distinct from risk scores): 0."
+        ],
+        "alternativeInterventionRecommendations": [
+          "Position indirect containment lines downwind toward SE ahead of the 2-cell active perimeter.",
+          "Run a controlled benchmark in Performance Evaluation with alternative ignition or wind seeds before committing to a tactical change."
+        ],
+        "baselineVsOptimizedExplanation": "No controlled Baseline vs. Optimised experiment is attached. No performance comparison, improvement percentage, or superior strategy claim can be made until an experiment is run in Performance Evaluation.",
+        "uncertaintyAndLimits": "Fallback triggered because: ADAPTION_API_KEY is not configured in server environment variables. Deterministic fallback remains available.. Output was generated by local deterministic threshold rules rather than an Adaption AI model. Terrain, environmental, and simulation data are synthetic/procedurally generated for demonstration on a 64×64 grid and are not validated real-world wildfire predictions or live observations. Predictive outputs come from uncalibrated heuristic baseline rules (no ML model loaded). Spatial grid arrays reflect a server-side default-seed reconstruction rather than guaranteed live client simulation cells."
+      },
+      "contextSnapshot": {
+        "presetId": "cedar_ridge",
+        "tick": 8,
+        "elapsedMinutes": 80,
+        "burningCells": 2,
+        "burnedCells": 0,
+        "totalAffectedHa": 2,
+        "windDirectionDeg": 315,
+        "windFrom": "NW",
+        "windToward": "SE",
+        "windSpeedKmh": 34,
+        "humidityPct": 21,
+        "highestCaSectorMeanRisk": 58.6,
+        "highestPredictiveRegionMeanScore": 42.6,
+        "predictiveSource": "heuristic_baseline",
+        "isTrainedMlModel": false,
+        "totalUnits": 8,
+        "activeOrEnRouteUnits": 0,
+        "idleUnits": 7,
+        "remainingResourcePct": 99,
+        "waterUnitsConsumed": 0,
+        "hasLatestExperiment": false,
+        "experimentId": null,
+        "projectedSpreadAvailable": false
+      },
+      "errorDetail": null
+    },
+    {
+      "id": "ADP-7B29610E",
+      "createdAt": "2026-12-21T12:56:13.437Z",
+      "focusTopic": "Secondary Adaption preservation",
+      "provenance": {
+        "requestId": "ADP-7B29610E",
+        "responseId": "resp_test_1",
+        "providerId": "adaption_ai",
+        "status": "live_ok",
+        "isLiveAdaptionResponse": true,
+        "isFallback": false,
+        "modelReported": "qwen3.5-397b",
+        "configuredModelEnv": "qwen3.5-397b",
+        "endpointHost": "api.prod.adaptionlabs.ai",
+        "httpStatus": 200,
+        "latencyMs": 18,
+        "tokenUsage": null,
+        "payloadSha256Prefix": "e5cb4acf91a7",
+        "timestamp": "2026-12-21T12:56:13.437Z",
+        "reason": "Authenticated live response received from Adaption AI with 4 grounding warning(s) (original response preserved).",
+        "errorCode": null
+      },
+      "sections": {
+        "wildfireSituationAnalysis": "There are 999 burning cells on the grid.",
+        "highRiskRegionExplanations": [
+          "Trained Random Forest test accuracy is 94%."
+        ],
+        "infrastructureThreats": [
+          "Asset exposure noted."
+        ],
+        "resourceDeploymentAssessment": [
+          "Units staged cleanly."
+        ],
+        "alternativeInterventionRecommendations": [
+          "Hold flanks."
+        ],
+        "baselineVsOptimizedExplanation": "Optimized beat baseline by 20%.",
+        "uncertaintyAndLimits": "Synthetic demonstration terrain and scenario weather only."
+      },
+      "validation": {
+        "status": "passed_with_warnings",
+        "isComplete": true,
+        "wasTruncated": false,
+        "extractedFromProse": false,
+        "warnings": [
+          {
+            "code": "EXPERIMENT_UNSUPPORTED_PERCENTAGE",
+            "section": "baselineVsOptimizedExplanation",
+            "severity": "warning",
+            "message": "No controlled experiment is attached, but baselineVsOptimizedExplanation contains a percentage (20%).",
+            "expected": "No percentage comparisons (hasLatestExperiment=false)",
+            "observed": "20%"
+          },
+          {
+            "code": "EXPERIMENT_UNSUPPORTED_WINNER",
+            "section": "baselineVsOptimizedExplanation",
+            "severity": "warning",
+            "message": "No controlled experiment is attached, but baselineVsOptimizedExplanation implies a superior strategy (\"beat\").",
+            "expected": "No superiority/winner claims (hasLatestExperiment=false)",
+            "observed": "beat"
+          },
+          {
+            "code": "BURNING_CELLS_MISMATCH",
+            "section": "wildfireSituationAnalysis",
+            "severity": "warning",
+            "message": "Reported burning cell count (999) does not match attached simulation context (2).",
+            "expected": "2",
+            "observed": "999"
+          },
+          {
+            "code": "MODEL_PROVENANCE_MISMATCH",
+            "section": "highRiskRegionExplanations",
+            "severity": "warning",
+            "message": "highRiskRegionExplanations describes a trained ML / Random Forest model (\"Trained Random Forest\"), but predictive.modelSource is \"heuristic_baseline\".",
+            "expected": "heuristic_baseline (no trained ML model)",
+            "observed": "Trained Random Forest"
+          }
+        ],
+        "checkedAt": "2026-12-21T12:56:13.437Z"
+      },
+      "rawOutputPreview": "{\"wildfireSituationAnalysis\":\"There are 999 burning cells on the grid.\",\"highRiskRegionExplanations\":[\"Trained Random Forest test accuracy is 94%.\"],\"infrastructureThreats\":[\"Asset exposure noted.\"],\"resourceDeploymentAssessment\":[\"Units staged cleanly.\"],\"alternativeInterventionRecommendations\":[\"Hold flanks.\"],\"baselineVsOptimizedExplanation\":\"Optimized beat baseline by 20%.\",\"uncertaintyAndLimits\":\"Synthetic demonstration terrain and scenario weather only.\"}",
+      "contextSnapshot": {
+        "presetId": "cedar_ridge",
+        "tick": 8,
+        "elapsedMinutes": 80,
+        "burningCells": 2,
+        "burnedCells": 0,
+        "totalAffectedHa": 2,
+        "windDirectionDeg": 315,
+        "windFrom": "NW",
+        "windToward": "SE",
+        "windSpeedKmh": 34,
+        "humidityPct": 21,
+        "highestCaSectorMeanRisk": 58.6,
+        "highestPredictiveRegionMeanScore": 42.6,
+        "predictiveSource": "heuristic_baseline",
+        "isTrainedMlModel": false,
+        "totalUnits": 8,
+        "activeOrEnRouteUnits": 0,
+        "idleUnits": 7,
+        "remainingResourcePct": 99,
+        "waterUnitsConsumed": 0,
+        "hasLatestExperiment": false,
+        "experimentId": null,
+        "projectedSpreadAvailable": false
+      },
+      "errorDetail": null
+    },
+    {
+      "id": "ADP-EE65A1D5",
+      "createdAt": "2026-12-21T12:56:13.411Z",
+      "focusTopic": "Secondary Adaption preservation",
+      "provenance": {
+        "requestId": "ADP-EE65A1D5",
+        "responseId": null,
+        "providerId": "adaption_ai",
+        "status": "fallback_used",
+        "isLiveAdaptionResponse": false,
+        "isFallback": true,
+        "modelReported": null,
+        "configuredModelEnv": "qwen3.5-397b",
+        "endpointHost": "api.prod.adaptionlabs.ai",
+        "httpStatus": null,
+        "latencyMs": 2,
+        "tokenUsage": null,
+        "payloadSha256Prefix": "e5cb4acf91a7",
+        "timestamp": "2026-12-21T12:56:13.411Z",
+        "reason": "ADAPTION_API_KEY is not configured in server environment variables. Deterministic fallback remains available.",
+        "errorCode": "ADAPTION_NOT_CONFIGURED"
+      },
+      "sections": {
+        "wildfireSituationAnalysis": "[DETERMINISTIC FALLBACK — NOT AN ADAPTION AI RESPONSE] At step 8 (80 min elapsed on cedar_ridge), the 64×64 grid shows 2 currently burning cell(s), 0 already burned cell(s), and 2 total affected hectares (12.5 ha/hr spread rate; geometric perimeter protection estimate 0%, not operational containment; no projected future spread envelopes attached). Wind is 34 km/h (315° meteorological FROM NW toward downwind SE) with 21% relative humidity.",
+        "highRiskRegionExplanations": [
+          "CA Simulation Ignition-Risk Index (0–99 heuristic scale): highest sector mean is NW Highland Timber (58.6/99, 126 cells ≥ 68).",
+          "Predictive risk model (heuristic baseline (deterministic weighted heuristic scoring system with MODERATE ≥ 32, HIGH ≥ 52, CRITICAL ≥ 72 on an uncalibrated 0–100 scale — not a trained ML model; no validation accuracy metrics)): identifies 2 CRITICAL and 65 HIGH risk cells.",
+          "Static heuristic baseline weights (non-ML; not learned importance): distanceToFireM (22%), neighborBurningCount (16%), vegetationMoisturePct (14%).",
+          "Predictive risk model peak region is NW Highland Timber (NW) classified MODERATE (mean 42.6/100 on uncalibrated 0–100 heuristic baseline scale; 0 critical / 65 high cells)."
+        ],
+        "infrastructureThreats": [
+          "Old-Growth Ecological Reserve (Ecological Reserve) at (30, 36) carries MODERATE exposure (46/100 on uncalibrated predictive model score scale).",
+          "Ranger Outpost Station 04 (Operations Base) at (27, 44) carries MODERATE exposure (43/100 on uncalibrated predictive model score scale).",
+          "Sensitive Wildlife Habitat Corridor (Wildlife Habitat) at (19, 46) carries MODERATE exposure (43/100 on uncalibrated predictive model score scale)."
+        ],
+        "resourceDeploymentAssessment": [
+          "8 configured firefighting unit(s): 0 active/en route, 0 refilling, 99% total water capacity remaining.",
+          "Cumulative coordination output: 0 cell(s) extinguished across 0 km traveled (0 water units spent, avg response 0 min).",
+          "Unassigned HIGH/CRITICAL suppression priority targets (0–100 tactical dispatch urgency scale, distinct from risk scores): 0."
+        ],
+        "alternativeInterventionRecommendations": [
+          "Position indirect containment lines downwind toward SE ahead of the 2-cell active perimeter.",
+          "Run a controlled benchmark in Performance Evaluation with alternative ignition or wind seeds before committing to a tactical change."
+        ],
+        "baselineVsOptimizedExplanation": "No controlled Baseline vs. Optimised experiment is attached. No performance comparison, improvement percentage, or superior strategy claim can be made until an experiment is run in Performance Evaluation.",
+        "uncertaintyAndLimits": "Fallback triggered because: ADAPTION_API_KEY is not configured in server environment variables. Deterministic fallback remains available.. Output was generated by local deterministic threshold rules rather than an Adaption AI model. Terrain, environmental, and simulation data are synthetic/procedurally generated for demonstration on a 64×64 grid and are not validated real-world wildfire predictions or live observations. Predictive outputs come from uncalibrated heuristic baseline rules (no ML model loaded). Spatial grid arrays reflect a server-side default-seed reconstruction rather than guaranteed live client simulation cells."
+      },
+      "contextSnapshot": {
+        "presetId": "cedar_ridge",
+        "tick": 8,
+        "elapsedMinutes": 80,
+        "burningCells": 2,
+        "burnedCells": 0,
+        "totalAffectedHa": 2,
+        "windDirectionDeg": 315,
+        "windFrom": "NW",
+        "windToward": "SE",
+        "windSpeedKmh": 34,
+        "humidityPct": 21,
+        "highestCaSectorMeanRisk": 58.6,
+        "highestPredictiveRegionMeanScore": 42.6,
+        "predictiveSource": "heuristic_baseline",
+        "isTrainedMlModel": false,
+        "totalUnits": 8,
+        "activeOrEnRouteUnits": 0,
+        "idleUnits": 7,
+        "remainingResourcePct": 99,
+        "waterUnitsConsumed": 0,
+        "hasLatestExperiment": false,
+        "experimentId": null,
+        "projectedSpreadAvailable": false
+      },
+      "errorDetail": null
+    },
+    {
+      "id": "ADP-81150B1B",
+      "createdAt": "2026-12-21T12:38:21.873Z",
+      "focusTopic": "Secondary Adaption preservation",
+      "provenance": {
+        "requestId": "ADP-81150B1B",
+        "responseId": "resp_test_1",
+        "providerId": "adaption_ai",
+        "status": "live_ok",
+        "isLiveAdaptionResponse": true,
+        "isFallback": false,
+        "modelReported": "qwen3.5-397b",
+        "configuredModelEnv": "qwen3.5-397b",
+        "endpointHost": "api.prod.adaptionlabs.ai",
+        "httpStatus": 200,
+        "latencyMs": 5,
+        "tokenUsage": null,
+        "payloadSha256Prefix": "e5cb4acf91a7",
+        "timestamp": "2026-12-21T12:38:21.873Z",
+        "reason": "Authenticated live response received from Adaption AI with 4 grounding warning(s) (original response preserved).",
+        "errorCode": null
+      },
+      "sections": {
+        "wildfireSituationAnalysis": "There are 999 burning cells on the grid.",
+        "highRiskRegionExplanations": [
+          "Trained Random Forest test accuracy is 94%."
+        ],
+        "infrastructureThreats": [
+          "Asset exposure noted."
+        ],
+        "resourceDeploymentAssessment": [
+          "Units staged cleanly."
+        ],
+        "alternativeInterventionRecommendations": [
+          "Hold flanks."
+        ],
+        "baselineVsOptimizedExplanation": "Optimized beat baseline by 20%.",
+        "uncertaintyAndLimits": "Synthetic demonstration terrain and scenario weather only."
+      },
+      "validation": {
+        "status": "passed_with_warnings",
+        "isComplete": true,
+        "wasTruncated": false,
+        "extractedFromProse": false,
+        "warnings": [
+          {
+            "code": "EXPERIMENT_UNSUPPORTED_PERCENTAGE",
+            "section": "baselineVsOptimizedExplanation",
+            "severity": "warning",
+            "message": "No controlled experiment is attached, but baselineVsOptimizedExplanation contains a percentage (20%).",
+            "expected": "No percentage comparisons (hasLatestExperiment=false)",
+            "observed": "20%"
+          },
+          {
+            "code": "EXPERIMENT_UNSUPPORTED_WINNER",
+            "section": "baselineVsOptimizedExplanation",
+            "severity": "warning",
+            "message": "No controlled experiment is attached, but baselineVsOptimizedExplanation implies a superior strategy (\"beat\").",
+            "expected": "No superiority/winner claims (hasLatestExperiment=false)",
+            "observed": "beat"
+          },
+          {
+            "code": "BURNING_CELLS_MISMATCH",
+            "section": "wildfireSituationAnalysis",
+            "severity": "warning",
+            "message": "Reported burning cell count (999) does not match attached simulation context (2).",
+            "expected": "2",
+            "observed": "999"
+          },
+          {
+            "code": "MODEL_PROVENANCE_MISMATCH",
+            "section": "highRiskRegionExplanations",
+            "severity": "warning",
+            "message": "highRiskRegionExplanations describes a trained ML / Random Forest model (\"Trained Random Forest\"), but predictive.modelSource is \"heuristic_baseline\".",
+            "expected": "heuristic_baseline (no trained ML model)",
+            "observed": "Trained Random Forest"
+          }
+        ],
+        "checkedAt": "2026-12-21T12:38:21.873Z"
+      },
+      "rawOutputPreview": "{\"wildfireSituationAnalysis\":\"There are 999 burning cells on the grid.\",\"highRiskRegionExplanations\":[\"Trained Random Forest test accuracy is 94%.\"],\"infrastructureThreats\":[\"Asset exposure noted.\"],\"resourceDeploymentAssessment\":[\"Units staged cleanly.\"],\"alternativeInterventionRecommendations\":[\"Hold flanks.\"],\"baselineVsOptimizedExplanation\":\"Optimized beat baseline by 20%.\",\"uncertaintyAndLimits\":\"Synthetic demonstration terrain and scenario weather only.\"}",
+      "contextSnapshot": {
+        "presetId": "cedar_ridge",
+        "tick": 8,
+        "elapsedMinutes": 80,
+        "burningCells": 2,
+        "burnedCells": 0,
+        "totalAffectedHa": 2,
+        "windDirectionDeg": 315,
+        "windFrom": "NW",
+        "windToward": "SE",
+        "windSpeedKmh": 34,
+        "humidityPct": 21,
+        "highestCaSectorMeanRisk": 58.6,
+        "highestPredictiveRegionMeanScore": 42.6,
+        "predictiveSource": "heuristic_baseline",
+        "isTrainedMlModel": false,
+        "totalUnits": 8,
+        "activeOrEnRouteUnits": 0,
+        "idleUnits": 7,
+        "remainingResourcePct": 99,
+        "waterUnitsConsumed": 0,
+        "hasLatestExperiment": false,
+        "experimentId": null,
+        "projectedSpreadAvailable": false
+      },
+      "errorDetail": null
+    },
+    {
+      "id": "ADP-A8068FE5",
+      "createdAt": "2026-12-21T12:38:21.861Z",
+      "focusTopic": "Secondary Adaption preservation",
+      "provenance": {
+        "requestId": "ADP-A8068FE5",
+        "responseId": null,
+        "providerId": "adaption_ai",
+        "status": "fallback_used",
+        "isLiveAdaptionResponse": false,
+        "isFallback": true,
+        "modelReported": null,
+        "configuredModelEnv": "qwen3.5-397b",
+        "endpointHost": "api.prod.adaptionlabs.ai",
+        "httpStatus": null,
+        "latencyMs": 2,
+        "tokenUsage": null,
+        "payloadSha256Prefix": "e5cb4acf91a7",
+        "timestamp": "2026-12-21T12:38:21.861Z",
+        "reason": "ADAPTION_API_KEY is not configured in server environment variables. Deterministic fallback remains available.",
+        "errorCode": "ADAPTION_NOT_CONFIGURED"
+      },
+      "sections": {
+        "wildfireSituationAnalysis": "[DETERMINISTIC FALLBACK — NOT AN ADAPTION AI RESPONSE] At step 8 (80 min elapsed on cedar_ridge), the 64×64 grid shows 2 currently burning cell(s), 0 already burned cell(s), and 2 total affected hectares (12.5 ha/hr spread rate; geometric perimeter protection estimate 0%, not operational containment; no projected future spread envelopes attached). Wind is 34 km/h (315° meteorological FROM NW toward downwind SE) with 21% relative humidity.",
+        "highRiskRegionExplanations": [
+          "CA Simulation Ignition-Risk Index (0–99 heuristic scale): highest sector mean is NW Highland Timber (58.6/99, 126 cells ≥ 68).",
+          "Predictive risk model (heuristic baseline (deterministic weighted heuristic scoring system with MODERATE ≥ 32, HIGH ≥ 52, CRITICAL ≥ 72 on an uncalibrated 0–100 scale — not a trained ML model; no validation accuracy metrics)): identifies 2 CRITICAL and 65 HIGH risk cells.",
+          "Static heuristic baseline weights (non-ML; not learned importance): distanceToFireM (22%), neighborBurningCount (16%), vegetationMoisturePct (14%).",
+          "Predictive risk model peak region is NW Highland Timber (NW) classified MODERATE (mean 42.6/100 on uncalibrated 0–100 heuristic baseline scale; 0 critical / 65 high cells)."
+        ],
+        "infrastructureThreats": [
+          "Old-Growth Ecological Reserve (Ecological Reserve) at (30, 36) carries MODERATE exposure (46/100 on uncalibrated predictive model score scale).",
+          "Ranger Outpost Station 04 (Operations Base) at (27, 44) carries MODERATE exposure (43/100 on uncalibrated predictive model score scale).",
+          "Sensitive Wildlife Habitat Corridor (Wildlife Habitat) at (19, 46) carries MODERATE exposure (43/100 on uncalibrated predictive model score scale)."
+        ],
+        "resourceDeploymentAssessment": [
+          "8 configured firefighting unit(s): 0 active/en route, 0 refilling, 99% total water capacity remaining.",
+          "Cumulative coordination output: 0 cell(s) extinguished across 0 km traveled (0 water units spent, avg response 0 min).",
+          "Unassigned HIGH/CRITICAL suppression priority targets (0–100 tactical dispatch urgency scale, distinct from risk scores): 0."
+        ],
+        "alternativeInterventionRecommendations": [
+          "Position indirect containment lines downwind toward SE ahead of the 2-cell active perimeter.",
+          "Run a controlled benchmark in Performance Evaluation with alternative ignition or wind seeds before committing to a tactical change."
+        ],
+        "baselineVsOptimizedExplanation": "No controlled Baseline vs. Optimised experiment is attached. No performance comparison, improvement percentage, or superior strategy claim can be made until an experiment is run in Performance Evaluation.",
+        "uncertaintyAndLimits": "Fallback triggered because: ADAPTION_API_KEY is not configured in server environment variables. Deterministic fallback remains available.. Output was generated by local deterministic threshold rules rather than an Adaption AI model. Terrain, environmental, and simulation data are synthetic/procedurally generated for demonstration on a 64×64 grid and are not validated real-world wildfire predictions or live observations. Predictive outputs come from uncalibrated heuristic baseline rules (no ML model loaded). Spatial grid arrays reflect a server-side default-seed reconstruction rather than guaranteed live client simulation cells."
+      },
+      "contextSnapshot": {
+        "presetId": "cedar_ridge",
+        "tick": 8,
+        "elapsedMinutes": 80,
+        "burningCells": 2,
+        "burnedCells": 0,
+        "totalAffectedHa": 2,
+        "windDirectionDeg": 315,
+        "windFrom": "NW",
+        "windToward": "SE",
+        "windSpeedKmh": 34,
+        "humidityPct": 21,
+        "highestCaSectorMeanRisk": 58.6,
+        "highestPredictiveRegionMeanScore": 42.6,
+        "predictiveSource": "heuristic_baseline",
+        "isTrainedMlModel": false,
+        "totalUnits": 8,
+        "activeOrEnRouteUnits": 0,
+        "idleUnits": 7,
+        "remainingResourcePct": 99,
+        "waterUnitsConsumed": 0,
+        "hasLatestExperiment": false,
+        "experimentId": null,
+        "projectedSpreadAvailable": false
+      },
+      "errorDetail": null
+    },
+    {
       "id": "ADP-FC4F6BD8",
       "createdAt": "2026-12-21T09:59:22.872Z",
       "focusTopic": "Secondary Adaption preservation",
@@ -1176,5 +2268,5 @@
       "errorDetail": null
     }
   ],
-  "lastUpdatedAt": "2026-12-21T09:59:22.872Z"
+  "lastUpdatedAt": "2026-12-21T13:55:17.525Z"
 }

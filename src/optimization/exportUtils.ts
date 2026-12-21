@@ -113,7 +113,11 @@ export function serializeMultiSeedToCsv(record: MultiSeedExperimentRecord): stri
   lines.push(
     'METRIC,UNIT,VALID_PAIRS,EXCLUDED_PAIRS,BASE_MEDIAN,BASE_IQR,BASE_MEAN,OPT_MEDIAN,OPT_IQR,OPT_MEAN,MEDIAN_DIFF_POS_OPT_BETTER,MEAN_DIFF_POS_OPT_BETTER,DIFF_IQR,MEAN_CI95_LOW,MEAN_CI95_HIGH,MEDIAN_CI95_LOW,MEDIAN_CI95_HIGH,WINS,LOSSES,TIES,MEDIAN_REL_IMP_PCT,WILCOXON_METHOD,WILCOXON_N_EFF,WILCOXON_W,WILCOXON_P_VALUE'
   );
-  const allMetrics = [...record.metricSummaries, cc.commonContainedTimeMetric];
+  const allMetrics = [
+    ...record.metricSummaries,
+    ...(record.coordinationMetricSummaries ?? []),
+    cc.commonContainedTimeMetric,
+  ];
   for (const m of allMetrics) {
     lines.push(
       [
@@ -148,7 +152,7 @@ export function serializeMultiSeedToCsv(record: MultiSeedExperimentRecord): stri
   lines.push('');
 
   lines.push(
-    'PAIR_INDEX,SEED,CONTROLLED_VERIFIED,VERDICT,BASE_BURNED_HA,OPT_BURNED_HA,BASE_CONTAINED,OPT_CONTAINED,BASE_TIME_MIN,OPT_TIME_MIN,BASE_WATER,OPT_WATER,BASE_DIST_KM,OPT_DIST_KM,BASE_SUPPRESSIONS,OPT_SUPPRESSIONS,BASE_UNCONTAINED,OPT_UNCONTAINED'
+    'PAIR_INDEX,SEED,CONTROLLED_VERIFIED,VERDICT,BASE_BURNED_HA,OPT_BURNED_HA,BASE_CONTAINED,OPT_CONTAINED,BASE_TIME_MIN,OPT_TIME_MIN,BASE_WATER,OPT_WATER,BASE_DIST_KM,OPT_DIST_KM,BASE_SUPPRESSIONS,OPT_SUPPRESSIONS,BASE_UNCONTAINED,OPT_UNCONTAINED,BASE_UTIL_PCT,OPT_UTIL_PCT,BASE_RESP_MIN,OPT_RESP_MIN,BASE_SUPP_RATE_PCT,OPT_SUPP_RATE_PCT,BASE_DUPS,OPT_DUPS,BASE_UNATTENDED,OPT_UNATTENDED,BASE_WORKLOAD_BAL_PCT,OPT_WORKLOAD_BAL_PCT,BASE_EFFICIENCY,OPT_EFFICIENCY,BASE_TANK_TURNOVER,OPT_TANK_TURNOVER'
   );
   for (const p of record.pairSummaries) {
     lines.push(
@@ -171,6 +175,22 @@ export function serializeMultiSeedToCsv(record: MultiSeedExperimentRecord): stri
         p.optimized.successfulSuppressions,
         p.baseline.uncontainedActiveFires,
         p.optimized.uncontainedActiveFires,
+        p.baseline.resourceUtilizationPct ?? 'N/A',
+        p.optimized.resourceUtilizationPct ?? 'N/A',
+        p.baseline.averageResponseTimeMin ?? 'N/A',
+        p.optimized.averageResponseTimeMin ?? 'N/A',
+        p.baseline.successfulSuppressionRatePct ?? 'N/A',
+        p.optimized.successfulSuppressionRatePct ?? 'N/A',
+        p.baseline.duplicateAssignments ?? 'N/A',
+        p.optimized.duplicateAssignments ?? 'N/A',
+        p.baseline.meanUnattendedThreats ?? 'N/A',
+        p.optimized.meanUnattendedThreats ?? 'N/A',
+        p.baseline.agentWorkloadBalancePct ?? 'N/A',
+        p.optimized.agentWorkloadBalancePct ?? 'N/A',
+        p.baseline.resourceAllocationEfficiency ?? 'N/A',
+        p.optimized.resourceAllocationEfficiency ?? 'N/A',
+        p.baseline.tankTurnoverRatio ?? 'N/A',
+        p.optimized.tankTurnoverRatio ?? 'N/A',
       ].join(',')
     );
   }

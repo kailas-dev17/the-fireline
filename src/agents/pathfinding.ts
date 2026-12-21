@@ -509,7 +509,7 @@ export function evaluateTargetReachability(
       const ni = idx(nx, ny);
       const cost = map.gScore[ni];
       if (!Number.isFinite(cost)) continue;
-      const score = cost + d * 0.25;
+      const score = cost + d * 1.8;
       if (
         score < bestScore - 1e-6 ||
         (Math.abs(score - bestScore) <= 1e-6 && ni < bestStagingIdx)

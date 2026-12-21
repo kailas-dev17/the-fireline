@@ -8,8 +8,11 @@ import {
   Activity,
   BarChart3,
   BrainCircuit,
+  Database,
   Flame,
+  History,
   LayoutDashboard,
+  Lightbulb,
   Menu,
   Pause,
   Play,
@@ -19,12 +22,15 @@ import {
   X,
 } from 'lucide-react';
 import { AIIntelligenceView } from './components/AIIntelligenceView';
+import { DecisionIntelligenceView } from './components/DecisionIntelligenceView';
 import { CommandCenterView } from './components/CommandCenterView';
+import { EnvironmentalDataView } from './components/EnvironmentalDataView';
 import type { GridInteractionTool } from './components/FireGridCanvas';
 import { MultiAgentView } from './components/MultiAgentView';
 import { PerformanceEvaluationView } from './components/PerformanceEvaluationView';
 import { PredictiveView } from './components/PredictiveView';
 import { ResourcesView } from './components/ResourcesView';
+import { ScenarioExplorerView } from './components/ScenarioExplorerView';
 import { SimulationView } from './components/SimulationView';
 import {
   assignAgentManualTarget,
@@ -75,7 +81,7 @@ import {
   type WildfireIncident,
 } from './types/fireline';
 
-type NavTabId = 'command' | 'simulation' | 'predictive' | 'resources' | 'agents' | 'evaluation' | 'ai';
+type NavTabId = 'command' | 'simulation' | 'predictive' | 'resources' | 'agents' | 'evaluation' | 'envdata' | 'explorer' | 'decision' | 'ai';
 
 const NAV_ITEMS: { id: NavTabId; label: string; subtitle: string; icon: typeof LayoutDashboard }[] = [
   {
@@ -115,6 +121,24 @@ const NAV_ITEMS: { id: NavTabId; label: string; subtitle: string; icon: typeof L
     icon: BarChart3,
   },
   {
+    id: 'envdata',
+    label: 'Environmental Data',
+    subtitle: 'Offline dataset ingestion, quality validation, provenance tracking, and reproducible scenario simulation',
+    icon: Database,
+  },
+  {
+    id: 'explorer',
+    label: 'Scenario Explorer',
+    subtitle: 'Persisted offline scenarios, historical experiment comparisons, and saved multi-seed benchmarks',
+    icon: History,
+  },
+  {
+    id: 'decision',
+    label: 'Decision Intelligence',
+    subtitle: 'Explainable allocation reasons, evidence-backed recommendations, and strategy trade-off analysis',
+    icon: Lightbulb,
+  },
+  {
     id: 'ai',
     label: 'AI Intelligence',
     subtitle: 'Modular analysis console built for Adaption AI integration and server-side briefing',
@@ -129,6 +153,10 @@ export default function App() {
   const [simState, setSimState] = useState<SimulationStateSnapshot>(() =>
     createInitialSimulationState({ presetId: 'cedar_ridge' })
   );
+  const [timelineFrames, setTimelineFrames] = useState<
+    Array<{ sim: SimulationStateSnapshot; agents: AgentSystemState }>
+  >([]);
+  const [timelineCursor, setTimelineCursor] = useState<number>(-1);
   const [speedMs, setSpeedMs] = useState(360);
 
   const [incidents, setIncidents] = useState<WildfireIncident[]>([]);
@@ -314,6 +342,19 @@ export default function App() {
   }, [presetId, params, metrics, agentState, loadingInitial]);
 
   const handleStep = useCallback(() => {
+    // If operator stepped backward through recorded history, step forward along recorded frames first
+    if (timelineCursor >= 0 && timelineCursor < timelineFrames.length - 1) {
+      const nextIdx = timelineCursor + 1;
+      const frame = timelineFrames[nextIdx];
+      setTimelineCursor(nextIdx);
+      setSimState(frame.sim);
+      setAgentState(frame.agents);
+      return;
+    }
+
+    // Record current frame before advancing (ring-capped at 60 snapshots)
+    const snapshotBefore = { sim: simState, agents: agentState };
+
     // 1. Advance probabilistic wildfire propagation by one 10-minute step (zero passive suppression)
     const steppedSim = advanceSimulationState(simState);
     // 2. Recompute live predictive features & risk classification on the updated grid
@@ -329,16 +370,45 @@ export default function App() {
       tick: steppedSim.tick,
     });
 
-    setAgentState(nextAgentState);
-    setSimState({
+    const nextSimState: SimulationStateSnapshot = {
       ...steppedSim,
       grid: nextGrid,
       lifecycle:
         nextGrid.states.some((s) => s === CellState.Burning)
           ? steppedSim.lifecycle
           : 'completed',
-    });
-  }, [simState, historicalGrid, trainedModel, agentState]);
+    };
+
+    const base =
+      timelineFrames.length === 0
+        ? [snapshotBefore]
+        : timelineFrames.slice(0, timelineCursor >= 0 ? timelineCursor + 1 : timelineFrames.length);
+    const nextList = [...base, { sim: nextSimState, agents: nextAgentState }].slice(-60);
+    setTimelineFrames(nextList);
+    setTimelineCursor(nextList.length - 1);
+    setAgentState(nextAgentState);
+    setSimState(nextSimState);
+  }, [simState, historicalGrid, trainedModel, agentState, timelineCursor, timelineFrames]);
+
+  const handleStepBack = useCallback(() => {
+    if (timelineFrames.length <= 1 || timelineCursor <= 0) return;
+    const prevIdx = timelineCursor - 1;
+    const frame = timelineFrames[prevIdx];
+    setTimelineCursor(prevIdx);
+    setSimState({ ...frame.sim, lifecycle: 'paused' });
+    setAgentState(frame.agents);
+  }, [timelineFrames, timelineCursor]);
+
+  const handleScrubHistory = useCallback(
+    (index: number) => {
+      if (index < 0 || index >= timelineFrames.length) return;
+      const frame = timelineFrames[index];
+      setTimelineCursor(index);
+      setSimState({ ...frame.sim, lifecycle: 'paused' });
+      setAgentState(frame.agents);
+    },
+    [timelineFrames]
+  );
 
   useEffect(() => {
     if (!isRunning) return;
@@ -349,6 +419,10 @@ export default function App() {
   }, [isRunning, speedMs, handleStep]);
 
   const handleStartOrResume = useCallback(() => {
+    if (lifecycle === 'completed') {
+      setTimelineFrames([]);
+      setTimelineCursor(-1);
+    }
     setSimState((prev) => {
       if (prev.lifecycle === 'completed') {
         const fresh = resetSimulationState(prev);
@@ -364,13 +438,15 @@ export default function App() {
       }
       return { ...prev, lifecycle: 'running' };
     });
-  }, []);
+  }, [lifecycle]);
 
   const handlePause = useCallback(() => {
     setSimState((prev) => (prev.lifecycle === 'running' ? { ...prev, lifecycle: 'paused' } : prev));
   }, []);
 
   const handleReset = useCallback(() => {
+    setTimelineFrames([]);
+    setTimelineCursor(-1);
     setSimState((prev) => {
       const fresh = resetSimulationState(prev);
       setAgentState((aPrev) =>
@@ -386,6 +462,8 @@ export default function App() {
   }, []);
 
   const handleChangePreset = useCallback((nextPreset: TerrainPresetId) => {
+    setTimelineFrames([]);
+    setTimelineCursor(-1);
     setSimState((prev) => {
       const fresh = resetSimulationState(prev, { presetId: nextPreset });
       setAgentState((aPrev) =>
@@ -401,6 +479,8 @@ export default function App() {
   }, []);
 
   const handleChangeSeed = useCallback((nextSeed: number) => {
+    setTimelineFrames([]);
+    setTimelineCursor(-1);
     setSimState((prev) => {
       const fresh = resetSimulationState(prev, { seed: nextSeed });
       setAgentState((aPrev) =>
@@ -416,6 +496,8 @@ export default function App() {
   }, []);
 
   const handleSetInitialIgnition = useCallback((pt: GridPoint) => {
+    setTimelineFrames([]);
+    setTimelineCursor(-1);
     setSimState((prev) => {
       const fresh = applyInitialIgnition(prev, pt);
       setAgentState((aPrev) =>
@@ -483,6 +565,37 @@ export default function App() {
   const handleChangeParams = useCallback((nextParams: EnvironmentalParams) => {
     setSimState((prev) => ({ ...prev, params: clampEnvironmentalParams(nextParams) }));
   }, []);
+
+  const handleApplyEnvScenario = useCallback(
+    (payload: {
+      presetId: TerrainPresetId;
+      seed: number;
+      initialIgnition: GridPoint;
+      params: EnvironmentalParams;
+    }) => {
+      const safeParams = clampEnvironmentalParams(payload.params);
+      setTimelineFrames([]);
+      setTimelineCursor(-1);
+      setSimState((prev) => {
+        const reset = resetSimulationState(prev, {
+          presetId: payload.presetId,
+          seed: payload.seed,
+        });
+        const fresh = applyInitialIgnition({ ...reset, params: safeParams }, payload.initialIgnition);
+        setAgentState((aPrev) =>
+          reinitializeAgentSystemForRun(aPrev, {
+            seed: fresh.seed,
+            presetId: fresh.presetId,
+            previousPresetId: prev.presetId,
+            grid: fresh.grid,
+          })
+        );
+        return fresh;
+      });
+      setActiveTab('simulation');
+    },
+    []
+  );
 
   async function handleDeployUnit(unitId: string, target: GridPoint) {
     setAgentState((prev) =>
@@ -713,13 +826,21 @@ export default function App() {
                 params={params}
                 metrics={metrics}
                 units={units}
+                predictionSummary={predictionSummary}
+                featureVectors={engineeredFeatures.vectors}
                 presetId={presetId}
                 seed={seed}
                 lifecycle={lifecycle}
                 speedMs={speedMs}
+                canStepBack={timelineFrames.length > 1 && timelineCursor > 0}
+                canStepForwardHistory={timelineCursor >= 0 && timelineCursor < timelineFrames.length - 1}
+                historyFrameCount={timelineFrames.length}
+                historyCursor={Math.max(0, timelineCursor)}
                 onStartOrResume={handleStartOrResume}
                 onPause={handlePause}
                 onStep={handleStep}
+                onStepBack={handleStepBack}
+                onScrubHistory={handleScrubHistory}
                 onReset={handleReset}
                 onChangePreset={handleChangePreset}
                 onChangeSeed={handleChangeSeed}
@@ -757,6 +878,8 @@ export default function App() {
                 riskField={riskField}
                 params={params}
                 units={units}
+                coordinationMetrics={agentState.metrics}
+                priorityTargets={agentState.priorityTargets}
                 onDeployUnit={handleDeployUnit}
                 onRecallUnit={handleRecallUnit}
               />
@@ -791,6 +914,39 @@ export default function App() {
                 currentSeed={seed}
                 historicalGrid={historicalGrid}
                 trainedModel={trainedModel}
+              />
+            )}
+
+            {activeTab === 'envdata' && (
+              <EnvironmentalDataView
+                currentPresetId={presetId}
+                currentParams={params}
+                currentSeed={seed}
+                currentIgnition={grid.initialIgnition}
+                onApplyToLiveSim={handleApplyEnvScenario}
+              />
+            )}
+
+            {activeTab === 'explorer' && (
+              <ScenarioExplorerView
+                livePresetId={presetId}
+                liveSeed={seed}
+                liveMetrics={metrics}
+                onNavigate={(tab) => setActiveTab(tab)}
+              />
+            )}
+
+            {activeTab === 'decision' && (
+              <DecisionIntelligenceView
+                presetId={presetId}
+                seed={seed}
+                grid={grid}
+                metrics={metrics}
+                agentState={agentState}
+                predictionSummary={predictionSummary}
+                featureVectors={engineeredFeatures.vectors}
+                envelopeGrid={envelopeGrid}
+                onNavigate={(tab) => setActiveTab(tab)}
               />
             )}
 

@@ -15,7 +15,13 @@ import {
   type ReachabilityMap,
   type TargetReachabilityResult,
 } from '../agents/pathfinding.ts';
-import { identifyPriorityTargets } from '../agents/targetAllocation.ts';
+import {
+  estimateCoveredCellsAtTarget,
+  getUnitMaxSuppressionCells,
+  identifyPriorityTargets,
+  isPathStillTraversable,
+  type ClaimedCoverageZone,
+} from '../agents/targetAllocation.ts';
 import {
   compareBurningThreatOrder,
   createThreatEvaluationContext,
@@ -187,6 +193,7 @@ export function allocateBaselineNearest(
         riskClass: 'HIGH',
         reason: 'Baseline nearest active fire',
         assignedAtTick: tick,
+        initialDispatchTick: tick,
       };
       agent.path = path;
       agent.status = path.length === 0 ? 'suppressing' : 'en_route';
@@ -243,6 +250,7 @@ export function allocateBaselineNearest(
             ? 'Baseline fire-front reconnaissance'
             : 'Baseline perimeter reconnaissance',
           assignedAtTick: tick,
+          initialDispatchTick: tick,
         };
         drone.path = path;
         drone.status = path.length === 0 ? 'suppressing' : 'en_route';
@@ -303,23 +311,7 @@ const HYSTERESIS_RECENT_SWITCH_EXTRA_MARGIN = 14;
 const HYSTERESIS_PINGPONG_TICKS = 5;
 const HYSTERESIS_PINGPONG_EXTRA_MARGIN = 18;
 
-/**
- * Checks whether an existing discrete path remains free of new water/burning barriers
- * for ground units (aerial units fly over terrain barriers directly).
- */
-function isPathStillTraversable(
-  grid: SimulationGridData,
-  agent: FirefightingAgent
-): boolean {
-  if (agent.path.length === 0) return false;
-  if (isAerialUnit(agent.type)) return true;
-  for (const pt of agent.path) {
-    if (!inBounds(pt.x, pt.y)) return false;
-    const st = grid.states[idx(pt.x, pt.y)];
-    if (st === CellState.Water || st === CellState.Burning) return false;
-  }
-  return true;
-}
+// Local helper removed: shared `isPathStillTraversable` imported from `../agents/targetAllocation.ts`
 
 /**
  * Computes assignment cost C(agent, targetSlot) for the Hungarian global optimiser.
@@ -341,9 +333,12 @@ export function computeAssignmentCost(options: {
   claimedPoints: Array<{ x: number; y: number }>;
   minTargetSpacing: number;
   pathCost?: number;
+  stepCount?: number;
   existingClaimsNear?: number;
   slotIndex?: number;
   threat?: BurningCellThreat;
+  claimedZones?: ClaimedCoverageZone[];
+  excludeAgentId?: string;
 }): number {
   const {
     agent,
@@ -353,9 +348,12 @@ export function computeAssignmentCost(options: {
     claimedPoints,
     minTargetSpacing,
     pathCost,
+    stepCount,
     existingClaimsNear,
     slotIndex = 0,
     threat,
+    claimedZones,
+    excludeAgentId,
   } = options;
 
   const effectiveDist =
@@ -371,11 +369,12 @@ export function computeAssignmentCost(options: {
   const fv = featureVectors[ti];
   const burnTimer = grid.burnTimer[ti] ?? 0;
 
-  const travelTimeSteps = effectiveDist / Math.max(1, agent.movementSpeed);
+  const discreteSteps = stepCount !== undefined ? stepCount : Math.ceil(effectiveDist);
+  const etaTicks = Math.ceil(discreteSteps / Math.max(1, Math.round(agent.movementSpeed)));
   const remainingRatio =
     agent.waterCapacity > 0 ? agent.remainingResources / agent.waterCapacity : 1;
 
-  // Expected burning cells within agent operational range around target (efficiency metric)
+  // Expected burning cells within agent operational range around target
   const rangeInt = Math.max(1, Math.ceil(agent.operationalRange));
   let nearbyBurning = 0;
   for (let dy = -rangeInt; dy <= rangeInt; dy++) {
@@ -389,25 +388,61 @@ export function computeAssignmentCost(options: {
     }
   }
 
-  const maxCellsForType =
-    agent.type === 'air_tanker' ? 8 : agent.type === 'helicopter' ? 5 : 3;
+  const maxCellsForType = getUnitMaxSuppressionCells(agent.type);
 
-  // Reward high-capacity/high-power units hitting intense clusters cleanly without under-weighting aerial tankers
+  const overlapInfo = claimedZones
+    ? estimateCoveredCellsAtTarget({
+        targetX: target.x,
+        targetY: target.y,
+        unitRange: agent.operationalRange,
+        unitEtaTicks: etaTicks,
+        claimedZones,
+        minTargetSpacing,
+        excludeAgentId,
+      })
+    : {
+        overlappingUnits:
+          existingClaimsNear !== undefined
+            ? existingClaimsNear
+            : claimedPoints.filter(
+                (cp) => Math.hypot(cp.x - target.x, cp.y - target.y) < minTargetSpacing
+              ).length,
+        coveredCellsEstimate:
+          (existingClaimsNear !== undefined
+            ? existingClaimsNear
+            : claimedPoints.filter(
+                (cp) => Math.hypot(cp.x - target.x, cp.y - target.y) < minTargetSpacing
+              ).length) * 3,
+      };
+
+  const uncoveredBurning = Math.max(
+    0,
+    nearbyBurning - Math.floor(overlapInfo.coveredCellsEstimate)
+  );
+  const effectiveFireCells =
+    agent.type === 'recon_drone' || !target.isBurning
+      ? 0
+      : overlapInfo.overlappingUnits === 0 && slotIndex === 0
+        ? nearbyBurning
+        : uncoveredBurning;
+
+  // Reward high-capacity/high-power units hitting uncovered intense clusters cleanly
   const waterEfficiency =
     agent.type === 'recon_drone'
       ? target.isBurning
         ? -6
         : 18
       : agent.resourceCostPerIntervention > 0
-        ? Math.min(28, (nearbyBurning * 5.0) / Math.max(0.6, agent.resourceCostPerIntervention / 25))
+        ? Math.min(28, (effectiveFireCells * 5.0) / Math.max(0.6, agent.resourceCostPerIntervention / 25))
         : 0;
 
   const capabilityImpact =
     agent.type === 'recon_drone' || !target.isBurning
       ? 0
-      : Math.min(Math.max(1, nearbyBurning), maxCellsForType) * agent.suppressionPower * 3.4;
+      : Math.min(effectiveFireCells, maxCellsForType) * agent.suppressionPower * 3.8 +
+        (agent.type === 'air_tanker' && uncoveredBurning >= 4 ? 10 : 0);
 
-  // Use actual forward-spread escape probability & fuel ahead instead of saturated windAlign=1 or dead interior burnTimer
+  // Forward-spread escape probability & persistence instead of saturated windAlign=1
   const intensityReward = target.isBurning
     ? threat
       ? Math.min(
@@ -417,40 +452,51 @@ export function computeAssignmentCost(options: {
         )
       : Math.min(18, burnTimer * 1.4 + nearbyBurning * 1.2)
     : 0;
-  const riskReward = (threat ? threat.rawThreatScore : target.priorityScore) * 0.85;
-  const assetReward = target.assetThreatBonus * 1.15;
+  const riskReward = (threat ? threat.rawThreatScore : target.priorityScore) * 0.88;
+  const assetReward = target.assetThreatBonus * 1.18;
   const propagationReward = threat
     ? threat.escapeProb * 14 + threat.downwindFuelContinuity * 10
     : Math.max(0, fv?.windDirectionAlignment ?? 0) * 14 + (fv?.vegetationDensity ?? 0) * 9;
 
-  // Match fast aerial units cleanly without penalizing close aerial intercepts
+  // Match fast aerial units cleanly and reserve air tanker drops for high-density fronts when ground units match ETA
   const mobilityFit = isAerialUnit(agent.type)
     ? 6 + (target.priorityScore >= 72 ? 8 : 0)
-    : effectiveDist <= 12
+    : etaTicks <= 3
       ? 8
       : -4;
 
-  // Encourage agents with high remaining capacity on demanding targets
-  const capacityFit = remainingRatio * 14 + agent.suppressionPower * (target.isBurning ? 12 : 0);
+  // Penalize dispatches likely to arrive after a low-spread fire burns out
+  const staleArrivalPenalty =
+    target.isBurning && agent.type !== 'recon_drone' && burnTimer > 0 && burnTimer <= etaTicks
+      ? threat && threat.escapeProb < 0.3 && nearbyBurning <= 2
+        ? 36
+        : nearbyBurning <= 1
+          ? 24
+          : 8
+      : 0;
 
-  // Penalize true terrain-weighted travel time (minimizing wasted transit)
-  const travelCost = travelTimeSteps * 9.5 + effectiveDist * 0.45;
+  // Encourage agents with high remaining capacity & overhead/perimeter suppression kill power
+  const effectiveKillPower =
+    agent.type !== 'recon_drone' && target.isBurning
+      ? agent.suppressionPower * (isAerialUnit(agent.type) ? 1.0 : 0.62) * 26
+      : 0;
+  const capacityFit = remainingRatio * 14 + effectiveKillPower;
 
-  // Progressive stacking/duplicate penalty: slot 0 on an unclaimed target pays 0;
-  // additional capacity slots and claimed zones incur rising cost while staying finite
-  // well below HUNGARIAN_MAX_ACCEPTABLE_COST so reachable units never stay idle.
-  const nearbyClaims =
-    existingClaimsNear !== undefined
-      ? existingClaimsNear
-      : claimedPoints.filter(
-          (cp) => Math.hypot(cp.x - target.x, cp.y - target.y) < minTargetSpacing
-        ).length;
-  const crowdLevel = nearbyClaims + Math.max(0, slotIndex);
-  const stackingPenalty =
-    crowdLevel === 0
-      ? 0
-      : (nearbyBurning >= 4 && target.priorityScore >= 82 ? 12 : 24) +
-        (crowdLevel - 1) * 20;
+  // True ETA travel ticks + terrain path cost
+  const travelCost = etaTicks * 10.5 + effectiveDist * 0.4;
+
+  // Radius-aware coverage overlap & slot stacking penalty
+  const crowdLevel = overlapInfo.overlappingUnits + Math.max(0, slotIndex);
+  let stackingPenalty = 0;
+  if (crowdLevel > 0) {
+    if (agent.type !== 'recon_drone' && uncoveredBurning <= 0) {
+      stackingPenalty = 68 + (crowdLevel - 1) * 30;
+    } else if (uncoveredBurning >= 3 && target.priorityScore >= 78) {
+      stackingPenalty = 14 + (crowdLevel - 1) * 20;
+    } else {
+      stackingPenalty = 36 + (crowdLevel - 1) * 24;
+    }
+  }
 
   const nonBurningPenalty =
     agent.type !== 'recon_drone' && !target.isBurning ? 34 : 0;
@@ -465,6 +511,7 @@ export function computeAssignmentCost(options: {
     mobilityFit +
     capacityFit -
     travelCost -
+    staleArrivalPenalty -
     nonBurningPenalty;
 
   return Math.min(MAX_FINITE_ASSIGNMENT_COST, Math.max(0, 400 - utility + stackingPenalty));
@@ -527,16 +574,31 @@ export function allocateOptimizedHungarian(
   );
   const activeTargets: PriorityTarget[] = scoredActive.map((s) => s.target);
 
+  const countLocalBurning = (cx: number, cy: number, radius = 2.6): number => {
+    let cnt = 0;
+    const r = Math.ceil(radius);
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (inBounds(nx, ny) && Math.hypot(dx, dy) <= radius && grid.states[idx(nx, ny)] === CellState.Burning) {
+          cnt++;
+        }
+      }
+    }
+    return cnt;
+  };
+
   const selectedActive: PriorityTarget[] = [];
   for (const t of activeTargets) {
-    if (selectedActive.length >= 24) break;
-    if (!selectedActive.some((s) => Math.hypot(s.x - t.x, s.y - t.y) < 1.8)) {
+    if (selectedActive.length >= 28) break;
+    if (!selectedActive.some((s) => Math.hypot(s.x - t.x, s.y - t.y) < 1.9)) {
       selectedActive.push(t);
     }
   }
-  if (selectedActive.length < Math.min(8, activeTargets.length)) {
+  if (selectedActive.length < Math.min(10, activeTargets.length)) {
     for (const t of activeTargets) {
-      if (selectedActive.length >= 12) break;
+      if (selectedActive.length >= 14) break;
       if (!selectedActive.some((s) => s.x === t.x && s.y === t.y)) {
         selectedActive.push(t);
       }
@@ -557,11 +619,12 @@ export function allocateOptimizedHungarian(
   // 1. Validate existing assignments:
   //    - Immediately free units whose target burned out or was extinguished.
   //    - Keep suppressing units, manual overrides, and non-reconsiderable units locked in
-  //      claimedSuppressionPoints so they do not get disrupted.
+  //      claimedSuppressionZones so they do not get disrupted.
   //    - Reconsider eligible non-manual en_route suppression units jointly in Hungarian
-  //      matching without self-penalizing their own prior target claim.
+  //      matching while excluding self-coverage via excludeAgentId.
   //    - Keep recon_drone claims strictly separate from suppression claims.
   const claimedSuppressionPoints: Array<{ x: number; y: number }> = [];
+  const claimedSuppressionZones: ClaimedCoverageZone[] = [];
   const claimedReconPoints: Array<{ x: number; y: number }> = [];
   const primaryAssignedSuppression = new Map<string, string>();
   const primaryAssignedRecon = new Map<string, string>();
@@ -599,11 +662,12 @@ export function allocateOptimizedHungarian(
         a.remainingResources > 0 &&
         a.remainingResources >= a.resourceCostPerIntervention;
 
+      const etaTicks = Math.ceil(a.path.length / Math.max(1, Math.round(a.movementSpeed)));
       if (canReconsiderEnRoute) {
         eligibleEnRouteIds.add(a.id);
 
         // Ensure the en-route unit's existing burning target is NEVER dropped by the
-        // 24-target candidate cap or perimeter-only filtering.
+        // candidate cap or perimeter-only filtering.
         const tKey = `${a.assignedTarget.x},${a.assignedTarget.y}`;
         let existingTarget = activeTargetByCoord.get(tKey);
         if (!existingTarget) {
@@ -626,17 +690,39 @@ export function allocateOptimizedHungarian(
         if (!selectedActive.some((s) => s.x === existingTarget!.x && s.y === existingTarget!.y)) {
           selectedActive.push(existingTarget);
         }
-        // Keep active en-route target in claimedSuppressionPoints so idle units continue
-        // spreading across unclaimed flanks; self-claims are deducted per-unit below.
         claimedSuppressionPoints.push({ x: a.assignedTarget.x, y: a.assignedTarget.y });
+        claimedSuppressionZones.push({
+          agentId: a.id,
+          x: a.assignedTarget.x,
+          y: a.assignedTarget.y,
+          operationalRange: a.operationalRange,
+          maxCells: getUnitMaxSuppressionCells(a.type),
+          etaTicks,
+        });
       } else if (a.status === 'suppressing' || (a.status === 'en_route' && a.path.length > 0)) {
         const key = `${a.assignedTarget.x},${a.assignedTarget.y}`;
         claimedSuppressionPoints.push({ x: a.assignedTarget.x, y: a.assignedTarget.y });
+        claimedSuppressionZones.push({
+          agentId: a.id,
+          x: a.assignedTarget.x,
+          y: a.assignedTarget.y,
+          operationalRange: a.operationalRange,
+          maxCells: getUnitMaxSuppressionCells(a.type),
+          etaTicks: a.status === 'suppressing' ? 0 : etaTicks,
+        });
         if (!primaryAssignedSuppression.has(key)) primaryAssignedSuppression.set(key, a.id);
       }
     } else if (a.assignedTarget && a.manualOverride && a.type !== 'recon_drone') {
       const key = `${a.assignedTarget.x},${a.assignedTarget.y}`;
       claimedSuppressionPoints.push({ x: a.assignedTarget.x, y: a.assignedTarget.y });
+      claimedSuppressionZones.push({
+        agentId: a.id,
+        x: a.assignedTarget.x,
+        y: a.assignedTarget.y,
+        operationalRange: a.operationalRange,
+        maxCells: getUnitMaxSuppressionCells(a.type),
+        etaTicks: a.status === 'suppressing' ? 0 : Math.ceil(a.path.length / Math.max(1, Math.round(a.movementSpeed))),
+      });
       if (!primaryAssignedSuppression.has(key)) primaryAssignedSuppression.set(key, a.id);
     }
   }
@@ -661,7 +747,7 @@ export function allocateOptimizedHungarian(
       a.cooldownRemaining === 0
   );
 
-  const spacingThreshold = Math.min(config.minTargetSpacing, 2.5);
+  const spacingThreshold = Math.min(Math.max(1.5, config.minTargetSpacing), 3.0);
   const rawThresholdPct = Number(config.reassignmentThresholdPct);
   const thresholdPct = Number.isFinite(rawThresholdPct)
     ? Math.max(0, Math.min(100, rawThresholdPct))
@@ -810,9 +896,12 @@ export function allocateOptimizedHungarian(
         claimedPoints: claimedSuppressionPoints,
         minTargetSpacing: spacingThreshold,
         pathCost: curReach.pathCost,
+        stepCount: curReach.stepCount,
         existingClaimsNear: curClaimsExclSelf,
         slotIndex: 0,
         threat: threatByCoord.get(`${curTarget.x},${curTarget.y}`),
+        claimedZones: claimedSuppressionZones,
+        excludeAgentId: agent.id,
       });
       currentEnRouteCostByAgent[ai] = curCost;
 
@@ -831,12 +920,15 @@ export function allocateOptimizedHungarian(
           prevSnap.assignedTarget.previousTarget!.x === target.x &&
           prevSnap.assignedTarget.previousTarget!.y === target.y &&
           ticksSinceAssign <= HYSTERESIS_PINGPONG_TICKS;
-        const effectiveThresholdRatio = Math.min(
-          0.95,
-          thresholdRatio +
-            (inRecentWindow ? HYSTERESIS_RECENT_SWITCH_EXTRA_PCT / 100 : 0) +
-            (isReturningToPrev ? 0.1 : 0)
-        );
+        const effectiveThresholdRatio =
+          thresholdPct >= 100
+            ? 1.0
+            : Math.min(
+                0.95,
+                thresholdRatio +
+                  (inRecentWindow ? HYSTERESIS_RECENT_SWITCH_EXTRA_PCT / 100 : 0) +
+                  (isReturningToPrev ? 0.1 : 0)
+              );
         const effectiveMargin =
           HYSTERESIS_MIN_COST_MARGIN +
           (inRecentWindow ? HYSTERESIS_RECENT_SWITCH_EXTRA_MARGIN : 0) +
@@ -858,9 +950,12 @@ export function allocateOptimizedHungarian(
           claimedPoints: claimedSuppressionPoints,
           minTargetSpacing: spacingThreshold,
           pathCost: reach.pathCost,
+          stepCount: reach.stepCount,
           existingClaimsNear: Math.max(0, rawClaimsNear - selfOverlap),
           slotIndex: 0,
           threat: threatByCoord.get(`${target.x},${target.y}`),
+          claimedZones: claimedSuppressionZones,
+          excludeAgentId: agent.id,
         });
         const improvement = curCost - candCost;
         const relImprovement = curCost > 0 ? improvement / curCost : 0;
@@ -880,6 +975,13 @@ export function allocateOptimizedHungarian(
       const isEnRoute = previousEnRouteSnapshots.has(agent.id);
       if (isEnRoute && !hasValidSwitchByAgent[ai]) {
         const snap = previousEnRouteSnapshots.get(agent.id)!;
+        const curIdx = selectedActive.findIndex(
+          (t) => t.x === snap.assignedTarget.x && t.y === snap.assignedTarget.y
+        );
+        if (curIdx !== -1 && reachMatrix[ai][curIdx].reachable && !isPathStillTraversable(grid, agent)) {
+          const rerouted = reconstructPathFromMap(reachMaps[ai], reachMatrix[ai][curIdx].stagingIdx);
+          if (rerouted.length > 0) agent.path = rerouted;
+        }
         const key = `${snap.assignedTarget.x},${snap.assignedTarget.y}`;
         if (!primaryAssignedSuppression.has(key)) {
           primaryAssignedSuppression.set(key, agent.id);
@@ -926,9 +1028,13 @@ export function allocateOptimizedHungarian(
           (cp) => Math.hypot(cp.x - target.x, cp.y - target.y) < spacingThreshold
         ).length;
 
+        const localBurning = countLocalBurning(target.x, target.y, 2.8);
+        const demandSlots =
+          localBurning <= 1 ? 1 : localBurning <= 3 ? 2 : Math.min(3, Math.ceil(localBurning / 3));
+
         let slotCount = 1;
         if (numTargets < hungarianAgentCount || hungarianTargetNeededByConstrained[ti]) {
-          slotCount = Math.min(hungarianAgentCount, reachers);
+          slotCount = Math.max(1, Math.min(hungarianAgentCount, reachers, demandSlots));
         }
 
         for (let s = 0; s < slotCount; s++) {
@@ -969,9 +1075,12 @@ export function allocateOptimizedHungarian(
             claimedPoints: claimedSuppressionPoints,
             minTargetSpacing: spacingThreshold,
             pathCost: reach.pathCost,
+            stepCount: reach.stepCount,
             existingClaimsNear: Math.max(0, slot.existingClaimsNear - selfOverlap),
             slotIndex: slot.slotIndex,
             threat: threatByCoord.get(`${slot.target.x},${slot.target.y}`),
+            claimedZones: claimedSuppressionZones,
+            excludeAgentId: prevSnap ? agent.id : undefined,
           });
 
           if (!prevSnap) {
@@ -998,12 +1107,15 @@ export function allocateOptimizedHungarian(
             prevSnap.assignedTarget.previousTarget!.y === slot.target.y &&
             ticksSinceAssign <= HYSTERESIS_PINGPONG_TICKS;
 
-          const effectiveThresholdRatio = Math.min(
-            0.95,
-            thresholdRatio +
-              (inRecentWindow ? HYSTERESIS_RECENT_SWITCH_EXTRA_PCT / 100 : 0) +
-              (isReturningToPrev ? 0.1 : 0)
-          );
+          const effectiveThresholdRatio =
+            thresholdPct >= 100
+              ? 1.0
+              : Math.min(
+                  0.95,
+                  thresholdRatio +
+                    (inRecentWindow ? HYSTERESIS_RECENT_SWITCH_EXTRA_PCT / 100 : 0) +
+                    (isReturningToPrev ? 0.1 : 0)
+                );
           const effectiveMargin =
             HYSTERESIS_MIN_COST_MARGIN +
             (inRecentWindow ? HYSTERESIS_RECENT_SWITCH_EXTRA_MARGIN : 0) +
@@ -1069,6 +1181,14 @@ export function allocateOptimizedHungarian(
             primaryAssignedSuppression.set(key, agent.id);
           }
           claimedSuppressionPoints.push({ x: target.x, y: target.y });
+          claimedSuppressionZones.push({
+            agentId: agent.id,
+            x: target.x,
+            y: target.y,
+            operationalRange: agent.operationalRange,
+            maxCells: getUnitMaxSuppressionCells(agent.type),
+            etaTicks: Math.ceil(newPath.length / Math.max(1, Math.round(agent.movementSpeed))),
+          });
           agent.assignedTarget = {
             x: target.x,
             y: target.y,
@@ -1076,6 +1196,8 @@ export function allocateOptimizedHungarian(
             riskClass: target.riskClass,
             reason: target.reason,
             assignedAtTick: tick,
+            initialDispatchTick:
+              prevSnap.assignedTarget.initialDispatchTick ?? prevSnap.assignedTarget.assignedAtTick,
             reassignmentCount: (prevSnap.assignedTarget.reassignmentCount ?? 0) + 1,
             previousTarget: {
               x: prevSnap.assignedTarget.x,
@@ -1092,6 +1214,14 @@ export function allocateOptimizedHungarian(
           primaryAssignedSuppression.set(key, agent.id);
         }
         claimedSuppressionPoints.push({ x: target.x, y: target.y });
+        claimedSuppressionZones.push({
+          agentId: agent.id,
+          x: target.x,
+          y: target.y,
+          operationalRange: agent.operationalRange,
+          maxCells: getUnitMaxSuppressionCells(agent.type),
+          etaTicks: Math.ceil(newPath.length / Math.max(1, Math.round(agent.movementSpeed))),
+        });
         agent.assignedTarget = {
           x: target.x,
           y: target.y,
@@ -1099,6 +1229,7 @@ export function allocateOptimizedHungarian(
           riskClass: target.riskClass,
           reason: target.reason,
           assignedAtTick: tick,
+          initialDispatchTick: tick,
         };
         agent.path = newPath;
         agent.status = newPath.length === 0 ? 'suppressing' : 'en_route';
@@ -1168,6 +1299,7 @@ export function allocateOptimizedHungarian(
         riskClass: target.riskClass,
         reason: target.reason,
         assignedAtTick: tick,
+        initialDispatchTick: tick,
       };
       drone.path = path;
       drone.status = path.length === 0 ? 'suppressing' : 'en_route';

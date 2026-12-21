@@ -226,6 +226,22 @@ export function extractMultiSeedPairSummary(
     successfulSuppressions: side.metrics.successfulSuppressions,
     uncontainedActiveFires: side.metrics.uncontainedActiveFires,
     finalTick: side.finalTick,
+    averageResponseTimeMin: side.metrics.averageResponseTimeMin,
+    ...(side.metrics.totalWaterRefilled !== undefined
+      ? { totalWaterRefilled: side.metrics.totalWaterRefilled }
+      : {}),
+    ...(side.metrics.totalAvailableCapacity !== undefined
+      ? { totalAvailableCapacity: side.metrics.totalAvailableCapacity }
+      : {}),
+    resourceUtilizationPct: side.metrics.resourceUtilizationPct,
+    ...(side.metrics.tankTurnoverRatio !== undefined
+      ? { tankTurnoverRatio: side.metrics.tankTurnoverRatio }
+      : {}),
+    successfulSuppressionRatePct: side.metrics.successfulSuppressionRatePct,
+    duplicateAssignments: side.metrics.duplicateAssignments,
+    meanUnattendedThreats: side.metrics.meanUnattendedThreats,
+    agentWorkloadBalancePct: side.metrics.agentWorkloadBalancePct,
+    resourceAllocationEfficiency: side.metrics.resourceAllocationEfficiency,
   });
 
   return {
@@ -662,6 +678,7 @@ export function computePairedMetricSummary(options: {
   baseSeed: number;
   bootstrapResamples?: number;
   streamSalt?: number;
+  isTradeOffMetric?: boolean;
   note?: string;
 }): MultiSeedMetricSummary {
   const {
@@ -674,6 +691,7 @@ export function computePairedMetricSummary(options: {
     baseSeed,
     bootstrapResamples = MULTI_SEED_BATCH_LIMITS.defaultBootstrapResamples,
     streamSalt = hashString32(String(key)),
+    isTradeOffMetric,
     note,
   } = options;
 
@@ -741,6 +759,7 @@ export function computePairedMetricSummary(options: {
     medianDiffCI95,
     wilcoxonTest,
     insufficientData: validPairCount === 0,
+    ...(isTradeOffMetric ? { isTradeOffMetric: true } : {}),
     ...(note ? { note } : {}),
   };
 }
@@ -840,6 +859,46 @@ const AGGREGATED_PAIRED_METRICS: ReadonlyArray<{
   { key: 'uncontainedActiveFires', label: 'Uncontained Active Fires', unit: 'cells', higherIsBetter: false },
 ];
 
+const MULTIPLE_COMPARISONS_WARNING =
+  'Multiple-comparisons caveat: p-values are unadjusted exact two-sided Wilcoxon tests computed per metric and preset. When evaluating multiple metrics across multiple terrain presets (e.g., 3 presets × 14 metrics), apply Holm-Bonferroni or FDR control before claiming family-wise statistical significance.';
+
+const COORDINATION_PAIRED_METRICS: ReadonlyArray<{
+  key: keyof MultiSeedPairStrategySnapshot;
+  label: string;
+  unit: string;
+  higherIsBetter: boolean;
+  isTradeOffMetric?: boolean;
+  note?: string;
+}> = [
+  {
+    key: 'resourceUtilizationPct',
+    label: 'Resource Utilisation (Incl. Refills)',
+    unit: '%',
+    higherIsBetter: false,
+    note: 'Bounded [0, 100]% of total available water/retardant capacity (initial fleet tanks plus cumulative base refills).',
+  },
+  {
+    key: 'tankTurnoverRatio',
+    label: 'Tank Turnover Ratio',
+    unit: 'tanks',
+    higherIsBetter: false,
+    note: 'Cumulative water consumed divided by initial single-tank fleet capacity (exceeds 1.0× when units refill during long fires).',
+  },
+  { key: 'averageResponseTimeMin', label: 'Average Response Time', unit: 'min', higherIsBetter: false },
+  { key: 'successfulSuppressionRatePct', label: 'Suppression Success Rate', unit: '%', higherIsBetter: true },
+  { key: 'duplicateAssignments', label: 'Duplicate / Redundant Assignments', unit: 'events', higherIsBetter: false },
+  { key: 'meanUnattendedThreats', label: 'Mean Unattended Threats', unit: 'cells/step', higherIsBetter: false },
+  {
+    key: 'agentWorkloadBalancePct',
+    label: 'Agent Workload Balance (Jain, Trade-off)',
+    unit: '%',
+    higherIsBetter: true,
+    isTradeOffMetric: true,
+    note: 'Descriptive operational trade-off for heterogeneous fleets: lower Jain balance can reflect intentional concentration of high-capacity or fast aerial assets rather than poor coordination.',
+  },
+  { key: 'resourceAllocationEfficiency', label: 'Resource Allocation Efficiency', unit: 'cells/100u', higherIsBetter: true },
+];
+
 export function aggregateMultiSeedResults(options: {
   config: MultiSeedExperimentConfig;
   derivedSeeds: number[];
@@ -863,6 +922,28 @@ export function aggregateMultiSeedResults(options: {
       baseSeed,
       bootstrapResamples,
       streamSalt: idx + 1,
+    })
+  );
+
+  const coordinationMetricSummaries = COORDINATION_PAIRED_METRICS.map((spec, idx) =>
+    computePairedMetricSummary({
+      key: spec.key,
+      label: spec.label,
+      unit: spec.unit,
+      higherIsBetter: spec.higherIsBetter,
+      baselineValues: pairSummaries.map((p) => {
+        const val = p.baseline[spec.key];
+        return typeof val === 'number' && Number.isFinite(val) ? val : null;
+      }),
+      optimizedValues: pairSummaries.map((p) => {
+        const val = p.optimized[spec.key];
+        return typeof val === 'number' && Number.isFinite(val) ? val : null;
+      }),
+      baseSeed,
+      bootstrapResamples,
+      streamSalt: 100 + idx,
+      isTradeOffMetric: spec.isTradeOffMetric,
+      note: spec.note,
     })
   );
 
@@ -900,6 +981,7 @@ export function aggregateMultiSeedResults(options: {
     allControlledConditionsVerified,
     pairSummaries,
     metricSummaries,
+    coordinationMetricSummaries,
     containmentContingency,
     overallVerdictCounts,
     methodology: {
@@ -912,9 +994,11 @@ export function aggregateMultiSeedResults(options: {
       censoringPolicy:
         'Uncontained runs retain timeToContainmentMin = null. Containment outcomes are summarized via a 2×2 contingency breakdown, and numeric containment-time statistics are restricted strictly to pairs where both strategies achieved containment.',
       syntheticSeedWarning: SYNTHETIC_SEED_WARNING,
+      multipleComparisonsWarning: MULTIPLE_COMPARISONS_WARNING,
       limitations: [
         ...OPTIMIZATION_METHODOLOGY_SPEC.limitations,
         SYNTHETIC_SEED_WARNING,
+        MULTIPLE_COMPARISONS_WARNING,
         'Time-to-containment averages condition on mutual containment and are biased toward simpler fires when uncontained pairs occur.',
       ],
     },

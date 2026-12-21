@@ -1,4 +1,6 @@
 import {
+  CellState,
+  GRID_SIZE,
   MINUTES_PER_STEP,
   type BaseOrigin,
   type EnvironmentalParams,
@@ -7,6 +9,8 @@ import {
   type SimulationGridData,
   type TerrainPresetId,
 } from '../types/fireline.ts';
+import { idx, inBounds } from '../engine/gridInit.ts';
+import { NEIGHBORS_8 } from '../engine/propagation.ts';
 import { createSeededRng, normalizeSeed } from '../engine/random.ts';
 import type { FeatureVector, GridPredictionSummary } from '../predictive/types.ts';
 import {
@@ -25,7 +29,12 @@ import {
 } from './fleetModel.ts';
 import { findPathAStar } from './pathfinding.ts';
 import { executeAgentIntervention } from './suppression.ts';
-import { allocateTargetsToAgents, identifyPriorityTargets } from './targetAllocation.ts';
+import {
+  allocateTargetsToAgents,
+  getUnitMaxSuppressionCells,
+  identifyPriorityTargets,
+  isPathStillTraversable,
+} from './targetAllocation.ts';
 import type {
   AgentCoordinationConfig,
   AgentSystemState,
@@ -111,19 +120,141 @@ export const DEFAULT_COORDINATION_CONFIG: AgentCoordinationConfig = {
   reassignmentThresholdPct: DEFAULT_REASSIGNMENT_THRESHOLD_PCT,
 };
 
+export interface TickCoordinationSnapshot {
+  burningPerimeterCells: number;
+  unattendedThreats: number;
+  duplicateAssignments: number;
+}
+
+/**
+ * Pure deterministic per-tick coordination snapshot shared across live coordination
+ * and both experiment strategies (`baseline_nearest` and `optimized_hungarian`):
+ * - `unattendedThreats`: active burning perimeter cells outside all active suppression units' target ranges.
+ * - `duplicateAssignments`: active suppression units overlapping an earlier unit's target cluster beyond local burning capacity.
+ */
+export function evaluateTickCoordinationSnapshot(
+  grid: SimulationGridData,
+  agents: FirefightingAgent[]
+): TickCoordinationSnapshot {
+  const perimeterCells: Array<{ x: number; y: number }> = [];
+  for (let y = 0; y < GRID_SIZE; y++) {
+    for (let x = 0; x < GRID_SIZE; x++) {
+      const i = idx(x, y);
+      if (grid.states[i] !== CellState.Burning) continue;
+      let hasUnburnedNeighbor = false;
+      for (const n of NEIGHBORS_8) {
+        const nx = x + n.dx;
+        const ny = y + n.dy;
+        if (inBounds(nx, ny) && grid.states[idx(nx, ny)] === CellState.Unburned) {
+          hasUnburnedNeighbor = true;
+          break;
+        }
+      }
+      if (hasUnburnedNeighbor) {
+        perimeterCells.push({ x, y });
+      }
+    }
+  }
+
+  const activeSuppression = agents.filter(
+    (a) =>
+      a.type !== 'recon_drone' &&
+      a.status !== 'offline' &&
+      (a.status === 'en_route' || a.status === 'suppressing') &&
+      a.assignedTarget !== null &&
+      a.waterCapacity > 0 &&
+      a.remainingResources >= a.resourceCostPerIntervention
+  );
+
+  let unattendedThreats = 0;
+  for (const cell of perimeterCells) {
+    const covered = activeSuppression.some(
+      (u) =>
+        Math.hypot(u.assignedTarget!.x - cell.x, u.assignedTarget!.y - cell.y) <=
+        u.operationalRange
+    );
+    if (!covered) unattendedThreats++;
+  }
+
+  let duplicateAssignments = 0;
+  const accepted: Array<{ x: number; y: number; range: number; maxCells: number }> = [];
+  for (const u of activeSuppression) {
+    const tx = u.assignedTarget!.x;
+    const ty = u.assignedTarget!.y;
+
+    let overlappingCapacity = 0;
+    let hasOverlap = false;
+    for (const prev of accepted) {
+      const d = Math.hypot(prev.x - tx, prev.y - ty);
+      const overlapRadius = Math.max(2.0, Math.min(prev.range, u.operationalRange));
+      if (d <= overlapRadius) {
+        hasOverlap = true;
+        overlappingCapacity += prev.maxCells;
+      }
+    }
+
+    if (hasOverlap) {
+      const clusterRadius = Math.max(2.8, u.operationalRange);
+      const rInt = Math.ceil(clusterRadius);
+      let localBurning = 0;
+      for (let dy = -rInt; dy <= rInt; dy++) {
+        for (let dx = -rInt; dx <= rInt; dx++) {
+          const nx = tx + dx;
+          const ny = ty + dy;
+          if (
+            inBounds(nx, ny) &&
+            Math.hypot(dx, dy) <= clusterRadius &&
+            grid.states[idx(nx, ny)] === CellState.Burning
+          ) {
+            localBurning++;
+          }
+        }
+      }
+      if (localBurning <= overlappingCapacity) {
+        duplicateAssignments++;
+      }
+    }
+
+    accepted.push({
+      x: tx,
+      y: ty,
+      range: u.operationalRange,
+      maxCells: getUnitMaxSuppressionCells(u.type),
+    });
+  }
+
+  return {
+    burningPerimeterCells: perimeterCells.length,
+    unattendedThreats,
+    duplicateAssignments,
+  };
+}
+
 export function computeCoordinationMetrics(
   agents: FirefightingAgent[],
-  targets: PriorityTarget[]
+  targets: PriorityTarget[],
+  snapshot?: {
+    duplicateAssignments?: number;
+    unattendedThreats?: number;
+    suppressionAttempts?: number;
+    extinguishingInterventions?: number;
+  }
 ): CoordinationMetrics {
   let totalTravelDistanceCells = 0;
   let totalResourceConsumption = 0;
   let totalRemainingResources = 0;
   let totalCapacity = 0;
+  let totalWaterRefilled = 0;
   let interventionsCount = 0;
   let successfulSuppressions = 0;
   let totalRespTicks = 0;
   let totalRespCount = 0;
   let activeInterventions = 0;
+
+  let suppressionUnitCount = 0;
+  let sumWorkload = 0;
+  let sumWorkloadSq = 0;
+  let totalSuppressionAttempts = 0;
 
   for (const a of agents) {
     totalTravelDistanceCells += a.totalDistanceCells;
@@ -131,9 +262,19 @@ export function computeCoordinationMetrics(
     if (a.waterCapacity > 0 && a.status !== 'offline') {
       totalRemainingResources += a.remainingResources;
       totalCapacity += a.waterCapacity;
+      totalWaterRefilled += a.totalResourcesRefilled ?? 0;
     }
     interventionsCount += a.interventionsCount;
     successfulSuppressions += a.suppressionsCount;
+    if (a.type !== 'recon_drone') {
+      totalSuppressionAttempts += a.interventionsCount;
+    }
+    if (a.type !== 'recon_drone' && a.status !== 'offline') {
+      const w = a.interventionsCount + a.totalDistanceCells * 0.15;
+      suppressionUnitCount++;
+      sumWorkload += w;
+      sumWorkloadSq += w * w;
+    }
     totalRespTicks += a.responseTimeTicks;
     totalRespCount += a.responsesCompleted;
     if (a.status === 'suppressing') activeInterventions++;
@@ -143,19 +284,52 @@ export function computeCoordinationMetrics(
     (t) => !t.assignedAgentId && (t.riskClass === 'CRITICAL' || t.riskClass === 'HIGH')
   ).length;
 
+  const totalAvailableCapacity = totalCapacity + totalWaterRefilled;
+  const resourceUtilizationPct =
+    totalAvailableCapacity > 0
+      ? Math.max(0, Math.min(100, (totalResourceConsumption / totalAvailableCapacity) * 100))
+      : 0;
+  const tankTurnoverRatio =
+    totalCapacity > 0 ? totalResourceConsumption / totalCapacity : 0;
+
+  const attempts = snapshot?.suppressionAttempts ?? totalSuppressionAttempts;
+  const effectiveHits =
+    snapshot?.extinguishingInterventions ?? Math.min(attempts, successfulSuppressions);
+  const successfulSuppressionRatePct =
+    attempts > 0 ? (effectiveHits / attempts) * 100 : 0;
+
+  const agentWorkloadBalancePct =
+    suppressionUnitCount > 0 && sumWorkload > 0
+      ? ((sumWorkload * sumWorkload) / (suppressionUnitCount * sumWorkloadSq)) * 100
+      : 100;
+
+  const resourceAllocationEfficiency =
+    totalResourceConsumption > 0
+      ? successfulSuppressions / (totalResourceConsumption / 100)
+      : 0;
+
   return {
     totalTravelDistanceCells: Math.round(totalTravelDistanceCells * 10) / 10,
     totalTravelDistanceKm: Math.round(totalTravelDistanceCells * 0.1 * 100) / 100,
     totalResourceConsumption: Math.round(totalResourceConsumption * 10) / 10,
     totalRemainingResources: Math.round(totalRemainingResources * 10) / 10,
     totalCapacity,
+    totalWaterRefilled: Math.round(totalWaterRefilled * 10) / 10,
+    totalAvailableCapacity: Math.round(totalAvailableCapacity * 10) / 10,
     remainingResourcePct:
       totalCapacity > 0 ? Math.round((totalRemainingResources / totalCapacity) * 100) : 100,
+    resourceUtilizationPct,
+    tankTurnoverRatio,
     interventionsCount,
     successfulSuppressions,
+    successfulSuppressionRatePct,
+    duplicateAssignments: snapshot?.duplicateAssignments ?? 0,
+    unattendedThreats: snapshot?.unattendedThreats ?? unassignedHighPriorityTargets,
+    agentWorkloadBalancePct,
+    resourceAllocationEfficiency,
     unassignedHighPriorityTargets,
     averageResponseTimeMin:
-      totalRespCount > 0 ? Math.round((totalRespTicks / totalRespCount) * MINUTES_PER_STEP * 10) / 10 : 0,
+      totalRespCount > 0 ? (totalRespTicks / totalRespCount) * MINUTES_PER_STEP : 0,
     activeInterventions,
   };
 }
@@ -276,6 +450,7 @@ export function assignAgentManualTarget(
         riskClass: 'CRITICAL' as const,
         reason: 'Manual operator deployment',
         assignedAtTick: tick,
+        initialDispatchTick: tick,
       },
       path,
       status: (path.length === 0 && withinRange ? 'suppressing' : path.length === 0 ? 'idle' : 'en_route') as FirefightingAgent['status'],
@@ -447,6 +622,9 @@ export function stepAgentCoordination(options: {
   agents = allocated.agents;
   const priorityTargets = allocated.targets;
 
+  // Evaluate coordination quality snapshot immediately after allocation and before execution
+  const tickCoordSnap = evaluateTickCoordinationSnapshot(workingGrid, agents);
+
   const newEvents: InterventionEvent[] = [];
   const actedAgentIds = new Set<string>();
   const targetedCellsThisTick = new Set<number>();
@@ -473,13 +651,18 @@ export function stepAgentCoordination(options: {
         agent.position = prev;
       } else if (baseValid && distToBase <= 2.0) {
         // Strictly refill only when physically arrived at a terrain-valid base
-        agent.remainingResources =
+        const prevRes = agent.remainingResources;
+        const nextRes =
           Math.round(
             Math.min(
               agent.waterCapacity,
-              agent.remainingResources + agentState.config.refillRatePerStep
+              prevRes + agentState.config.refillRatePerStep
             ) * 10
           ) / 10;
+        const added = Math.max(0, Math.round((nextRes - prevRes) * 10) / 10);
+        agent.remainingResources = nextRes;
+        agent.totalResourcesRefilled =
+          Math.round(((agent.totalResourcesRefilled ?? 0) + added) * 10) / 10;
         if (agent.remainingResources >= agent.waterCapacity) {
           agent.status = agent.cooldownRemaining > 0 ? 'cooldown' : 'idle';
         }
@@ -496,6 +679,30 @@ export function stepAgentCoordination(options: {
     }
 
     if (agent.status === 'en_route') {
+      if (agent.path.length > 0 && !isPathStillTraversable(workingGrid, agent) && agent.assignedTarget) {
+        const rerouted = findPathAStar(workingGrid, agent.type, agent.position, {
+          x: agent.assignedTarget.x,
+          y: agent.assignedTarget.y,
+        });
+        if (rerouted.length > 0) {
+          agent.path = rerouted;
+        } else {
+          const dTgt = Math.hypot(
+            agent.position.x - agent.assignedTarget.x,
+            agent.position.y - agent.assignedTarget.y
+          );
+          if (dTgt <= Math.max(1.2, agent.operationalRange * 0.75)) {
+            agent.path = [];
+          } else {
+            agent.assignedTarget = null;
+            agent.path = [];
+            agent.manualOverride = false;
+            agent.status = 'idle';
+            continue;
+          }
+        }
+      }
+
       if (agent.path.length > 0) {
         const stepsToTake = Math.min(agent.path.length, Math.max(1, Math.round(agent.movementSpeed)));
         let prev = agent.position;
@@ -514,7 +721,7 @@ export function stepAgentCoordination(options: {
         agent.path = [];
         if (tgt) {
           agent.status = 'suppressing';
-          agent.responseTimeTicks += Math.max(1, tick - tgt.assignedAtTick);
+          agent.responseTimeTicks += Math.max(1, tick - (tgt.initialDispatchTick ?? tgt.assignedAtTick));
           agent.responsesCompleted++;
         } else {
           agent.status = 'idle';
@@ -558,7 +765,18 @@ export function stepAgentCoordination(options: {
   }
 
   const mergedEvents = [...newEvents, ...agentState.recentEvents].slice(0, 60);
-  const metrics = computeCoordinationMetrics(agents, priorityTargets);
+  const recentSuppressionEvents = mergedEvents.filter(
+    (e) =>
+      e.outcome === 'suppressed' ||
+      e.outcome === 'intensity_reduced' ||
+      e.outcome === 'firebreak_cut'
+  );
+  const metrics = computeCoordinationMetrics(agents, priorityTargets, {
+    duplicateAssignments: tickCoordSnap.duplicateAssignments,
+    unattendedThreats: tickCoordSnap.unattendedThreats,
+    suppressionAttempts: recentSuppressionEvents.length,
+    extinguishingInterventions: recentSuppressionEvents.filter((e) => e.cellsExtinguished > 0).length,
+  });
 
   return {
     nextAgentState: {

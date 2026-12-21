@@ -8,6 +8,7 @@ import {
   Play,
   RotateCcw,
   Shield,
+  StepBack,
   StepForward,
 } from 'lucide-react';
 import {
@@ -19,6 +20,7 @@ import {
   idx,
 } from '../engine/simulationEngine';
 import { cellStateLabel, degToCompass, formatSimDuration, vegetationLabel } from '../lib/formatters';
+import type { FeatureVector, GridPredictionSummary } from '../predictive/types';
 import {
   DOMAIN_SQ_KM,
   GRID_SIZE,
@@ -31,6 +33,11 @@ import {
   type SimulationMetrics,
   type TerrainPresetId,
 } from '../types/fireline';
+import {
+  ALL_EXTENDED_LAYERS,
+  computeThreatenedAssetsIntelligence,
+  getEnvironmentalLayerMeta,
+} from '../visualization/operationalIntelligence';
 import {
   FireGridCanvas,
   type GridInteractionTool,
@@ -45,13 +52,21 @@ interface SimulationViewProps {
   params: EnvironmentalParams;
   metrics: SimulationMetrics;
   units: FirefightingUnit[];
+  predictionSummary?: GridPredictionSummary | null;
+  featureVectors?: FeatureVector[] | null;
   presetId: TerrainPresetId;
   seed: number;
   lifecycle: SimulationLifecycleStatus;
   speedMs: number;
+  canStepBack?: boolean;
+  canStepForwardHistory?: boolean;
+  historyFrameCount?: number;
+  historyCursor?: number;
   onStartOrResume: () => void;
   onPause: () => void;
   onStep: () => void;
+  onStepBack?: () => void;
+  onScrubHistory?: (index: number) => void;
   onReset: () => void;
   onChangePreset: (preset: TerrainPresetId) => void;
   onChangeSeed: (seed: number) => void;
@@ -69,13 +84,21 @@ export function SimulationView({
   params,
   metrics,
   units,
+  predictionSummary,
+  featureVectors,
   presetId,
   seed,
   lifecycle,
   speedMs,
+  canStepBack = false,
+  canStepForwardHistory = false,
+  historyFrameCount = 1,
+  historyCursor = 0,
   onStartOrResume,
   onPause,
   onStep,
+  onStepBack,
+  onScrubHistory,
   onReset,
   onChangePreset,
   onChangeSeed,
@@ -89,6 +112,9 @@ export function SimulationView({
   const [showUnits, setShowUnits] = useState(true);
   const [showWindVectors, setShowWindVectors] = useState(true);
   const [showGridLines, setShowGridLines] = useState(true);
+  const [showPerimeter, setShowPerimeter] = useState(true);
+  const [showEnvelopeOverlay, setShowEnvelopeOverlay] = useState(false);
+  const [showAssets, setShowAssets] = useState(true);
   const [selectedCell, setSelectedCell] = useState<GridPoint | null>(grid.initialIgnition);
   const [seedInput, setSeedInput] = useState<string>(String(seed));
   const [ignX, setIgnX] = useState<string>(String(grid.initialIgnition.x));
@@ -109,6 +135,13 @@ export function SimulationView({
   const isRunning = lifecycle === 'running';
   const isPaused = lifecycle === 'paused';
   const selectedIdx = selectedCell ? idx(selectedCell.x, selectedCell.y) : null;
+  const layerMeta = getEnvironmentalLayerMeta(layer, params, grid);
+  const threatenedAssets = computeThreatenedAssetsIntelligence(
+    grid,
+    predictionSummary ?? null,
+    featureVectors ?? null,
+    envelopeGrid
+  );
 
   function handleCanvasInteract(pt: GridPoint, activeTool: GridInteractionTool) {
     setSelectedCell(pt);
@@ -226,6 +259,19 @@ export function SimulationView({
             </button>
           )}
 
+          {onStepBack && (
+            <button
+              type="button"
+              onClick={onStepBack}
+              disabled={isRunning || !canStepBack}
+              className="inline-flex items-center gap-1.5 border border-[#2e4238] bg-[#141d19] px-3 py-2 text-xs font-medium text-[#e6ece8] hover:bg-[#1a2620] disabled:opacity-35 whitespace-nowrap shrink-0 cursor-pointer"
+              title="Step backward through recorded simulation history"
+            >
+              <StepBack className="h-3.5 w-3.5" />
+              Back
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onStep}
@@ -233,7 +279,7 @@ export function SimulationView({
             className="inline-flex items-center gap-1.5 border border-[#2e4238] bg-[#141d19] px-3 py-2 text-xs font-medium text-[#e6ece8] hover:bg-[#1a2620] disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <StepForward className="h-3.5 w-3.5" />
-            Step (+{MINUTES_PER_STEP}m)
+            {canStepForwardHistory ? `Forward (+${MINUTES_PER_STEP}m)` : `Step (+${MINUTES_PER_STEP}m)`}
           </button>
 
           <button
@@ -267,6 +313,28 @@ export function SimulationView({
           </span>
         </div>
       </div>
+
+      {/* Recorded Timeline Scrubber (when history frames exist) */}
+      {historyFrameCount > 1 && onScrubHistory && (
+        <div className="flex flex-wrap items-center gap-3 border border-[#213029] bg-[#0b110f] px-4 py-2 text-xs">
+          <span className="font-mono text-[11px] text-[#98aba0] shrink-0">
+            History Frame {historyCursor + 1}/{historyFrameCount}
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={historyFrameCount - 1}
+            value={historyCursor}
+            disabled={isRunning}
+            onChange={(e) => onScrubHistory(Number(e.target.value))}
+            aria-label="Scrub recorded simulation timeline"
+            className="fireline-slider flex-1 min-w-[140px]"
+          />
+          <span className="font-mono text-[10px] text-[#687c71]">
+            {canStepForwardHistory ? 'Viewing past recorded step' : 'At latest live step'}
+          </span>
+        </div>
+      )}
 
       {/* Main split console: Left parameter rail + Main 64x64 Canvas */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
@@ -568,29 +636,23 @@ export function SimulationView({
           {/* Layer selector & Interaction tools */}
           <div className="mb-4 flex flex-col gap-3 border-b border-[#1c2822] pb-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-1 bg-[#090e0c] p-1">
-              {(
-                [
-                  { id: 'fire', label: 'Fire State' },
-                  { id: 'risk_class', label: 'Pred. Risk Class' },
-                  { id: 'risk', label: 'Sim Risk Index' },
-                  { id: 'elevation', label: 'Terrain' },
-                  { id: 'vegetation', label: 'Vegetation' },
-                  { id: 'envelope', label: 'Spread Outlook' },
-                ] as { id: GridLayerMode; label: string }[]
-              ).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setLayer(item.id)}
-                  className={`px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    layer === item.id
-                      ? 'bg-[#1a2620] text-[#e6ece8]'
-                      : 'text-[#98aba0] hover:text-[#e6ece8]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
+              {ALL_EXTENDED_LAYERS.map((layerId) => {
+                const meta = getEnvironmentalLayerMeta(layerId, params, grid);
+                return (
+                  <button
+                    key={layerId}
+                    type="button"
+                    onClick={() => setLayer(layerId)}
+                    className={`px-2 py-1.5 text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                      layer === layerId
+                        ? 'bg-[#1a2620] text-[#42b87e]'
+                        : 'text-[#98aba0] hover:text-[#e6ece8]'
+                    }`}
+                  >
+                    {meta.shortLabel}
+                  </button>
+                );
+              })}
             </div>
 
             <div className="flex flex-wrap items-center gap-1 bg-[#090e0c] p-1">
@@ -668,8 +730,57 @@ export function SimulationView({
             </div>
           )}
 
+          {/* Layer Provenance & Units Bar */}
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border border-[#1c2822] bg-[#0b110f] px-3 py-2 text-[11px]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-[#e6ece8]">{layerMeta.label}</span>
+              <span className="font-mono text-[#687c71]">({layerMeta.unit})</span>
+              <span
+                className={`border px-1.5 py-0.5 font-mono text-[10px] ${
+                  layerMeta.origin === 'observed'
+                    ? 'border-[#2d9e68]/60 bg-[#11261c] text-[#42b87e]'
+                    : layerMeta.origin === 'synthetic'
+                      ? 'border-[#e59834]/60 bg-[#231b0e] text-[#f2b154]'
+                      : layerMeta.origin === 'mixed'
+                        ? 'border-[#5c9bd1]/60 bg-[#111c26] text-[#8bc2f0]'
+                        : 'border-[#3b4d44] bg-[#141c18] text-[#98aba0]'
+                }`}
+              >
+                {layerMeta.originLabel}
+              </span>
+            </div>
+            <span className="text-[#687c71]">{layerMeta.dataSourceNote}</span>
+          </div>
+
           {/* Overlay toggles */}
-          <div className="mb-4 flex flex-wrap items-center gap-5 text-xs text-[#98aba0]">
+          <div className="mb-4 flex flex-wrap items-center gap-4 text-xs text-[#98aba0]">
+            <label className="inline-flex cursor-pointer items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={showPerimeter}
+                onChange={(e) => setShowPerimeter(e.target.checked)}
+                className="accent-[#2d9e68]"
+              />
+              Fire Perimeter
+            </label>
+            <label className="inline-flex cursor-pointer items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={showAssets}
+                onChange={(e) => setShowAssets(e.target.checked)}
+                className="accent-[#2d9e68]"
+              />
+              Threatened Assets
+            </label>
+            <label className="inline-flex cursor-pointer items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={showEnvelopeOverlay}
+                onChange={(e) => setShowEnvelopeOverlay(e.target.checked)}
+                className="accent-[#2d9e68]"
+              />
+              Spread Envelope
+            </label>
             <label className="inline-flex cursor-pointer items-center gap-1.5">
               <input
                 type="checkbox"
@@ -686,7 +797,7 @@ export function SimulationView({
                 onChange={(e) => setShowUnits(e.target.checked)}
                 className="accent-[#2d9e68]"
               />
-              Firefighting Units
+              Units
             </label>
             <label className="inline-flex cursor-pointer items-center gap-1.5">
               <input
@@ -695,7 +806,7 @@ export function SimulationView({
                 onChange={(e) => setShowGridLines(e.target.checked)}
                 className="accent-[#2d9e68]"
               />
-              8×8 Sector Grid
+              8×8 Grid
             </label>
           </div>
 
@@ -707,11 +818,16 @@ export function SimulationView({
               envelopeGrid={envelopeGrid}
               params={params}
               units={units}
+              monitoredAssets={threatenedAssets}
               layer={layer}
               tool={tool}
               showUnits={showUnits}
               showWindVectors={showWindVectors}
               showGridLines={showGridLines}
+              showPerimeter={showPerimeter}
+              showEnvelopeOverlay={showEnvelopeOverlay}
+              showAssets={showAssets}
+              enableZoomPan
               selectedCell={selectedCell}
               onCellInteract={handleCanvasInteract}
             />
@@ -772,11 +888,108 @@ export function SimulationView({
                   <span className="text-[#687c71]">· Procedural fuel</span>
                 </>
               )}
+              {(layer === 'slope' || layer === 'humidity' || layer === 'moisture' || layer === 'fuel') && (
+                <>
+                  <span>{layerMeta.minLabel}</span>
+                  <span
+                    className={`inline-block h-2 w-20 bg-gradient-to-r ${
+                      layer === 'slope'
+                        ? 'from-[#142c22] via-[#807630] to-[#e05e38]'
+                        : layer === 'humidity'
+                          ? 'from-[#b25c26] via-[#385c56] to-[#26749e]'
+                          : layer === 'moisture'
+                            ? 'from-[#a8562a] via-[#627430] to-[#2a9472]'
+                            : 'from-[#1c2420] via-[#485e2a] to-[#d49c2c]'
+                    }`}
+                  />
+                  <span>{layerMeta.maxLabel}</span>
+                </>
+              )}
+              {showAssets && (
+                <span className="text-[#687c71]">
+                  · Diamonds: S=Settlement I=Infra B=Base E=Reserve W=Wildlife
+                </span>
+              )}
             </div>
             <span className="text-[#687c71]">{SIMULATION_MODEL_SPEC.timeStepLabel}</span>
           </div>
         </section>
       </div>
+
+      {/* Threatened Assets & Ecological Intelligence Panel (F4.3) */}
+      <section className="border border-[#213029] bg-[#0f1613]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#213029] px-5 py-3.5">
+          <div>
+            <h2 className="text-sm font-semibold text-[#e6ece8]">
+              Threatened Settlements, Infrastructure &amp; Ecological Assets
+            </h2>
+            <p className="text-xs text-[#687c71]">
+              Distances measured directly on the 64×64 grid (1 cell = 100 m) · Synthetic preset coordinates (not real GIS data)
+            </p>
+          </div>
+          <span className="border border-[#e59834]/50 bg-[#231b0e] px-2 py-0.5 font-mono text-[10px] text-[#f2b154]">
+            Simulated Projections Only
+          </span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[680px] text-left text-xs">
+            <thead>
+              <tr className="border-b border-[#213029] bg-[#0b110f] text-[11px] uppercase tracking-wider text-[#687c71]">
+                <th className="px-5 py-2.5">Asset</th>
+                <th className="px-3 py-2.5">Category</th>
+                <th className="px-3 py-2.5">Grid Cell</th>
+                <th className="px-3 py-2.5 text-right">Dist. to Fire</th>
+                <th className="px-3 py-2.5">Spread Band</th>
+                <th className="px-3 py-2.5 text-right">Pred. Risk</th>
+                <th className="px-5 py-2.5 text-right">Threat Level</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#1a2620] font-mono tabular-nums">
+              {threatenedAssets.map((item) => (
+                <tr key={item.asset.id} className="hover:bg-[#131d19]">
+                  <td className="px-5 py-2 font-sans text-[#e6ece8]">{item.asset.name}</td>
+                  <td className="px-3 py-2 capitalize text-[#98aba0]">{item.category}</td>
+                  <td className="px-3 py-2 text-[#98aba0]">
+                    ({item.asset.gridCell.x}, {item.asset.gridCell.y})
+                  </td>
+                  <td className="px-3 py-2 text-right text-[#e6ece8]">
+                    {item.distanceToFireM !== null ? `${item.distanceToFireM} m` : 'No active fire'}
+                  </td>
+                  <td className="px-3 py-2 text-[#98aba0]">
+                    {item.envelopeBand === 1
+                      ? '+1 hr'
+                      : item.envelopeBand === 2
+                        ? '+3 hr'
+                        : item.envelopeBand === 3
+                          ? '+6 hr'
+                          : 'Outside'}
+                  </td>
+                  <td className="px-3 py-2 text-right text-[#e6ece8]">
+                    {item.predictedRiskScore !== null ? `${item.predictedRiskScore}/100` : 'N/A'}
+                  </td>
+                  <td className="px-5 py-2 text-right">
+                    <span
+                      className={`font-semibold uppercase text-[10px] ${
+                        item.threatLevel === 'critical'
+                          ? 'text-[#ef6a56]'
+                          : item.threatLevel === 'high'
+                            ? 'text-[#f2b154]'
+                            : item.threatLevel === 'elevated'
+                              ? 'text-[#eab308]'
+                              : item.threatLevel === 'low'
+                                ? 'text-[#93c5fd]'
+                                : 'text-[#42b87e]'
+                      }`}
+                    >
+                      {item.threatLevel}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {/* Scientific Documentation: Assumptions, Equations & Limitations */}
       <section className="border border-[#213029] bg-[#0f1613] p-5">

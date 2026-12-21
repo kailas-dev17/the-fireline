@@ -163,6 +163,7 @@ export interface AssignedTarget {
   riskClass: RiskClassLabel;
   reason: string;
   assignedAtTick: number;
+  initialDispatchTick?: number;
   reassignmentCount?: number;
   previousTarget?: GridPoint | null;
 }
@@ -199,6 +200,7 @@ export interface FirefightingUnit {
   assignedIncidentId: string | null;
   totalDistanceCells: number;
   totalResourcesConsumed: number;
+  totalResourcesRefilled?: number;
   interventionsCount: number;
   suppressionsCount: number;           // burning cells actually extinguished
   responseTimeTicks: number;

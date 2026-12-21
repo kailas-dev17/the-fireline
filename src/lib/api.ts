@@ -4,10 +4,19 @@ import type {
   AdaptionWildfireContext,
 } from '../types/adaption';
 import type {
+  EnvDatasetAsset,
+  OfflineScenarioAsset,
+} from '../envData/types';
+import type {
   ExperimentConfig,
   ExperimentRecord,
   MultiSeedExperimentRecord,
 } from '../optimization/types';
+import type {
+  StressScenarioCategory,
+  StressTestBatchRecord,
+} from '../stressTesting/types';
+import type { PersistedEvidencePayload } from '../decisionIntel/types';
 import type {
   DatasetQualityReport,
   MissingValueStrategy,
@@ -253,4 +262,97 @@ export const firelineApi = {
       logs: AdaptionRequestLogEntry[];
       lastUpdatedAt: string;
     }>('/api/adaption/logs', { method: 'DELETE' }),
+
+  getEnvDataState: () =>
+    requestJson<{
+      schemaVersion: number;
+      datasets: EnvDatasetAsset[];
+      scenarios: OfflineScenarioAsset[];
+      lastUpdatedAt: string;
+    }>('/api/env-data'),
+
+  saveEnvDataset: (dataset: EnvDatasetAsset) =>
+    requestJson<{
+      ok: boolean;
+      dataset: EnvDatasetAsset;
+      datasets: EnvDatasetAsset[];
+      lastUpdatedAt: string;
+    }>('/api/env-data/datasets', {
+      method: 'POST',
+      body: JSON.stringify({ dataset }),
+    }),
+
+  deleteEnvDataset: (id: string) =>
+    requestJson<{
+      ok: boolean;
+      datasets: EnvDatasetAsset[];
+      lastUpdatedAt: string;
+    }>(`/api/env-data/datasets/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  saveEnvScenario: (scenario: OfflineScenarioAsset) =>
+    requestJson<{
+      ok: boolean;
+      scenario: OfflineScenarioAsset;
+      scenarios: OfflineScenarioAsset[];
+      lastUpdatedAt: string;
+    }>('/api/env-data/scenarios', {
+      method: 'POST',
+      body: JSON.stringify({ scenario }),
+    }),
+
+  runEnvScenario: (id: string) =>
+    requestJson<{
+      ok: boolean;
+      scenario: OfflineScenarioAsset;
+      scenarios: OfflineScenarioAsset[];
+      lastUpdatedAt: string;
+    }>(`/api/env-data/scenarios/${encodeURIComponent(id)}/run`, { method: 'POST' }),
+
+  deleteEnvScenario: (id: string) =>
+    requestJson<{
+      ok: boolean;
+      scenarios: OfflineScenarioAsset[];
+      lastUpdatedAt: string;
+    }>(`/api/env-data/scenarios/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  getStressTests: () =>
+    requestJson<{
+      schemaVersion: number;
+      batches: StressTestBatchRecord[];
+      lastUpdatedAt: string;
+      catalog: Array<{
+        id: string;
+        name: string;
+        category: StressScenarioCategory;
+        presetId: TerrainPresetId;
+        fleetPreset: string;
+        description: string;
+      }>;
+    }>('/api/stress-tests'),
+
+  runStressSuite: (payload: {
+    suiteType: StressScenarioCategory | 'full_suite';
+    pairCount?: number;
+    durationSteps?: number;
+    name?: string;
+  }) =>
+    requestJson<{
+      ok: boolean;
+      batch: StressTestBatchRecord;
+      batches: StressTestBatchRecord[];
+      lastUpdatedAt: string;
+    }>('/api/stress-tests/run', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteStressBatch: (id: string) =>
+    requestJson<{
+      ok: boolean;
+      batches: StressTestBatchRecord[];
+      lastUpdatedAt: string;
+    }>(`/api/stress-tests/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  getDecisionEvidence: () =>
+    requestJson<PersistedEvidencePayload>('/api/decision-intel/evidence'),
 };

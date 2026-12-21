@@ -8,6 +8,7 @@ import {
   clampReassignmentThresholdPct,
   computeCoordinationMetrics,
   createDefaultFleet,
+  evaluateTickCoordinationSnapshot,
 } from '../agents/agentEngine.ts';
 import {
   findNearestValidReachableBase,
@@ -17,7 +18,9 @@ import {
   resolveFleetBasesForGrid,
 } from '../agents/baseStations.ts';
 import { UNIT_TYPE_DEFAULTS } from '../agents/fleetModel.ts';
+import { findPathAStar } from '../agents/pathfinding.ts';
 import { executeAgentIntervention } from '../agents/suppression.ts';
+import { isPathStillTraversable } from '../agents/targetAllocation.ts';
 import type { AgentCoordinationConfig, FirefightingAgent } from '../agents/types.ts';
 import {
   advanceSimulationState,
@@ -220,6 +223,7 @@ function instantiateAgents(configs: ExperimentAgentConfig[], grid: SimulationGri
         assignedIncidentId: null,
         totalDistanceCells: 0,
         totalResourcesConsumed: 0,
+        totalResourcesRefilled: 0,
         interventionsCount: 0,
         suppressionsCount: 0,
         responseTimeTicks: 0,
@@ -280,6 +284,14 @@ function runSingleStrategy(options: {
   const timeSeries: StrategyStepPoint[] = [];
 
   let containmentTick: number | null = null;
+  let totalDuplicateAssignments = 0;
+  let totalUnattendedThreats = 0;
+  let activeThreatSteps = 0;
+  let suppressionAttempts = 0;
+  let extinguishingInterventions = 0;
+  let lastDuplicateAssignments = 0;
+  let lastUnattendedThreats = 0;
+
   const c0 = countGridStates(sim.grid);
   const initM = computeCoordinationMetrics(agents, []);
   timeSeries.push({
@@ -382,6 +394,15 @@ function runSingleStrategy(options: {
     agents = allocated.agents;
     const targets = allocated.targets;
 
+    const tickSnap = evaluateTickCoordinationSnapshot(workingGrid, agents);
+    if (tickSnap.burningPerimeterCells > 0) {
+      activeThreatSteps++;
+      totalDuplicateAssignments += tickSnap.duplicateAssignments;
+      totalUnattendedThreats += tickSnap.unattendedThreats;
+    }
+    lastDuplicateAssignments = tickSnap.duplicateAssignments;
+    lastUnattendedThreats = tickSnap.unattendedThreats;
+
     // 6. Execute identical A* movement, refill, and single-pass suppression rules
     const actedAgentIds = new Set<string>();
     const targetedCellsThisTick = new Set<number>();
@@ -406,13 +427,18 @@ function runSingleStrategy(options: {
           }
           agent.position = prev;
         } else if (baseValid && distToBase <= 2.0) {
-          agent.remainingResources =
+          const prevRes = agent.remainingResources;
+          const nextRes =
             Math.round(
               Math.min(
                 agent.waterCapacity,
-                agent.remainingResources + coordConfig.refillRatePerStep
+                prevRes + coordConfig.refillRatePerStep
               ) * 10
             ) / 10;
+          const added = Math.max(0, Math.round((nextRes - prevRes) * 10) / 10);
+          agent.remainingResources = nextRes;
+          agent.totalResourcesRefilled =
+            Math.round(((agent.totalResourcesRefilled ?? 0) + added) * 10) / 10;
           if (agent.remainingResources >= agent.waterCapacity) {
             agent.status = agent.cooldownRemaining > 0 ? 'cooldown' : 'idle';
           }
@@ -440,6 +466,30 @@ function runSingleStrategy(options: {
       }
 
       if (agent.status === 'en_route') {
+        if (agent.path.length > 0 && !isPathStillTraversable(workingGrid, agent) && agent.assignedTarget) {
+          const rerouted = findPathAStar(workingGrid, agent.type, agent.position, {
+            x: agent.assignedTarget.x,
+            y: agent.assignedTarget.y,
+          });
+          if (rerouted.length > 0) {
+            agent.path = rerouted;
+          } else {
+            const dTgt = Math.hypot(
+              agent.position.x - agent.assignedTarget.x,
+              agent.position.y - agent.assignedTarget.y
+            );
+            if (dTgt <= Math.max(1.2, agent.operationalRange * 0.75)) {
+              agent.path = [];
+            } else {
+              agent.assignedTarget = null;
+              agent.path = [];
+              agent.manualOverride = false;
+              agent.status = 'idle';
+              continue;
+            }
+          }
+        }
+
         if (agent.path.length > 0) {
           const stepsToTake = Math.min(agent.path.length, Math.max(1, Math.round(agent.movementSpeed)));
           let prev = agent.position;
@@ -457,7 +507,7 @@ function runSingleStrategy(options: {
           agent.path = [];
           if (tgt) {
             agent.status = 'suppressing';
-            agent.responseTimeTicks += Math.max(1, stepped.tick - tgt.assignedAtTick);
+            agent.responseTimeTicks += Math.max(1, stepped.tick - (tgt.initialDispatchTick ?? tgt.assignedAtTick));
             agent.responsesCompleted++;
           } else {
             agent.status = 'idle';
@@ -477,6 +527,16 @@ function runSingleStrategy(options: {
           rng,
           alreadyTargetedCells: targetedCellsThisTick,
         });
+        if (
+          agent.type !== 'recon_drone' &&
+          event.outcome !== 'insufficient_resources' &&
+          event.outcome !== 'scouted'
+        ) {
+          suppressionAttempts++;
+          if (event.cellsExtinguished > 0) {
+            extinguishingInterventions++;
+          }
+        }
         if (event.outcome === 'insufficient_resources') {
           agent.assignedTarget = null;
           const resolved = findNearestValidReachableBase(
@@ -505,7 +565,12 @@ function runSingleStrategy(options: {
     finalTick = stepped.tick;
 
     const counts = countGridStates(workingGrid);
-    const cm = computeCoordinationMetrics(agents, targets);
+    const cm = computeCoordinationMetrics(agents, targets, {
+      duplicateAssignments: lastDuplicateAssignments,
+      unattendedThreats: lastUnattendedThreats,
+      suppressionAttempts,
+      extinguishingInterventions,
+    });
 
     if (containmentTick === null && counts.burning === 0) {
       containmentTick = stepped.tick;
@@ -537,7 +602,12 @@ function runSingleStrategy(options: {
   }
 
   const finalCounts = countGridStates(sim.grid);
-  const finalCoord = computeCoordinationMetrics(agents, []);
+  const finalCoord = computeCoordinationMetrics(agents, [], {
+    duplicateAssignments: totalDuplicateAssignments,
+    unattendedThreats: activeThreatSteps > 0 ? totalUnattendedThreats / activeThreatSteps : 0,
+    suppressionAttempts,
+    extinguishingInterventions,
+  });
 
   const metrics: StrategyMetricsSummary = {
     totalBurnedAreaHa: finalCounts.totalAffected,
@@ -545,10 +615,19 @@ function runSingleStrategy(options: {
     timeToContainmentMin: containmentTick !== null ? containmentTick * MINUTES_PER_STEP : null,
     contained: finalCounts.burning === 0,
     totalWaterConsumed: finalCoord.totalResourceConsumption,
+    totalWaterRefilled: finalCoord.totalWaterRefilled,
+    totalAvailableCapacity: finalCoord.totalAvailableCapacity,
+    resourceUtilizationPct: finalCoord.resourceUtilizationPct,
+    tankTurnoverRatio: finalCoord.tankTurnoverRatio,
     totalTravelDistanceKm: finalCoord.totalTravelDistanceKm,
     totalTravelDistanceCells: finalCoord.totalTravelDistanceCells,
     successfulSuppressions: finalCoord.successfulSuppressions,
+    successfulSuppressionRatePct: finalCoord.successfulSuppressionRatePct,
     interventionsCount: finalCoord.interventionsCount,
+    duplicateAssignments: totalDuplicateAssignments,
+    meanUnattendedThreats: activeThreatSteps > 0 ? totalUnattendedThreats / activeThreatSteps : 0,
+    agentWorkloadBalancePct: finalCoord.agentWorkloadBalancePct,
+    resourceAllocationEfficiency: finalCoord.resourceAllocationEfficiency,
     remainingResources: finalCoord.totalRemainingResources,
     totalWaterCapacity: finalCoord.totalCapacity,
     remainingResourcePct: finalCoord.remainingResourcePct,
@@ -638,9 +717,17 @@ export function compareStrategyResults(
       om.timeToContainmentMin,
       false
     ),
+    buildComparisonRow('averageResponseTimeMin', 'Average Response Time', 'min', bm.averageResponseTimeMin, om.averageResponseTimeMin, false),
     buildComparisonRow('totalWaterConsumed', 'Total Water Consumed', 'units', bm.totalWaterConsumed, om.totalWaterConsumed, false),
+    buildComparisonRow('resourceUtilizationPct', 'Resource Utilisation (Incl. Refills)', '%', bm.resourceUtilizationPct, om.resourceUtilizationPct, false),
+    buildComparisonRow('tankTurnoverRatio', 'Tank Turnover Ratio', 'tanks', bm.tankTurnoverRatio ?? null, om.tankTurnoverRatio ?? null, false),
     buildComparisonRow('totalTravelDistanceKm', 'Total Travel Distance', 'km', bm.totalTravelDistanceKm, om.totalTravelDistanceKm, false),
     buildComparisonRow('successfulSuppressions', 'Successful Suppressions', 'cells', bm.successfulSuppressions, om.successfulSuppressions, true),
+    buildComparisonRow('successfulSuppressionRatePct', 'Suppression Success Rate', '%', bm.successfulSuppressionRatePct, om.successfulSuppressionRatePct, true),
+    buildComparisonRow('duplicateAssignments', 'Duplicate Assignments', 'events', bm.duplicateAssignments, om.duplicateAssignments, false),
+    buildComparisonRow('meanUnattendedThreats', 'Mean Unattended Threats', 'cells/step', bm.meanUnattendedThreats, om.meanUnattendedThreats, false),
+    buildComparisonRow('agentWorkloadBalancePct', 'Workload Balance (Jain, Trade-off)', '%', bm.agentWorkloadBalancePct, om.agentWorkloadBalancePct, true),
+    buildComparisonRow('resourceAllocationEfficiency', 'Allocation Efficiency', 'cells/100u', bm.resourceAllocationEfficiency, om.resourceAllocationEfficiency, true),
     buildComparisonRow('remainingResources', 'Remaining Resources', 'units', bm.remainingResources, om.remainingResources, true),
     buildComparisonRow('uncontainedActiveFires', 'Uncontained Active Fires', 'cells', bm.uncontainedActiveFires, om.uncontainedActiveFires, false),
   ];

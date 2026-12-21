@@ -27,6 +27,10 @@ function isNonNegInt(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0;
 }
 
+function isOptionalFiniteNumber(value: unknown): boolean {
+  return value === undefined || isFiniteNumber(value);
+}
+
 function isValidStrategySnapshot(value: unknown): value is MultiSeedPairStrategySnapshot {
   if (!isRecord(value)) return false;
   const numericFields: (keyof MultiSeedPairStrategySnapshot)[] = [
@@ -40,6 +44,21 @@ function isValidStrategySnapshot(value: unknown): value is MultiSeedPairStrategy
   ];
   for (const field of numericFields) {
     if (!isFiniteNumber(value[field])) return false;
+  }
+  const optionalNumericFields: (keyof MultiSeedPairStrategySnapshot)[] = [
+    'averageResponseTimeMin',
+    'totalWaterRefilled',
+    'totalAvailableCapacity',
+    'resourceUtilizationPct',
+    'tankTurnoverRatio',
+    'successfulSuppressionRatePct',
+    'duplicateAssignments',
+    'meanUnattendedThreats',
+    'agentWorkloadBalancePct',
+    'resourceAllocationEfficiency',
+  ];
+  for (const field of optionalNumericFields) {
+    if (!isOptionalFiniteNumber(value[field])) return false;
   }
   if (typeof value.contained !== 'boolean') return false;
   if (value.timeToContainmentMin !== null && !isFiniteNumber(value.timeToContainmentMin)) {
@@ -194,6 +213,16 @@ export function validateCompletedMultiSeedRecord(
   for (const m of raw.metricSummaries) {
     if (!isValidMetricSummaryShape(m, pairCount)) {
       return fail('Each metricSummaries entry must be structurally valid and match config.pairCount.');
+    }
+  }
+  if (raw.coordinationMetricSummaries !== undefined) {
+    if (!Array.isArray(raw.coordinationMetricSummaries)) {
+      return fail('record.coordinationMetricSummaries must be an array when provided.');
+    }
+    for (const m of raw.coordinationMetricSummaries) {
+      if (!isValidMetricSummaryShape(m, pairCount)) {
+        return fail('Each coordinationMetricSummaries entry must be structurally valid and match config.pairCount.');
+      }
     }
   }
 
