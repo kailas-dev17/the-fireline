@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #090e0c;
+  --color-surface: #0f1613;
+  --color-surface-elevated: #141d19;
+  --color-surface-hover: #1a2620;
+  --color-hairline: #213029;
+  --color-hairline-strong: #2e4238;
+
+  --color-pine-500: #2d9e68;
+  --color-pine-400: #42b87e;
+  --color-pine-600: #237d52;
+
+  --color-ember-500: #dc4a38;
+  --color-ember-400: #ef6a56;
+  --color-amber-500: #e59834;
+  --color-amber-400: #f2b154;
+
+  --color-ink-primary: #e6ece8;
+  --color-ink-secondary: #98aba0;
+  --color-ink-muted: #687c71;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  /* Custom refined dark forest scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-canvas);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-hairline-strong);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3d5649;
+  }
+
+  /* Refined range slider styling for simulation controls */
+  input[type="range"].fireline-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: #213029;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"].fireline-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    background: #42b87e;
+    border: 1px solid #090e0c;
+    cursor: pointer;
+    transition: transform 140ms ease, background-color 140ms ease;
+  }
+
+  input[type="range"].fireline-slider::-webkit-slider-thumb:hover {
+    background: #5cd095;
+    transform: scale(1.1);
+  }
+
+  input[type="range"].fireline-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    background: #42b87e;
+    border: 1px solid #090e0c;
+    cursor: pointer;
+  }
+
+  input[type="range"].fireline-slider:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px rgba(66, 184, 126, 0.35);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
