@@ -960,3 +960,5 @@ if (isDirectExecution) {
     process.exit(1);
   });
 }
+
+export default app;

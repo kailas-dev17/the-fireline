@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Worker } from 'node:worker_threads';
 import { Router } from 'express';
 import { DEFAULT_BLACKOUT_DIR } from '../src/blackout/datasetService.ts';
@@ -34,7 +36,23 @@ export interface BlackoutIntelligenceRouterHandle {
   };
 }
 
-const DEFAULT_WORKER_URL = new URL('./blackoutIntelligenceWorker.ts', import.meta.url);
+export function resolveIntelligenceWorkerScriptUrl(): URL {
+  const relativeUrl = new URL('./blackoutIntelligenceWorker.ts', import.meta.url);
+  try {
+    if (fs.existsSync(fileURLToPath(relativeUrl))) {
+      return relativeUrl;
+    }
+  } catch {
+    // Fall through to cwd-based lookup for bundled serverless deployments
+  }
+  const cwdCandidate = path.resolve(process.cwd(), 'server', 'blackoutIntelligenceWorker.ts');
+  if (fs.existsSync(cwdCandidate)) {
+    return pathToFileURL(cwdCandidate);
+  }
+  return relativeUrl;
+}
+
+const DEFAULT_WORKER_URL = resolveIntelligenceWorkerScriptUrl();
 const DEFAULT_MAX_CACHE_ENTRIES = 6;
 const DEFAULT_MAX_PENDING_RPCS = 32;
 
