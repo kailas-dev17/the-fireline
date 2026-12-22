@@ -94,50 +94,50 @@ export function CommandCenterView({
   return (
     <div className="space-y-6">
       {/* KPI strip — flat single-elevation cells separated by 1px hairlines */}
-      <div className="grid grid-cols-2 divide-y divide-[#213029] border border-[#213029] bg-[#0f1613] md:grid-cols-4 md:divide-x md:divide-y-0">
+      <div className="cmd-kpi-strip grid grid-cols-2 divide-y divide-[#222b38] rounded-sm md:grid-cols-4 md:divide-x md:divide-y-0">
         <div className="p-5">
-          <div className="text-xs text-[#98aba0]">Active Fire Status</div>
-          <div className="mt-2 font-mono text-2xl font-semibold text-[#ef6a56] tabular-nums">
+          <div className="text-xs text-[#9aa8b8]">Active Fire Status</div>
+          <div className="mt-2 font-mono text-2xl font-semibold text-[#f87171] tabular-nums">
             {metrics.burningCells}
-            <span className="ml-1.5 text-xs font-normal text-[#687c71]">burning cells</span>
+            <span className="ml-1.5 text-xs font-normal text-[#768598]">burning cells</span>
           </div>
-          <div className="mt-1.5 text-xs text-[#687c71] tabular-nums">
+          <div className="mt-1.5 text-xs text-[#768598] tabular-nums">
             {activeIncidentsCount} active incident · {formatSimDuration(metrics.elapsedMinutes)} elapsed
           </div>
         </div>
 
         <div className="p-5">
-          <div className="text-xs text-[#98aba0]">Total Affected Area</div>
-          <div className="mt-2 font-mono text-2xl font-semibold text-[#e6ece8] tabular-nums">
+          <div className="text-xs text-[#9aa8b8]">Total Affected Area</div>
+          <div className="mt-2 font-mono text-2xl font-semibold text-[#fb923c] tabular-nums">
             {metrics.totalAffectedHa}
-            <span className="ml-1.5 text-xs font-normal text-[#687c71]">ha</span>
+            <span className="ml-1.5 text-xs font-normal text-[#768598]">ha</span>
           </div>
-          <div className="mt-1.5 text-xs text-[#687c71] tabular-nums">
+          <div className="mt-1.5 text-xs text-[#768598] tabular-nums">
             {metrics.burnedCells} burned · {metrics.containmentEstimatePct}% geom. barrier est.
           </div>
-          <div className="mt-0.5 text-[11px] text-[#687c71]">
+          <div className="mt-0.5 text-[11px] text-[#768598]">
             Water/Firebreak barriers vs. exposed fuel edges (not line containment)
           </div>
         </div>
 
         <div className="p-5">
-          <div className="text-xs text-[#98aba0]">High-Risk Regions</div>
+          <div className="text-xs text-[#9aa8b8]">High-Risk Regions</div>
           <div className="mt-2 font-mono text-2xl font-semibold text-[#f2b154] tabular-nums">
             {highRiskSectorsCount}
-            <span className="ml-1.5 text-xs font-normal text-[#687c71]">of 4 sectors</span>
+            <span className="ml-1.5 text-xs font-normal text-[#768598]">of 4 sectors</span>
           </div>
-          <div className="mt-1.5 text-xs text-[#687c71] tabular-nums">
+          <div className="mt-1.5 text-xs text-[#768598] tabular-nums">
             {metrics.highRiskCellsCount} cells ≥ 68 CA risk index (0–99)
           </div>
         </div>
 
         <div className="p-5">
-          <div className="text-xs text-[#98aba0]">Firefighting Resources</div>
-          <div className="mt-2 font-mono text-2xl font-semibold text-[#42b87e] tabular-nums">
+          <div className="text-xs text-[#9aa8b8]">Firefighting Resources</div>
+          <div className="mt-2 font-mono text-2xl font-semibold text-[#3ec481] tabular-nums">
             {availableUnitsCount}
-            <span className="ml-1.5 text-xs font-normal text-[#687c71]">available</span>
+            <span className="ml-1.5 text-xs font-normal text-[#768598]">available</span>
           </div>
-          <div className="mt-1.5 text-xs text-[#687c71] tabular-nums">
+          <div className="mt-1.5 text-xs text-[#768598] tabular-nums">
             {deployedUnitsCount} deployed · {units.length} total units
           </div>
         </div>
@@ -145,18 +145,20 @@ export function CommandCenterView({
 
       {/* Primary spatial anchor + trajectory & weather */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="border border-[#213029] bg-[#0f1613] p-5 lg:col-span-5">
+        <section className="cmd-panel rounded-sm p-5 lg:col-span-5">
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-[#e6ece8]">Active Spatial Snapshot</h2>
-              <p className="text-xs text-[#687c71]">
+              <h2 className="font-display text-base font-semibold tracking-tight text-[#eef2f6]">
+                Active Spatial Snapshot
+              </h2>
+              <p className="text-xs text-[#768598]">
                 64 × 64 synthetic terrain · Procedural fuel, river &amp; WUI · Heuristic CA model
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('simulation')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#42b87e] hover:text-[#66d19a] whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#fb923c] transition-colors hover:text-[#fdba74] whitespace-nowrap shrink-0 cursor-pointer"
             >
               Open Grid
               <ArrowRight className="h-3.5 w-3.5" />
@@ -171,7 +173,7 @@ export function CommandCenterView({
             compact
             showRulers={false}
           />
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#98aba0]">
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#9aa8b8]">
             <span><span className="mr-1.5 inline-block h-2 w-2 bg-[#1b3d2b]" />Unburned</span>
             <span><span className="mr-1.5 inline-block h-2 w-2 bg-[#dc4a38]" />Burning</span>
             <span><span className="mr-1.5 inline-block h-2 w-2 bg-[#363937]" />Burned</span>
@@ -181,13 +183,15 @@ export function CommandCenterView({
         </section>
 
         <section className="flex flex-col gap-6 lg:col-span-7">
-          <div className="border border-[#213029] bg-[#0f1613] p-5">
+          <div className="cmd-panel rounded-sm p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-semibold text-[#e6ece8]">Spread Trajectory</h2>
-                <p className="text-xs text-[#687c71]">Recorded from active simulation steps (1 step = 10 simulated min · 40.96 km² domain)</p>
+                <h2 className="font-display text-base font-semibold tracking-tight text-[#eef2f6]">
+                  Spread Trajectory
+                </h2>
+                <p className="text-xs text-[#768598]">Recorded from active simulation steps (1 step = 10 simulated min · 40.96 km² domain)</p>
               </div>
-              <span className="font-mono text-xs text-[#98aba0] tabular-nums">
+              <span className="font-mono text-xs text-[#9aa8b8] tabular-nums">
                 Rate {metrics.spreadRateHaPerHr} ha/hr
               </span>
             </div>
@@ -195,35 +199,35 @@ export function CommandCenterView({
           </div>
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            <div className="border border-[#213029] bg-[#0f1613] p-5">
+            <div className="cmd-panel rounded-sm p-5">
               <div className="mb-3 flex items-center justify-between gap-2 text-xs">
-                <span className="font-medium text-[#98aba0]">Active Wind Vector</span>
-                <span className="text-[11px] text-[#687c71]">Scenario-configured</span>
+                <span className="font-medium text-[#9aa8b8]">Active Wind Vector</span>
+                <span className="text-[11px] text-[#768598]">Scenario-configured</span>
               </div>
               <WindCompassRose directionDeg={params.windDirectionDeg} speedKmh={params.windSpeedKmh} size={116} />
             </div>
 
-            <div className="border border-[#213029] bg-[#0f1613] p-5">
+            <div className="cmd-panel rounded-sm p-5">
               <div className="mb-3 flex items-center justify-between gap-2 text-xs">
-                <span className="font-medium text-[#98aba0]">Environmental Baseline</span>
-                <span className="text-[11px] text-[#687c71]">Scenario inputs</span>
+                <span className="font-medium text-[#9aa8b8]">Environmental Baseline</span>
+                <span className="text-[11px] text-[#768598]">Scenario inputs</span>
               </div>
               <div className="space-y-2 text-sm">
-                <div className="flex items-center justify-between border-b border-[#1c2822] pb-1.5">
-                  <span className="text-[#98aba0]">Relative Humidity</span>
-                  <span className="font-mono font-medium text-[#e6ece8] tabular-nums">{params.humidityPct}%</span>
+                <div className="flex items-center justify-between border-b border-[#1e2734] pb-1.5">
+                  <span className="text-[#9aa8b8]">Relative Humidity</span>
+                  <span className="font-mono font-medium text-[#eef2f6] tabular-nums">{params.humidityPct}%</span>
                 </div>
-                <div className="flex items-center justify-between border-b border-[#1c2822] pb-1.5">
-                  <span className="text-[#98aba0]">Ambient Temperature</span>
-                  <span className="font-mono font-medium text-[#e6ece8] tabular-nums">{params.temperatureC} °C</span>
+                <div className="flex items-center justify-between border-b border-[#1e2734] pb-1.5">
+                  <span className="text-[#9aa8b8]">Ambient Temperature</span>
+                  <span className="font-mono font-medium text-[#eef2f6] tabular-nums">{params.temperatureC} °C</span>
                 </div>
-                <div className="flex items-center justify-between border-b border-[#1c2822] pb-1.5">
-                  <span className="text-[#98aba0]">Vegetation Moisture</span>
-                  <span className="font-mono font-medium text-[#e6ece8] tabular-nums">{params.vegetationMoisturePct}%</span>
+                <div className="flex items-center justify-between border-b border-[#1e2734] pb-1.5">
+                  <span className="text-[#9aa8b8]">Vegetation Moisture</span>
+                  <span className="font-mono font-medium text-[#eef2f6] tabular-nums">{params.vegetationMoisturePct}%</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#98aba0]">Fuel Density</span>
-                  <span className="font-mono font-medium text-[#e6ece8] tabular-nums">{params.vegetationDensity.toFixed(2)}×</span>
+                  <span className="text-[#9aa8b8]">Fuel Density</span>
+                  <span className="font-mono font-medium text-[#eef2f6] tabular-nums">{params.vegetationDensity.toFixed(2)}×</span>
                 </div>
               </div>
             </div>
@@ -232,18 +236,20 @@ export function CommandCenterView({
       </div>
 
       {/* Incidents overview table */}
-      <section className="border border-[#213029] bg-[#0f1613]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#213029] px-5 py-4">
+      <section className="cmd-panel overflow-hidden rounded-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#222b38] px-5 py-4">
           <div>
-            <h2 className="text-base font-semibold text-[#e6ece8]">Wildfire Incident Overview</h2>
-            <p className="text-xs text-[#687c71]">
+            <h2 className="font-display text-base font-semibold tracking-tight text-[#eef2f6]">
+              Wildfire Incident Overview
+            </h2>
+            <p className="text-xs text-[#768598]">
               Primary complex updates live from the simulation engine (geometric Water/Firebreak barrier protection est., not operational line containment) · Secondary records are illustrative watch items
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowNewForm((v) => !v)}
-            className="inline-flex items-center gap-1.5 border border-[#2e4238] bg-[#141d19] px-3 py-1.5 text-xs font-medium text-[#e6ece8] hover:bg-[#1a2620] whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-sm border border-[#323f52] bg-[#161c26] px-3 py-1.5 text-xs font-medium text-[#eef2f6] transition-colors hover:border-[#f97316]/60 hover:bg-[#1e2633] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             {showNewForm ? 'Cancel' : 'Log Incident'}
@@ -251,19 +257,19 @@ export function CommandCenterView({
         </div>
 
         {showNewForm && (
-          <form onSubmit={handleSubmitIncident} className="border-b border-[#213029] bg-[#0c1210] px-5 py-4">
+          <form onSubmit={handleSubmitIncident} className="border-b border-[#222b38] bg-[#0b0e13] px-5 py-4">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
               <input
                 type="text"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="Incident name (e.g., Pine Creek Spot)"
-                className="border border-[#213029] bg-[#0f1613] px-3 py-2 text-xs text-[#e6ece8] placeholder-[#687c71] focus:border-[#42b87e] focus:outline-none"
+                className="rounded-sm border border-[#222b38] bg-[#10151c] px-3 py-2 text-xs text-[#eef2f6] placeholder-[#768598] focus:border-[#f97316] focus:outline-none"
               />
               <select
                 value={newSector}
                 onChange={(e) => setNewSector(e.target.value)}
-                className="border border-[#213029] bg-[#0f1613] px-3 py-2 text-xs text-[#e6ece8] focus:border-[#42b87e] focus:outline-none"
+                className="rounded-sm border border-[#222b38] bg-[#10151c] px-3 py-2 text-xs text-[#eef2f6] focus:border-[#f97316] focus:outline-none"
               >
                 {sectors.map((s) => (
                   <option key={s.sector} value={s.sector}>
@@ -274,7 +280,7 @@ export function CommandCenterView({
               <select
                 value={newSeverity}
                 onChange={(e) => setNewSeverity(e.target.value as IncidentSeverity)}
-                className="border border-[#213029] bg-[#0f1613] px-3 py-2 text-xs text-[#e6ece8] focus:border-[#42b87e] focus:outline-none"
+                className="rounded-sm border border-[#222b38] bg-[#10151c] px-3 py-2 text-xs text-[#eef2f6] focus:border-[#f97316] focus:outline-none"
               >
                 <option value="low">Low severity</option>
                 <option value="moderate">Moderate severity</option>
@@ -284,7 +290,7 @@ export function CommandCenterView({
               <button
                 type="submit"
                 disabled={submitting}
-                className="bg-[#2d9e68] px-4 py-2 text-xs font-medium text-[#06110b] hover:bg-[#42b87e] disabled:opacity-50 cursor-pointer"
+                className="rounded-sm bg-[#f97316] px-4 py-2 text-xs font-semibold text-[#090c10] transition-colors hover:bg-[#fb923c] disabled:opacity-50 cursor-pointer"
               >
                 {submitting ? 'Saving...' : 'Save Incident'}
               </button>
@@ -294,16 +300,16 @@ export function CommandCenterView({
               value={newNotes}
               onChange={(e) => setNewNotes(e.target.value)}
               placeholder="Brief operational notes (optional)"
-              className="mt-2.5 w-full border border-[#213029] bg-[#0f1613] px-3 py-2 text-xs text-[#e6ece8] placeholder-[#687c71] focus:border-[#42b87e] focus:outline-none"
+              className="mt-2.5 w-full rounded-sm border border-[#222b38] bg-[#10151c] px-3 py-2 text-xs text-[#eef2f6] placeholder-[#768598] focus:border-[#f97316] focus:outline-none"
             />
-            {formError && <p className="mt-2 text-xs text-[#ef6a56]">{formError}</p>}
+            {formError && <p className="mt-2 text-xs text-[#f87171]">{formError}</p>}
           </form>
         )}
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-xs">
             <thead>
-              <tr className="border-b border-[#213029] text-[#687c71]">
+              <tr className="border-b border-[#222b38] text-[#768598]">
                 <th className="px-5 py-3 font-medium">Incident</th>
                 <th className="px-4 py-3 font-medium">Sector</th>
                 <th className="px-4 py-3 font-medium">Status</th>
@@ -314,28 +320,28 @@ export function CommandCenterView({
                 <th className="px-5 py-3 text-right font-medium">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1a2620]">
+            <tbody className="divide-y divide-[#1e2633]">
               {incidents.map((inc) => (
-                <tr key={inc.id} className="hover:bg-[#141d19]">
+                <tr key={inc.id} className="hover:bg-[#161c26]">
                   <td className="px-5 py-3">
-                    <div className="font-medium text-[#e6ece8]">{inc.name}</div>
-                    <div className="font-mono text-[11px] text-[#687c71]">{inc.id}</div>
+                    <div className="font-medium text-[#eef2f6]">{inc.name}</div>
+                    <div className="font-mono text-[11px] text-[#768598]">{inc.id}</div>
                   </td>
-                  <td className="px-4 py-3 text-[#98aba0]">{inc.sector}</td>
-                  <td className="px-4 py-3 font-medium text-[#e6ece8] whitespace-nowrap">
+                  <td className="px-4 py-3 text-[#9aa8b8]">{inc.sector}</td>
+                  <td className="px-4 py-3 font-medium text-[#eef2f6] whitespace-nowrap">
                     {incidentStatusText(inc.status)}
                   </td>
                   <td className={`px-4 py-3 capitalize font-medium ${incidentSeverityColor(inc.severity)}`}>
                     {inc.severity}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-[#e6ece8] tabular-nums">{inc.areaHa}</td>
-                  <td className="px-4 py-3 text-right font-mono text-[#e6ece8] tabular-nums">
+                  <td className="px-4 py-3 text-right font-mono text-[#eef2f6] tabular-nums">{inc.areaHa}</td>
+                  <td className="px-4 py-3 text-right font-mono text-[#eef2f6] tabular-nums">
                     {inc.containmentPct}%
                     {inc.dataOrigin === 'simulation_live' && (
-                      <span className="ml-1 text-[10px] font-sans text-[#687c71]">geom.</span>
+                      <span className="ml-1 text-[10px] font-sans text-[#768598]">geom.</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-[#687c71]">
+                  <td className="px-4 py-3 text-[#768598]">
                     {inc.dataOrigin === 'simulation_live' ? 'Live CA Simulation' : 'Illustrative Record'}
                   </td>
                   <td className="px-5 py-3 text-right">
@@ -343,7 +349,7 @@ export function CommandCenterView({
                       <button
                         type="button"
                         onClick={() => onUpdateIncidentStatus(inc.id, 'contained')}
-                        className="text-xs font-medium text-[#42b87e] hover:underline whitespace-nowrap cursor-pointer"
+                        className="text-xs font-medium text-[#3ec481] hover:underline whitespace-nowrap cursor-pointer"
                       >
                         Mark Contained
                       </button>
@@ -351,7 +357,7 @@ export function CommandCenterView({
                       <button
                         type="button"
                         onClick={() => onUpdateIncidentStatus(inc.id, 'monitoring')}
-                        className="text-xs font-medium text-[#98aba0] hover:text-[#e6ece8] whitespace-nowrap cursor-pointer"
+                        className="text-xs font-medium text-[#9aa8b8] hover:text-[#eef2f6] whitespace-nowrap cursor-pointer"
                       >
                         Monitor
                       </button>
@@ -366,87 +372,89 @@ export function CommandCenterView({
 
       {/* Bottom split: High-risk regions + Resource readiness */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="border border-[#213029] bg-[#0f1613] p-5">
+        <section className="border border-[#222b38] bg-[#10151c] p-5">
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-[#e6ece8]">High-Risk Sectors</h2>
-              <p className="text-xs text-[#687c71]">
+              <h2 className="text-base font-semibold text-[#eef2f6]">High-Risk Sectors</h2>
+              <p className="text-xs text-[#768598]">
                 Simulation Ignition-Risk Index (0–99 CA heuristic; not calibrated ignition probability)
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('predictive')}
-              className="text-xs font-medium text-[#42b87e] hover:text-[#66d19a] whitespace-nowrap cursor-pointer"
-            >
-              View Risk Map
-            </button>
-          </div>
-          <div className="divide-y divide-[#1a2620]">
-            {sectors.map((s) => (
-              <div key={s.sector} className="flex items-center justify-between gap-4 py-3">
-                <div className="min-w-0">
-                  <div className="text-sm font-medium text-[#e6ece8]">{s.sector}</div>
-                  <div className="text-xs text-[#687c71]">
-                    {vegetationLabel(s.dominantFuel)} · {s.activeCells} burning · {s.highRiskCells} cells ≥ 68 CA idx
-                  </div>
-                </div>
-                <div className="shrink-0 text-right">
-                  <div className="font-mono text-sm font-semibold text-[#e6ece8] tabular-nums">
-                    {s.meanRisk} <span className="text-[11px] font-normal text-[#687c71]">/ 99 CA idx</span>
-                  </div>
-                  <div
-                    className={`text-[11px] font-medium ${
-                      s.exposureLabel === 'Critical'
-                        ? 'text-[#ef6a56]'
-                        : s.exposureLabel === 'Elevated'
-                          ? 'text-[#f2b154]'
-                          : 'text-[#42b87e]'
-                    }`}
-                  >
-                    {s.exposureLabel}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="border border-[#213029] bg-[#0f1613] p-5">
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-semibold text-[#e6ece8]">Unit Availability Summary</h2>
-              <p className="text-xs text-[#687c71]">Quick deployment readiness across active sectors</p>
+              <button
+                type="button"
+                onClick={() => onNavigate('predictive')}
+                className="text-xs font-medium text-[#fb923c] transition-colors hover:text-[#fdba74] whitespace-nowrap cursor-pointer"
+              >
+                View Risk Map
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('resources')}
-              className="text-xs font-medium text-[#42b87e] hover:text-[#66d19a] whitespace-nowrap cursor-pointer"
-            >
-              Manage Units
-            </button>
-          </div>
-          <div className="divide-y divide-[#1a2620]">
-            {units.slice(0, 5).map((u) => (
-              <div key={u.id} className="flex items-center justify-between gap-4 py-3">
-                <div>
-                  <div className="text-sm font-medium text-[#e6ece8]">{u.callsign}</div>
-                  <div className="text-xs text-[#687c71] font-mono tabular-nums">
-                    {unitTypeLabel(u.type)} · ({u.position.x}, {u.position.y})
+            <div className="divide-y divide-[#1e2734]">
+              {sectors.map((s) => (
+                <div key={s.sector} className="flex items-center justify-between gap-4 py-3">
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium text-[#eef2f6]">{s.sector}</div>
+                    <div className="text-xs text-[#768598]">
+                      {vegetationLabel(s.dominantFuel)} · {s.activeCells} burning · {s.highRiskCells} cells ≥ 68 CA idx
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <div className="font-mono text-sm font-semibold text-[#eef2f6] tabular-nums">
+                      {s.meanRisk} <span className="text-[11px] font-normal text-[#768598]">/ 99 CA idx</span>
+                    </div>
+                    <div
+                      className={`text-[11px] font-medium ${
+                        s.exposureLabel === 'Critical'
+                          ? 'text-[#f87171]'
+                          : s.exposureLabel === 'Elevated'
+                            ? 'text-[#f2b154]'
+                            : 'text-[#3ec481]'
+                      }`}
+                    >
+                      {s.exposureLabel}
+                    </div>
                   </div>
                 </div>
-                <div className="text-right">
-                  <div className={`text-xs font-medium capitalize ${unitStatusColor(u.status)}`}>
-                    {u.status.replace('_', ' ')}
-                  </div>
-                  <div className="font-mono text-[11px] text-[#687c71] tabular-nums">
-                    {u.type === 'recon_drone' ? 'Recon (no tank)' : `${getUnitWaterPct(u)}% capacity`}
-                  </div>
-                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="cmd-panel rounded-sm p-5">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-base font-semibold tracking-tight text-[#eef2f6]">
+                  Unit Availability Summary
+                </h2>
+                <p className="text-xs text-[#768598]">Quick deployment readiness across active sectors</p>
               </div>
-            ))}
-          </div>
-        </section>
+              <button
+                type="button"
+                onClick={() => onNavigate('resources')}
+                className="text-xs font-medium text-[#fb923c] transition-colors hover:text-[#fdba74] whitespace-nowrap cursor-pointer"
+              >
+                Manage Units
+              </button>
+            </div>
+            <div className="divide-y divide-[#1e2734]">
+              {units.slice(0, 5).map((u) => (
+                <div key={u.id} className="flex items-center justify-between gap-4 py-3">
+                  <div>
+                    <div className="text-sm font-medium text-[#eef2f6]">{u.callsign}</div>
+                    <div className="text-xs text-[#768598] font-mono tabular-nums">
+                      {unitTypeLabel(u.type)} · ({u.position.x}, {u.position.y})
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className={`text-xs font-medium capitalize ${unitStatusColor(u.status)}`}>
+                      {u.status.replace('_', ' ')}
+                    </div>
+                    <div className="font-mono text-[11px] text-[#768598] tabular-nums">
+                      {u.type === 'recon_drone' ? 'Recon (no tank)' : `${getUnitWaterPct(u)}% capacity`}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
       </div>
     </div>
   );

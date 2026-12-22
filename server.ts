@@ -1,8 +1,9 @@
 import 'dotenv/config';
+import type { Server } from 'node:http';
+import type { Worker as WorkerThread } from 'node:worker_threads';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { createServer as createViteServer } from 'vite';
 import {
   PRESET_META,
   buildPredictiveReport,
@@ -19,9 +20,25 @@ import { createEnvDataRouter } from './server/envDataRoutes.ts';
 import { createStressTestRouter } from './server/stressTestRoutes.ts';
 import { stressTestStore } from './server/stressTestStore.ts';
 import { createDecisionIntelRouter } from './server/decisionIntelRoutes.ts';
+import { createBlackoutB5Controller } from './server/blackoutB5Routes.ts';
+import { createBlackoutIntelligenceController } from './server/blackoutIntelligenceRoutes.ts';
+import {
+  createApiNotFoundHandler,
+  createGracefulShutdownController,
+  createReadOnlyPublicModeMiddleware,
+  createResponseCompressionMiddleware,
+  createSecurityHeadersMiddleware,
+  createShutdownLifecycleGuard,
+  isReadOnlyPublicMode,
+} from './server/productionHardening.ts';
 import { experimentStore } from './server/experimentStore.ts';
 import { predictiveStore } from './server/predictiveStore.ts';
-import { stateStore } from './server/stateStore.ts';
+import {
+  MAX_INCIDENT_NAME_LENGTH,
+  MAX_INCIDENT_NOTES_LENGTH,
+  MAX_INCIDENT_SECTOR_LENGTH,
+  stateStore,
+} from './server/stateStore.ts';
 import type { AdaptionWildfireContext } from './src/types/adaption.ts';
 import { createMultiSeedRouter } from './server/multiSeedRoutes.ts';
 import {
@@ -43,8 +60,10 @@ import { parseRawDataset, preprocessDataset } from './src/predictive/preprocessi
 import { trainRandomForestModel } from './src/predictive/randomForest.ts';
 import { predictGridRisk } from './src/predictive/riskPredictor.ts';
 import type {
+  DatasetQualityReport,
   MissingValueStrategy,
   RandomForestConfig,
+  TrainedRandomForestModel,
 } from './src/predictive/types.ts';
 import type {
   AIProviderId,
@@ -61,16 +80,28 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
-const app = express();
+export const app = express();
+export const shutdownLifecycleGuard = createShutdownLifecycleGuard();
 
+app.set('trust proxy', 1);
+app.use(shutdownLifecycleGuard.middleware);
+app.use(createSecurityHeadersMiddleware());
+app.use(createResponseCompressionMiddleware());
+app.use(createReadOnlyPublicModeMiddleware());
 app.use(express.json({ limit: '10mb' }));
 
 // Health check
 app.get('/api/health', (_req, res) => {
-  res.json({
-    status: 'ok',
+  const integrity = predictiveStore.verifyStartupIntegrity();
+  const isProd = process.env.NODE_ENV === 'production';
+  const healthy = !isProd || integrity.activeModelValid;
+
+  res.status(healthy ? 200 : 503).json({
+    status: healthy ? 'ok' : 'degraded',
     service: 'the-fireline-backend',
     timestamp: new Date().toISOString(),
+    readOnlyPublicMode: isReadOnlyPublicMode(),
+    modelIntegrity: integrity.publicSummary,
   });
 });
 
@@ -137,19 +168,21 @@ app.post('/api/incidents', (req, res) => {
   }
   const inc: WildfireIncident = {
     id: `INC-${Math.floor(2500 + Math.random() * 700)}`,
-    name: body.name.trim().slice(0, 80),
-    sector: (body.sector ?? 'NW Highland Timber').trim(),
+    name: body.name.trim().slice(0, MAX_INCIDENT_NAME_LENGTH),
+    sector: (body.sector ?? 'NW Highland Timber').trim().slice(0, MAX_INCIDENT_SECTOR_LENGTH),
     status: body.status ?? 'monitoring',
     severity: body.severity ?? 'moderate',
     ignitionCell: body.ignitionCell ?? { x: 20, y: 20 },
     areaHa: Number(body.areaHa ?? 1),
     containmentPct: Number(body.containmentPct ?? 0),
     detectedAt: new Date().toISOString(),
-    notes: (body.notes ?? 'Operator-logged incident watch item.').trim(),
+    notes: (body.notes ?? 'Operator-logged incident watch item.')
+      .trim()
+      .slice(0, MAX_INCIDENT_NOTES_LENGTH),
     dataOrigin: 'illustrative_scenario',
   };
-  stateStore.addIncident(inc);
-  res.status(201).json({ incident: inc });
+  const savedIncident = stateStore.addIncident(inc);
+  res.status(201).json({ incident: savedIncident });
 });
 
 app.patch('/api/incidents/:id', (req, res) => {
@@ -215,6 +248,7 @@ app.get('/api/predictive/state', (_req, res) => {
   const pState = predictiveStore.getState();
   res.json({
     model: pState.model,
+    legacyPhase2Model: pState.legacyPhase2Model ?? null,
     datasetReport: pState.datasetReport,
     historicalGrid: pState.historicalGrid,
     lastUpdatedAt: pState.lastUpdatedAt,
@@ -291,6 +325,140 @@ app.post('/api/predictive/train', (req, res) => {
   } catch (err) {
     res.status(400).json({
       error: err instanceof Error ? err.message : 'Random Forest training failed.',
+    });
+  }
+});
+
+// Dedicated CAL01 causal 6-feature 3-class Random Forest training route (off-thread worker)
+let inflightCal01Training: Promise<{
+  model: TrainedRandomForestModel;
+  datasetReport: DatasetQualityReport;
+  durationMs: number;
+}> | null = null;
+let activeCal01Worker: WorkerThread | null = null;
+
+app.post('/api/predictive/train-cal01', async (req, res) => {
+  try {
+    const { Worker } = await import('node:worker_threads');
+    const body = (req.body ?? {}) as {
+      config?: Partial<RandomForestConfig>;
+      classWeighting?: 'none' | 'inverse_frequency_balanced';
+    };
+
+    const activePromise = inflightCal01Training ?? (() => {
+      const workerUrl = new URL('./server/cal01TrainingWorker.ts', import.meta.url);
+      const currentPredictive = predictiveStore.getState();
+      const legacyPhase2Model =
+        currentPredictive.legacyPhase2Model ??
+        (currentPredictive.model?.datasetClassification === 'blackout_cal01_calibration' &&
+        currentPredictive.model.cal01Report?.validationPipelineVersion !== 'phase3_leakage_free_nested_v1'
+          ? currentPredictive.model
+          : null);
+      const p = new Promise<{
+        model: TrainedRandomForestModel;
+        datasetReport: DatasetQualityReport;
+        durationMs: number;
+      }>((resolve, reject) => {
+        const worker = new Worker(workerUrl, {
+          workerData: {
+            config: body.config,
+            classWeighting:
+              body.classWeighting === 'inverse_frequency_balanced'
+                ? 'inverse_frequency_balanced'
+                : 'none',
+            legacyPhase2Model,
+          },
+        });
+        activeCal01Worker = worker;
+        let settled = false;
+        const clearWorkerRef = () => {
+          if (activeCal01Worker === worker) {
+            activeCal01Worker = null;
+          }
+        };
+
+        worker.on(
+          'message',
+          (
+            msg:
+              | {
+                  ok: true;
+                  model: TrainedRandomForestModel;
+                  datasetReport: DatasetQualityReport;
+                  durationMs: number;
+                }
+              | { ok: false; error: string }
+          ) => {
+            if (settled) return;
+            settled = true;
+            clearWorkerRef();
+            if (msg.ok) {
+              resolve({
+                model: msg.model,
+                datasetReport: msg.datasetReport,
+                durationMs: msg.durationMs,
+              });
+            } else {
+              reject(new Error(msg.error));
+            }
+          }
+        );
+
+        worker.on('error', (err) => {
+          if (!settled) {
+            settled = true;
+            clearWorkerRef();
+            reject(err);
+          }
+        });
+
+        worker.on('exit', (code) => {
+          if (!settled) {
+            settled = true;
+            clearWorkerRef();
+            reject(new Error(`CAL01 training worker exited unexpectedly with code ${code}.`));
+          }
+        });
+      }).finally(() => {
+        inflightCal01Training = null;
+      });
+      inflightCal01Training = p;
+      return p;
+    })();
+
+    const result = await activePromise;
+    const iso = result.model.cal01Report?.upstreamIsolation;
+    const isoVerified = Boolean(
+      iso &&
+        iso.b2TruthRestricted &&
+        iso.b2TelemetryRestricted &&
+        iso.b3ModelRestricted &&
+        iso.b3ThresholdRestricted &&
+        iso.b4BaselineRestricted &&
+        iso.nestedTrainingOofVerified &&
+        iso.checkpoint66UntouchedDuringSelection &&
+        iso.blindGroundTruthAccessed === false
+    );
+    if (!isoVerified) {
+      throw new Error(
+        'Phase 3 CAL01 upstream isolation checks failed; existing persisted model was left untouched.'
+      );
+    }
+
+    const saved = predictiveStore.saveCal01Phase3Model(result.model, result.datasetReport);
+    if (res.headersSent || res.writableEnded) return;
+    res.json({
+      ok: true,
+      model: saved.model,
+      legacyPhase2Model: saved.legacyPhase2Model ?? null,
+      datasetReport: saved.datasetReport,
+      durationMs: result.durationMs,
+      lastUpdatedAt: saved.lastUpdatedAt,
+    });
+  } catch (err) {
+    if (res.headersSent || res.writableEnded) return;
+    res.status(500).json({
+      error: err instanceof Error ? err.message : 'CAL01 Random Forest training failed.',
     });
   }
 });
@@ -423,6 +591,14 @@ app.use('/api/stress-tests', createStressTestRouter(stressTestStore, predictiveS
 
 // Stage F6 Explainable Decision Intelligence read-only evidence endpoint
 app.use('/api/decision-intel', createDecisionIntelRouter(experimentStore, stressTestStore));
+
+// THE BLACKOUT Stage B5.4 Unified Scientific Evaluation read-only endpoints
+export const blackoutB5Controller = createBlackoutB5Controller();
+app.use('/api/blackout/b5', blackoutB5Controller.router);
+
+// THE BLACKOUT Stage I Predictive Intelligence (B3/B4) read-only endpoints
+export const blackoutIntelligenceController = createBlackoutIntelligenceController();
+app.use('/api/blackout/intelligence', blackoutIntelligenceController.router);
 
 app.delete('/api/experiments/:id', (req, res) => {
   const result = experimentStore.remove(req.params.id);
@@ -574,7 +750,9 @@ app.post('/api/ai/analyze', async (req, res) => {
   if (providerId === 'adaption_ai') {
     const pState = predictiveStore.getState();
     const { vectors } = extractGridFeatures(baseGrid, params, pState.historicalGrid);
-    const predictionSummary = predictGridRisk(baseGrid, vectors, pState.model);
+    const predictionSummary = predictGridRisk(baseGrid, vectors, pState.model, {
+      ambientTemperatureC: params.temperatureC,
+    });
     const latestExperiment = experimentStore.list().experiments[0] ?? null;
     const coord = st.agentCoordination;
     const agentConfig = {
@@ -651,29 +829,134 @@ app.post('/api/ai/analyze', async (req, res) => {
   res.json(result);
 });
 
-async function startServer() {
+// Structured JSON 404 for unknown /api/* routes (must be mounted before SPA/Vite fallback)
+app.use('/api', createApiNotFoundHandler());
+
+export function configureFrontendServing(
+  targetApp: express.Express,
+  options?: { distDir?: string }
+): void {
+  const distDir = options?.distDir ?? path.resolve(__dirname, 'dist');
+  targetApp.use(express.static(distDir));
+  targetApp.get('*', (_req, res) => {
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
+
+export async function startServer(): Promise<{
+  server: Server;
+  shutdown: (signal: string) => Promise<number>;
+}> {
   const isProd = process.env.NODE_ENV === 'production';
 
-  if (isProd) {
-    const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
-    });
+  // Verify persisted Phase 3 + legacy Phase 2 model startup integrity without modifying or retraining files
+  const modelIntegrity = predictiveStore.verifyStartupIntegrity();
+  if (modelIntegrity.status === 'verified') {
+    console.log(
+      `[startup] Predictive model integrity verified: active=${modelIntegrity.actualActiveModelId} (${modelIntegrity.activeTreeCount} trees), legacy=${modelIntegrity.actualLegacyModelId} (${modelIntegrity.legacyTreeCount} trees), readOnlyPublicMode=${isReadOnlyPublicMode()}`
+    );
   } else {
+    const diagnosticSummary = modelIntegrity.issues.join(' | ');
+    if (isProd) {
+      const legacyOnlyMissing =
+        modelIntegrity.activeModelValid &&
+        !modelIntegrity.legacyModelValid &&
+        process.env.ALLOW_MISSING_LEGACY_MODEL === 'true';
+      if (!legacyOnlyMissing) {
+        console.error(
+          `[startup] FATAL: Persisted predictive model integrity check failed in production (${modelIntegrity.status}): ${diagnosticSummary}`
+        );
+        throw new Error(
+          `Production startup aborted: persisted model integrity check failed (${diagnosticSummary}).`
+        );
+      }
+      console.warn(
+        `[startup] WARNING: Legacy Phase 2 model check degraded (${diagnosticSummary}); continuing because ALLOW_MISSING_LEGACY_MODEL=true.`
+      );
+    } else {
+      console.warn(
+        `[startup] WARNING: Predictive model integrity check is ${modelIntegrity.status} in non-production mode: ${diagnosticSummary}`
+      );
+    }
+  }
+
+  let viteServer: { close: () => Promise<void> } | null = null;
+  if (isProd) {
+    configureFrontendServing(app);
+  } else {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
+    viteServer = vite;
     app.use(vite.middlewares);
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`THE FIRELINE server running on http://localhost:${PORT}`);
+  const httpServer = await new Promise<Server>((resolve) => {
+    const srv = app.listen(PORT, '0.0.0.0', () => {
+      console.log(`THE FIRELINE server running on http://0.0.0.0:${PORT} (NODE_ENV=${process.env.NODE_ENV ?? 'development'})`);
+      resolve(srv);
+    });
   });
+
+  const workerResources = [
+    {
+      name: 'blackoutIntelligenceController',
+      dispose: () => blackoutIntelligenceController.dispose(),
+    },
+    {
+      name: 'blackoutB5Controller',
+      dispose: () => blackoutB5Controller.dispose(),
+    },
+    {
+      name: 'cal01TrainingWorker',
+      dispose: async () => {
+        const w = activeCal01Worker;
+        activeCal01Worker = null;
+        if (w) {
+          await w.terminate();
+        }
+      },
+    },
+  ];
+
+  const postResources = viteServer
+    ? [
+        {
+          name: 'viteDevServer',
+          dispose: () => viteServer!.close(),
+        },
+      ]
+    : [];
+
+  const shutdownController = createGracefulShutdownController({
+    server: httpServer,
+    resources: workerResources,
+    postResources,
+    lifecycleGuard: shutdownLifecycleGuard,
+    gracePeriodMs: Number(process.env.SHUTDOWN_GRACE_MS) || 8_000,
+    disposalTimeoutMs: Number(process.env.SHUTDOWN_DISPOSAL_TIMEOUT_MS) || 1_500,
+  });
+
+  const handleSignal = (signal: string) => {
+    void shutdownController.shutdown(signal);
+  };
+  process.on('SIGTERM', () => handleSignal('SIGTERM'));
+  process.on('SIGINT', () => handleSignal('SIGINT'));
+
+  return {
+    server: httpServer,
+    shutdown: shutdownController.shutdown,
+  };
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start THE FIRELINE server:', err);
-  process.exit(1);
-});
+const isDirectExecution =
+  typeof process.argv[1] === 'string' && path.resolve(process.argv[1]) === __filename;
+
+if (isDirectExecution) {
+  startServer().catch((err) => {
+    console.error('Failed to start THE FIRELINE server:', err);
+    process.exit(1);
+  });
+}

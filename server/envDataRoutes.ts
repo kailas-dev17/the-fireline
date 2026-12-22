@@ -12,7 +12,11 @@ import type {
   EnvResolvedScenarioInputs,
   OfflineScenarioAsset,
 } from '../src/envData/types.ts';
-import type { EnvDataStore } from './envDataStore.ts';
+import {
+  EnvDataStorageLimitError,
+  MAX_ENV_DATASET_BYTES,
+  type EnvDataStore,
+} from './envDataStore.ts';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -55,8 +59,10 @@ export function createEnvDataRouter(store: EnvDataStore): Router {
         res.status(400).json({ error: 'dataset.rawContent must be a non-empty string.' });
         return;
       }
-      if (dataset.rawContent.length > 5_000_000) {
-        res.status(413).json({ error: 'Dataset exceeds 5 MB limit for local asset storage.' });
+      if (Buffer.byteLength(dataset.rawContent, 'utf8') > MAX_ENV_DATASET_BYTES) {
+        res.status(413).json({
+          error: `Dataset exceeds ${(MAX_ENV_DATASET_BYTES / 1_000_000).toFixed(0)} MB limit for local asset storage.`,
+        });
         return;
       }
       const format = dataset.format === 'json' ? 'json' : dataset.format === 'csv' ? 'csv' : null;
@@ -125,6 +131,13 @@ export function createEnvDataRouter(store: EnvDataStore): Router {
         lastUpdatedAt: next.lastUpdatedAt,
       });
     } catch (err) {
+      if (err instanceof EnvDataStorageLimitError) {
+        res.status(err.statusCode).json({
+          code: err.code,
+          error: err.message,
+        });
+        return;
+      }
       res.status(400).json({
         error: err instanceof Error ? err.message : 'Unable to save environmental dataset asset.',
       });

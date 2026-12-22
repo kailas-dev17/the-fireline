@@ -1,0 +1,32 @@
+# Dependencies and local build outputs (rebuilt cleanly inside Docker)
+node_modules/
+dist/
+build/
+coverage/
+
+# Version control and IDE / agent metadata
+.git/
+.gitignore
+.antigravity/
+.aistudio/
+.vscode/
+.DS_Store
+
+# Local secrets and environment files (NEVER bake into container image)
+.env
+.env.*
+!.env.example
+
+# Logs, temporary files, and local backups
+*.log
+*.tmp
+*.tmp-*
+*-BACKUP/
+*-COMPARE/
+
+# Documentation and non-runtime test suites
+docs/
+README.md
+metadata.json
+**/*.test.ts
+**/*.test.tsx

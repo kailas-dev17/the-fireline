@@ -111,14 +111,14 @@ export function StressTestExplorerPanel() {
   return (
     <div className="space-y-5">
       {/* Launcher Ribbon */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border border-[#213029] bg-[#0f1613] p-4 text-xs">
+      <div className="flex flex-wrap items-end justify-between gap-4 border border-[#222b38] bg-[#10151c] p-4 text-xs">
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <label className="block text-[11px] text-[#687c71] mb-1">Stress Suite</label>
+            <label className="block text-[11px] text-[#768598] mb-1">Stress Suite</label>
             <select
               value={suiteType}
               onChange={(e) => setSuiteType(e.target.value as StressScenarioCategory | 'full_suite')}
-              className="border border-[#213029] bg-[#090e0c] px-2.5 py-1.5 text-xs text-[#e6ece8]"
+              className="border border-[#222b38] bg-[#07090c] px-2.5 py-1.5 text-xs text-[#eef2f6]"
             >
               {SUITE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -128,32 +128,32 @@ export function StressTestExplorerPanel() {
             </select>
           </div>
           <div>
-            <label className="block text-[11px] text-[#687c71] mb-1">Paired Seeds (1–10)</label>
+            <label className="block text-[11px] text-[#768598] mb-1">Paired Seeds (1–10)</label>
             <input
               type="number"
               min={1}
               max={10}
               value={pairCount}
               onChange={(e) => setPairCount(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
-              className="w-20 border border-[#213029] bg-[#090e0c] px-2 py-1.5 font-mono text-xs text-[#e6ece8]"
+              className="w-20 border border-[#222b38] bg-[#07090c] px-2 py-1.5 font-mono text-xs text-[#eef2f6]"
             />
           </div>
           <div>
-            <label className="block text-[11px] text-[#687c71] mb-1">Duration (steps)</label>
+            <label className="block text-[11px] text-[#768598] mb-1">Duration (steps)</label>
             <input
               type="number"
               min={5}
               max={40}
               value={durationSteps}
               onChange={(e) => setDurationSteps(Math.max(5, Math.min(40, Number(e.target.value) || 20)))}
-              className="w-24 border border-[#213029] bg-[#090e0c] px-2 py-1.5 font-mono text-xs text-[#e6ece8]"
+              className="w-24 border border-[#222b38] bg-[#07090c] px-2 py-1.5 font-mono text-xs text-[#eef2f6]"
             />
           </div>
           <button
             type="button"
             disabled={running}
             onClick={() => void handleRun()}
-            className="inline-flex items-center gap-1.5 bg-[#2d9e68] px-3.5 py-1.5 font-medium text-[#06110b] hover:bg-[#42b87e] disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-[#28a366] px-3.5 py-1.5 font-medium text-[#06110b] hover:bg-[#3ec481] disabled:opacity-50 cursor-pointer"
           >
             <Play className="h-3.5 w-3.5" />
             {running ? 'Running Stress Suite...' : 'Run Stress Suite'}
@@ -166,27 +166,27 @@ export function StressTestExplorerPanel() {
       </div>
 
       {error && (
-        <div className="border border-[#7f2b22] bg-[#1e100f] px-4 py-2.5 text-xs text-[#ef6a56]">
+        <div className="border border-[#7f2b22] bg-[#1e100f] px-4 py-2.5 text-xs text-[#f87171]">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="border border-[#213029] bg-[#0f1613] p-6 text-xs text-[#687c71]">
+        <div className="border border-[#222b38] bg-[#10151c] p-6 text-xs text-[#768598]">
           Loading persisted stress-test batches...
         </div>
       ) : batches.length === 0 ? (
-        <div className="border border-[#213029] bg-[#0f1613] p-6 text-xs text-[#98aba0]">
-          No stress-test batches saved yet. Choose a suite above and click <strong className="text-[#e6ece8]">Run Stress Suite</strong> to generate reproducible robustness results.
+        <div className="border border-[#222b38] bg-[#10151c] p-6 text-xs text-[#9aa8b8]">
+          No stress-test batches saved yet. Choose a suite above and click <strong className="text-[#eef2f6]">Run Stress Suite</strong> to generate reproducible robustness results.
         </div>
       ) : (
         <div className="grid gap-5 lg:grid-cols-12">
           {/* Batch Archive List */}
-          <aside className="border border-[#213029] bg-[#0f1613] lg:col-span-4">
-            <div className="border-b border-[#213029] px-4 py-3 text-xs font-semibold text-[#e6ece8]">
+          <aside className="border border-[#222b38] bg-[#10151c] lg:col-span-4">
+            <div className="border-b border-[#222b38] px-4 py-3 text-xs font-semibold text-[#eef2f6]">
               Saved Stress Batches ({batches.length})
             </div>
-            <div className="divide-y divide-[#1a2620] max-h-[520px] overflow-auto">
+            <div className="divide-y divide-[#1e2633] max-h-[520px] overflow-auto">
               {batches.map((b) => {
                 const active = b.id === selectedBatch?.id;
                 return (
@@ -197,27 +197,27 @@ export function StressTestExplorerPanel() {
                       setSelectedRunId(b.runs[0]?.id ?? null);
                     }}
                     className={`p-3.5 text-xs cursor-pointer transition-colors ${
-                      active ? 'bg-[#16221c]' : 'hover:bg-[#141d19]'
+                      active ? 'bg-[#16221c]' : 'hover:bg-[#161c26]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="font-medium text-[#e6ece8]">{b.name}</div>
+                      <div className="font-medium text-[#eef2f6]">{b.name}</div>
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           void handleDelete(b.id);
                         }}
-                        className="text-[#687c71] hover:text-[#ef6a56] cursor-pointer"
+                        className="text-[#768598] hover:text-[#f87171] cursor-pointer"
                         title="Delete batch"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <div className="mt-1 font-mono text-[10px] text-[#687c71] tabular-nums">
+                    <div className="mt-1 font-mono text-[10px] text-[#768598] tabular-nums">
                       {b.totalScenarios} scenarios · {b.warningCount} warnings · {b.runtimeMs} ms
                     </div>
-                    <div className="mt-0.5 font-mono text-[10px] text-[#687c71]">
+                    <div className="mt-0.5 font-mono text-[10px] text-[#768598]">
                       {new Date(b.createdAt).toLocaleString()}
                     </div>
                   </div>
@@ -229,10 +229,10 @@ export function StressTestExplorerPanel() {
           {/* Selected Batch Details */}
           {selectedBatch && (
             <section className="space-y-4 lg:col-span-8">
-              <div className="flex flex-wrap items-center justify-between gap-3 border border-[#213029] bg-[#0f1613] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border border-[#222b38] bg-[#10151c] p-4">
                 <div>
-                  <h3 className="text-sm font-semibold text-[#e6ece8]">{selectedBatch.name}</h3>
-                  <p className="mt-0.5 text-[11px] text-[#687c71]">
+                  <h3 className="text-sm font-semibold text-[#eef2f6]">{selectedBatch.name}</h3>
+                  <p className="mt-0.5 text-[11px] text-[#768598]">
                     {selectedBatch.multipleComparisonsCaveat}
                   </p>
                 </div>
@@ -246,7 +246,7 @@ export function StressTestExplorerPanel() {
                         'text/csv;charset=utf-8'
                       )
                     }
-                    className="inline-flex items-center gap-1 border border-[#213029] bg-[#090e0c] px-2.5 py-1.5 text-[11px] text-[#e6ece8] hover:border-[#2d9e68] cursor-pointer"
+                    className="inline-flex items-center gap-1 border border-[#222b38] bg-[#07090c] px-2.5 py-1.5 text-[11px] text-[#eef2f6] hover:border-[#28a366] cursor-pointer"
                   >
                     <Download className="h-3 w-3" /> CSV
                   </button>
@@ -259,7 +259,7 @@ export function StressTestExplorerPanel() {
                         'application/json'
                       )
                     }
-                    className="inline-flex items-center gap-1 border border-[#213029] bg-[#090e0c] px-2.5 py-1.5 text-[11px] text-[#e6ece8] hover:border-[#2d9e68] cursor-pointer"
+                    className="inline-flex items-center gap-1 border border-[#222b38] bg-[#07090c] px-2.5 py-1.5 text-[11px] text-[#eef2f6] hover:border-[#28a366] cursor-pointer"
                   >
                     <Download className="h-3 w-3" /> JSON
                   </button>
@@ -267,10 +267,10 @@ export function StressTestExplorerPanel() {
               </div>
 
               {/* Scenario Summary Table */}
-              <div className="border border-[#213029] bg-[#0f1613] overflow-x-auto">
+              <div className="border border-[#222b38] bg-[#10151c] overflow-x-auto">
                 <table className="w-full min-w-[720px] text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#213029] text-[11px] text-[#687c71]">
+                    <tr className="border-b border-[#222b38] text-[11px] text-[#768598]">
                       <th className="px-3.5 py-2.5 font-medium">Scenario</th>
                       <th className="px-3 py-2.5 font-medium">Fleet</th>
                       <th className="px-3 py-2.5 font-medium text-right">Cont. (B/O)</th>
@@ -280,7 +280,7 @@ export function StressTestExplorerPanel() {
                       <th className="px-3.5 py-2.5 font-medium text-right">Warnings</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1a2620] font-mono tabular-nums">
+                  <tbody className="divide-y divide-[#1e2633] font-mono tabular-nums">
                     {selectedBatch.runs.map((r) => {
                       const burnM = r.metricSummaries.find((m) => m.key === 'totalBurnedAreaHa');
                       const isSel = r.id === selectedRun?.id;
@@ -289,32 +289,32 @@ export function StressTestExplorerPanel() {
                         <tr
                           key={r.id}
                           onClick={() => setSelectedRunId(r.id)}
-                          className={`cursor-pointer ${isSel ? 'bg-[#16221c]' : 'hover:bg-[#141d19]'}`}
+                          className={`cursor-pointer ${isSel ? 'bg-[#16221c]' : 'hover:bg-[#161c26]'}`}
                         >
-                          <td className="px-3.5 py-2 font-sans text-[#e6ece8]">
+                          <td className="px-3.5 py-2 font-sans text-[#eef2f6]">
                             <div>{r.scenarioName}</div>
-                            <div className="font-mono text-[10px] text-[#687c71]">
+                            <div className="font-mono text-[10px] text-[#768598]">
                               {PRESET_META[r.presetId].name} · {r.completedPairs}p · {r.ignitionConfig.totalIgnitionPoints} ign
                             </div>
                           </td>
-                          <td className="px-3 py-2 font-sans text-[#98aba0]">
+                          <td className="px-3 py-2 font-sans text-[#9aa8b8]">
                             {r.fleetSummary.suppressionUnits}u / {r.fleetSummary.totalWaterCapacity}w
                           </td>
-                          <td className="px-3 py-2 text-right text-[#e6ece8]">
+                          <td className="px-3 py-2 text-right text-[#eef2f6]">
                             {r.containmentContingency.baselineContainedCount}/{r.containmentContingency.optimizedContainedCount}
                           </td>
                           <td
                             className={`px-3 py-2 text-right ${
                               diff !== null && diff > 0
-                                ? 'text-[#42b87e]'
+                                ? 'text-[#3ec481]'
                                 : diff !== null && diff < 0
-                                  ? 'text-[#ef6a56]'
-                                  : 'text-[#98aba0]'
+                                  ? 'text-[#f87171]'
+                                  : 'text-[#9aa8b8]'
                             }`}
                           >
                             {fmtSigned(diff, 1)} ha
                           </td>
-                          <td className="px-3 py-2 text-right text-[#98aba0]">
+                          <td className="px-3 py-2 text-right text-[#9aa8b8]">
                             {fmtPValue(burnM?.wilcoxonTest.pValue)}
                           </td>
                           <td className="px-3 py-2 text-right text-[#7dd3fc]">
@@ -326,10 +326,10 @@ export function StressTestExplorerPanel() {
                             <span
                               className={
                                 r.warnings.some((w) => w.severity === 'critical')
-                                  ? 'text-[#ef6a56]'
+                                  ? 'text-[#f87171]'
                                   : r.warnings.some((w) => w.severity === 'warning')
                                     ? 'text-[#f2b154]'
-                                    : 'text-[#42b87e]'
+                                    : 'text-[#3ec481]'
                               }
                             >
                               {r.warnings.length}
@@ -345,13 +345,13 @@ export function StressTestExplorerPanel() {
               {/* Selected Run Inspector: Warnings & Predictive Confusion Matrix */}
               {selectedRun && (
                 <div className="grid gap-4 md:grid-cols-2">
-                  <div className="border border-[#213029] bg-[#0f1613] p-4 space-y-2 text-xs">
-                    <div className="flex items-center gap-2 font-semibold text-[#e6ece8]">
+                  <div className="border border-[#222b38] bg-[#10151c] p-4 space-y-2 text-xs">
+                    <div className="flex items-center gap-2 font-semibold text-[#eef2f6]">
                       <AlertTriangle className="h-4 w-4 text-[#f2b154]" />
                       Failure &amp; Robustness Warnings ({selectedRun.warnings.length})
                     </div>
                     {selectedRun.warnings.length === 0 ? (
-                      <div className="text-[#42b87e]">No failure conditions detected for this scenario.</div>
+                      <div className="text-[#3ec481]">No failure conditions detected for this scenario.</div>
                     ) : (
                       <ul className="space-y-1.5">
                         {selectedRun.warnings.map((w, i) => (
@@ -359,10 +359,10 @@ export function StressTestExplorerPanel() {
                             key={`${w.code}-${i}`}
                             className={`border px-2.5 py-1.5 text-[11px] ${
                               w.severity === 'critical'
-                                ? 'border-[#7f2b22] bg-[#1d1110] text-[#ef6a56]'
+                                ? 'border-[#7f2b22] bg-[#1d1110] text-[#f87171]'
                                 : w.severity === 'warning'
                                   ? 'border-[#5a4319] bg-[#1d170c] text-[#f2b154]'
-                                  : 'border-[#213029] bg-[#090e0c] text-[#98aba0]'
+                                  : 'border-[#222b38] bg-[#07090c] text-[#9aa8b8]'
                             }`}
                           >
                             <div className="font-mono text-[10px] uppercase">{w.code}</div>
@@ -371,44 +371,44 @@ export function StressTestExplorerPanel() {
                         ))}
                       </ul>
                     )}
-                    <div className="pt-1 font-mono text-[10px] text-[#687c71]">
+                    <div className="pt-1 font-mono text-[10px] text-[#768598]">
                       Origin: {selectedRun.datasetProvenance.origin} · Seeds: {selectedRun.derivedSeeds.join(', ')}
                     </div>
                   </div>
 
-                  <div className="border border-[#213029] bg-[#0f1613] p-4 space-y-2 text-xs">
-                    <div className="flex items-center gap-2 font-semibold text-[#e6ece8]">
+                  <div className="border border-[#222b38] bg-[#10151c] p-4 space-y-2 text-xs">
+                    <div className="flex items-center gap-2 font-semibold text-[#eef2f6]">
                       <ShieldAlert className="h-4 w-4 text-[#7dd3fc]" />
                       Predictive Eval vs Synthetic Spread
                     </div>
                     {selectedRun.predictiveEval ? (
                       <>
                         <div className="grid grid-cols-2 gap-2 font-mono text-[11px] tabular-nums">
-                          <div className="border border-[#213029] bg-[#090e0c] p-2">
-                            TP (High→Burn): <strong className="text-[#42b87e]">{selectedRun.predictiveEval.tp}</strong>
+                          <div className="border border-[#222b38] bg-[#07090c] p-2">
+                            TP (High→Burn): <strong className="text-[#3ec481]">{selectedRun.predictiveEval.tp}</strong>
                           </div>
-                          <div className="border border-[#213029] bg-[#090e0c] p-2">
+                          <div className="border border-[#222b38] bg-[#07090c] p-2">
                             FP (High→Safe): <strong className="text-[#f2b154]">{selectedRun.predictiveEval.fp}</strong>
                           </div>
-                          <div className="border border-[#213029] bg-[#090e0c] p-2">
-                            FN (Missed): <strong className="text-[#ef6a56]">{selectedRun.predictiveEval.fn}</strong>
+                          <div className="border border-[#222b38] bg-[#07090c] p-2">
+                            FN (Missed): <strong className="text-[#f87171]">{selectedRun.predictiveEval.fn}</strong>
                           </div>
-                          <div className="border border-[#213029] bg-[#090e0c] p-2">
-                            TN (Low→Safe): <strong className="text-[#98aba0]">{selectedRun.predictiveEval.tn}</strong>
+                          <div className="border border-[#222b38] bg-[#07090c] p-2">
+                            TN (Low→Safe): <strong className="text-[#9aa8b8]">{selectedRun.predictiveEval.tn}</strong>
                           </div>
                         </div>
-                        <div className="flex flex-wrap gap-3 font-mono text-[11px] text-[#98aba0] tabular-nums">
+                        <div className="flex flex-wrap gap-3 font-mono text-[11px] text-[#9aa8b8] tabular-nums">
                           <span>Prec: {selectedRun.predictiveEval.precision ?? 'N/A'}</span>
                           <span>Rec: {selectedRun.predictiveEval.recall ?? 'N/A'}</span>
                           <span>F1: {selectedRun.predictiveEval.f1 ?? 'N/A'}</span>
                           <span>Spec: {selectedRun.predictiveEval.specificity ?? 'N/A'}</span>
                         </div>
-                        <p className="text-[10px] text-[#687c71]">
+                        <p className="text-[10px] text-[#768598]">
                           Horizon: T+{selectedRun.predictiveEval.horizonMinutes}m · {selectedRun.predictiveEval.uncalibratedScoreWarning}
                         </p>
                       </>
                     ) : (
-                      <div className="text-[#687c71]">Predictive evaluation not available.</div>
+                      <div className="text-[#768598]">Predictive evaluation not available.</div>
                     )}
                   </div>
                 </div>

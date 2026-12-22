@@ -8,9 +8,23 @@ import type {
 
 const DATA_DIR = path.resolve(process.cwd(), '.data');
 const ENV_DATA_FILE = path.join(DATA_DIR, 'env-data-store.json');
-const MAX_STORED_DATASETS = 20;
-const MAX_STORED_SCENARIOS = 30;
+export const MAX_STORED_DATASETS = 20;
+export const MAX_STORED_SCENARIOS = 30;
+/** Maximum UTF-8 byte size for a single uploaded environmental dataset rawContent (5 MB). */
+export const MAX_ENV_DATASET_BYTES = 5_000_000;
+/** Maximum total UTF-8 byte size across all persisted environmental datasets (20 MB). */
+export const MAX_TOTAL_ENV_DATA_BYTES = 20_000_000;
 const SCHEMA_VERSION = 1;
+
+export class EnvDataStorageLimitError extends Error {
+  readonly statusCode = 413;
+  readonly code = 'ENV_DATA_STORAGE_LIMIT_EXCEEDED';
+
+  constructor(message: string) {
+    super(message);
+    this.name = 'EnvDataStorageLimitError';
+  }
+}
 
 export class EnvDataStore {
   private state: PersistedEnvDataState;
@@ -71,9 +85,35 @@ export class EnvDataStore {
     return this.state.datasets.find((d) => d.id === id) ?? null;
   }
 
+  getTotalDatasetBytes(datasets: readonly EnvDatasetAsset[] = this.state.datasets): number {
+    let total = 0;
+    for (const d of datasets) {
+      total += Buffer.byteLength(typeof d.rawContent === 'string' ? d.rawContent : '', 'utf8');
+    }
+    return total;
+  }
+
   upsertDataset(asset: EnvDatasetAsset): PersistedEnvDataState {
+    const singleBytes = Buffer.byteLength(
+      typeof asset.rawContent === 'string' ? asset.rawContent : '',
+      'utf8'
+    );
+    if (singleBytes > MAX_ENV_DATASET_BYTES) {
+      throw new EnvDataStorageLimitError(
+        `Dataset exceeds the ${(MAX_ENV_DATASET_BYTES / 1_000_000).toFixed(0)} MB per-dataset storage limit.`
+      );
+    }
+
     const filtered = this.state.datasets.filter((d) => d.id !== asset.id);
-    this.state.datasets = [asset, ...filtered].slice(0, MAX_STORED_DATASETS);
+    const candidate = [asset, ...filtered].slice(0, MAX_STORED_DATASETS);
+    const totalBytes = this.getTotalDatasetBytes(candidate);
+    if (totalBytes > MAX_TOTAL_ENV_DATA_BYTES) {
+      throw new EnvDataStorageLimitError(
+        `Total stored environmental dataset content (${(totalBytes / 1_000_000).toFixed(2)} MB) exceeds the ${(MAX_TOTAL_ENV_DATA_BYTES / 1_000_000).toFixed(0)} MB total storage cap. Delete older datasets before uploading new ones.`
+      );
+    }
+
+    this.state.datasets = candidate;
     this.save();
     return this.state;
   }

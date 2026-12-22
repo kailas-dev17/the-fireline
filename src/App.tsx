@@ -10,6 +10,7 @@ import {
   BrainCircuit,
   Database,
   Flame,
+  FlaskConical,
   History,
   LayoutDashboard,
   Lightbulb,
@@ -22,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { AIIntelligenceView } from './components/AIIntelligenceView';
+import { BlackoutEvaluationView } from './components/BlackoutEvaluationView';
 import { DecisionIntelligenceView } from './components/DecisionIntelligenceView';
 import { CommandCenterView } from './components/CommandCenterView';
 import { EnvironmentalDataView } from './components/EnvironmentalDataView';
@@ -81,68 +83,93 @@ import {
   type WildfireIncident,
 } from './types/fireline';
 
-type NavTabId = 'command' | 'simulation' | 'predictive' | 'resources' | 'agents' | 'evaluation' | 'envdata' | 'explorer' | 'decision' | 'ai';
+type NavTabId = 'command' | 'simulation' | 'predictive' | 'resources' | 'agents' | 'evaluation' | 'blackout_eval' | 'envdata' | 'explorer' | 'decision' | 'ai';
 
-const NAV_ITEMS: { id: NavTabId; label: string; subtitle: string; icon: typeof LayoutDashboard }[] = [
+type NavGroupId = 'operations' | 'intelligence' | 'evaluation';
+
+const NAV_GROUPS: { id: NavGroupId; label: string }[] = [
+  { id: 'operations', label: 'Operations' },
+  { id: 'intelligence', label: 'Intelligence' },
+  { id: 'evaluation', label: 'Evaluation & Data' },
+];
+
+const NAV_ITEMS: { id: NavTabId; group: NavGroupId; label: string; subtitle: string; icon: typeof LayoutDashboard }[] = [
   {
     id: 'command',
+    group: 'operations',
     label: 'Command Center',
     subtitle: 'Operational overview of active wildfire incidents, risk exposure, and unit readiness',
     icon: LayoutDashboard,
   },
   {
     id: 'simulation',
+    group: 'operations',
     label: 'Wildfire Simulation',
     subtitle: 'Probabilistic 64 × 64 cellular automata engine (100 m cells · 40.96 km² · 10 min/step)',
     icon: Flame,
   },
   {
-    id: 'predictive',
-    label: 'Predictive Intelligence',
-    subtitle: 'Ignition risk mapping, vulnerable sectors, and illustrative propagation lookahead envelopes',
-    icon: ShieldAlert,
-  },
-  {
     id: 'resources',
+    group: 'operations',
     label: 'Resource Management',
     subtitle: 'Unit positioning, suppression coverage, and dispatch coordination across sectors',
     icon: Truck,
   },
   {
     id: 'agents',
+    group: 'operations',
     label: 'Agent Coordination',
     subtitle: 'Autonomous multi-agent A* routing, target allocation, and live fire suppression',
     icon: Radar,
   },
   {
-    id: 'evaluation',
-    label: 'Performance Evaluation',
-    subtitle: 'Controlled Baseline vs. Hungarian Optimised resource allocation benchmarking and export',
-    icon: BarChart3,
-  },
-  {
-    id: 'envdata',
-    label: 'Environmental Data',
-    subtitle: 'Offline dataset ingestion, quality validation, provenance tracking, and reproducible scenario simulation',
-    icon: Database,
-  },
-  {
-    id: 'explorer',
-    label: 'Scenario Explorer',
-    subtitle: 'Persisted offline scenarios, historical experiment comparisons, and saved multi-seed benchmarks',
-    icon: History,
+    id: 'predictive',
+    group: 'intelligence',
+    label: 'Predictive Intelligence',
+    subtitle: 'Ignition risk mapping, vulnerable sectors, and illustrative propagation lookahead envelopes',
+    icon: ShieldAlert,
   },
   {
     id: 'decision',
+    group: 'intelligence',
     label: 'Decision Intelligence',
     subtitle: 'Explainable allocation reasons, evidence-backed recommendations, and strategy trade-off analysis',
     icon: Lightbulb,
   },
   {
     id: 'ai',
+    group: 'intelligence',
     label: 'AI Intelligence',
     subtitle: 'Modular analysis console built for Adaption AI integration and server-side briefing',
     icon: BrainCircuit,
+  },
+  {
+    id: 'blackout_eval',
+    group: 'evaluation',
+    label: 'BLACKOUT Evaluation',
+    subtitle: 'Unified Stage B5 scientific evaluation: baselines, calibration, robustness, uncertainty, and sensitivity',
+    icon: FlaskConical,
+  },
+  {
+    id: 'evaluation',
+    group: 'evaluation',
+    label: 'Performance Evaluation',
+    subtitle: 'Controlled Baseline vs. Hungarian Optimised resource allocation benchmarking and export',
+    icon: BarChart3,
+  },
+  {
+    id: 'envdata',
+    group: 'evaluation',
+    label: 'Environmental Data',
+    subtitle: 'Offline dataset ingestion, quality validation, provenance tracking, and reproducible scenario simulation',
+    icon: Database,
+  },
+  {
+    id: 'explorer',
+    group: 'evaluation',
+    label: 'Scenario Explorer',
+    subtitle: 'Persisted offline scenarios, historical experiment comparisons, and saved multi-seed benchmarks',
+    icon: History,
   },
 ];
 
@@ -197,8 +224,11 @@ export default function App() {
     [grid, params, historicalGrid]
   );
   const predictionSummary = useMemo(
-    () => predictGridRisk(grid, engineeredFeatures.vectors, trainedModel),
-    [grid, engineeredFeatures.vectors, trainedModel]
+    () =>
+      predictGridRisk(grid, engineeredFeatures.vectors, trainedModel, {
+        ambientTemperatureC: params.temperatureC,
+      }),
+    [grid, engineeredFeatures.vectors, trainedModel, params.temperatureC]
   );
 
   // Load initial backend state
@@ -359,7 +389,9 @@ export default function App() {
     const steppedSim = advanceSimulationState(simState);
     // 2. Recompute live predictive features & risk classification on the updated grid
     const steppedFeatures = extractGridFeatures(steppedSim.grid, steppedSim.params, historicalGrid);
-    const steppedPred = predictGridRisk(steppedSim.grid, steppedFeatures.vectors, trainedModel);
+    const steppedPred = predictGridRisk(steppedSim.grid, steppedFeatures.vectors, trainedModel, {
+      ambientTemperatureC: steppedSim.params.temperatureC,
+    });
     // 3. Step autonomous multi-agent coordination (A* move -> allocate -> real suppression on grid)
     const { nextAgentState, nextGrid } = stepAgentCoordination({
       agentState,
@@ -669,10 +701,10 @@ export default function App() {
   const activeNav = NAV_ITEMS.find((n) => n.id === activeTab) ?? NAV_ITEMS[0];
 
   return (
-    <div className="flex min-h-screen bg-[#090e0c] text-[#e6ece8]">
+    <div className="flex min-h-screen bg-[#07090c] text-[#eef2f6]">
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/70 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/75 backdrop-blur-[1px] lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
           aria-hidden="true"
         />
@@ -680,102 +712,136 @@ export default function App() {
 
       {/* Left Sidebar Navigation */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#213029] bg-[#0b110f] transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-[#222b38] bg-[#0b0e13] transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-[#213029] px-5">
-          <div className="min-w-0">
-            <div className="font-display text-base font-bold tracking-tight text-[#e6ece8] whitespace-nowrap">
-              THE FIRELINE
+        <div className="flex h-16 items-center justify-between border-b border-[#222b38] px-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-[#f97316]/35 bg-[linear-gradient(135deg,rgba(249,115,22,0.22),rgba(234,88,12,0.06))]">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-4 w-4 text-[#fb923c]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 2.5c1.8 3.2 5.5 5.4 5.5 10a5.5 5.5 0 1 1-11 0c0-2 1-3.8 2.2-5 .3 1.4 1.1 2.2 2 2.5-.2-3 .5-5.3 1.3-7.5Z" />
+                <path d="M12 19a2.3 2.3 0 0 0 2.3-2.3c0-1.4-1.1-2.5-2.3-3.7-1.2 1.2-2.3 2.3-2.3 3.7A2.3 2.3 0 0 0 12 19Z" />
+              </svg>
             </div>
-            <div className="truncate text-[11px] text-[#687c71]">Containment Intelligence</div>
+            <div className="min-w-0">
+              <div className="font-display text-[15px] font-bold tracking-tight text-[#eef2f6] whitespace-nowrap">
+                THE FIRELINE
+              </div>
+              <div className="truncate text-[11px] text-[#768598]">Wildfire Command Platform</div>
+            </div>
           </div>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
-            className="text-[#98aba0] hover:text-[#e6ece8] lg:hidden cursor-pointer"
+            className="rounded-sm p-1 text-[#9aa8b8] hover:bg-[#161c26] hover:text-[#eef2f6] lg:hidden cursor-pointer"
             aria-label="Close navigation menu"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 p-3" aria-label="Primary navigation">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Primary navigation">
+          {NAV_GROUPS.map((group) => {
+            const items = NAV_ITEMS.filter((item) => item.group === group.id);
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setActiveTab(item.id);
-                  setMobileMenuOpen(false);
-                }}
-                className={`flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                  active
-                    ? 'bg-[#15201b] text-[#e6ece8]'
-                    : 'text-[#98aba0] hover:bg-[#101815] hover:text-[#e6ece8]'
-                }`}
-              >
-                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#42b87e]' : 'text-[#687c71]'}`} />
-                <span className="truncate">{item.label}</span>
-              </button>
+              <div key={group.id} className="space-y-0.5">
+                <div className="px-2.5 pb-1.5 text-[11px] font-medium tracking-wide text-[#768598]">
+                  {group.label}
+                </div>
+                {items.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => {
+                        setActiveTab(item.id);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`group flex w-full items-center gap-2.5 rounded-sm border px-2.5 py-2 text-left text-[13px] font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer ${
+                        active
+                          ? 'border-[#f97316]/35 bg-[#f97316]/12 text-[#eef2f6]'
+                          : 'border-transparent text-[#9aa8b8] hover:bg-[#141922] hover:text-[#eef2f6]'
+                      }`}
+                    >
+                      <Icon
+                        className={`h-4 w-4 shrink-0 transition-colors duration-150 ${
+                          active
+                            ? 'text-[#fb923c]'
+                            : 'text-[#768598] group-hover:text-[#9aa8b8]'
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             );
           })}
         </nav>
 
-        <div className="border-t border-[#213029] p-4 text-[11px] text-[#687c71] space-y-1.5">
-          <div className="flex items-center justify-between">
+        <div className="border-t border-[#222b38] bg-[#080b0f] p-4 text-[11px] text-[#768598] space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
             <span>Grid Scale</span>
-            <span className="font-mono text-[#98aba0] tabular-nums">64×64 (40.96 km²)</span>
+            <span className="font-mono text-[#c5d0dc] tabular-nums">64×64 (40.96 km²)</span>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span>Step Interval</span>
-            <span className="font-mono text-[#98aba0] tabular-nums">10 min / step</span>
+            <span className="font-mono text-[#c5d0dc] tabular-nums">10 min / step</span>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span>Active Model</span>
-            <span className="font-mono text-[#98aba0]">Probabilistic CA</span>
+            <span className="font-mono text-[#3ec481]">Probabilistic CA</span>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span>External AI</span>
-            <span className="font-mono text-[#f2b154]">Adaption Ready</span>
+            <span className="font-mono text-[#38bdf8]">Adaption Ready</span>
           </div>
         </div>
       </aside>
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#213029] bg-[#090e0c]/95 px-4 backdrop-blur-sm sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#222b38] bg-[#07090c]/92 px-4 backdrop-blur-md sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="text-[#98aba0] hover:text-[#e6ece8] lg:hidden cursor-pointer"
+              className="rounded-sm border border-[#222b38] bg-[#10151c] p-1.5 text-[#9aa8b8] hover:border-[#323f52] hover:text-[#eef2f6] lg:hidden cursor-pointer"
               aria-label="Open navigation menu"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4 w-4" />
             </button>
             <div className="min-w-0">
-              <h1 className="truncate font-display text-lg font-semibold text-[#e6ece8]">
+              <h1 className="truncate font-display text-lg font-semibold tracking-tight text-[#eef2f6]">
                 {activeNav.label}
               </h1>
-              <p className="hidden truncate text-xs text-[#687c71] sm:block">{activeNav.subtitle}</p>
+              <p className="hidden truncate text-xs text-[#768598] sm:block">{activeNav.subtitle}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <span className="hidden items-center gap-1.5 font-mono text-xs text-[#98aba0] tabular-nums md:inline-flex">
-              <Activity className={`h-3.5 w-3.5 ${isRunning ? 'text-[#ef6a56]' : 'text-[#687c71]'}`} />
+            <span className="hidden items-center gap-1.5 font-mono text-xs text-[#9aa8b8] tabular-nums md:inline-flex">
+              <Activity className={`h-3.5 w-3.5 ${isRunning ? 'text-[#f87171]' : 'text-[#768598]'}`} />
               Step {metrics.tick} · {metrics.elapsedMinutes}m · {metrics.burningCells} active
             </span>
             {isRunning ? (
               <button
                 type="button"
                 onClick={handlePause}
-                className="inline-flex items-center gap-1.5 bg-[#e59834] px-3.5 py-2 text-xs font-medium text-[#090e0c] hover:bg-[#f2b154] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-sm bg-[#e59834] px-3.5 py-2 text-xs font-semibold text-[#0b0e13] shadow-sm hover:bg-[#f2b154] whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150"
               >
                 <Pause className="h-3.5 w-3.5" />
                 Pause Sim
@@ -784,7 +850,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleStartOrResume}
-                className="inline-flex items-center gap-1.5 bg-[#2d9e68] px-3.5 py-2 text-xs font-medium text-[#06110b] hover:bg-[#42b87e] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-sm bg-[#f97316] px-3.5 py-2 text-xs font-semibold text-[#0b0e13] shadow-sm hover:bg-[#fb923c] whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150"
               >
                 <Play className="h-3.5 w-3.5" />
                 {isPaused ? 'Resume Sim' : 'Start Sim'}
@@ -793,10 +859,10 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6">
-          <div className="mx-auto max-w-[1360px]">
+        <main className="flex-1 px-4 py-5 sm:px-6 sm:py-6">
+          <div className="mx-auto max-w-[1400px]">
             {apiNotice && (
-              <div className="mb-5 border border-[#4a3a1e] bg-[#16120b] px-4 py-2.5 text-xs text-[#e0c385]">
+              <div className="mb-5 rounded-sm border border-[#e59834]/35 bg-[#1a140c] px-4 py-2.5 text-xs text-[#f2d093]">
                 {apiNotice}
               </div>
             )}
@@ -916,6 +982,8 @@ export default function App() {
                 trainedModel={trainedModel}
               />
             )}
+
+            {activeTab === 'blackout_eval' && <BlackoutEvaluationView />}
 
             {activeTab === 'envdata' && (
               <EnvironmentalDataView

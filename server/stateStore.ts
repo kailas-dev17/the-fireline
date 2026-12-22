@@ -26,6 +26,12 @@ import type {
 const DATA_DIR = path.resolve(process.cwd(), '.data');
 const STATE_FILE = path.join(DATA_DIR, 'fireline-state.json');
 
+/** Documented maximum persisted incident records; oldest entries evict when exceeded. */
+export const MAX_STORED_INCIDENTS = 50;
+export const MAX_INCIDENT_NAME_LENGTH = 80;
+export const MAX_INCIDENT_SECTOR_LENGTH = 80;
+export const MAX_INCIDENT_NOTES_LENGTH = 400;
+
 function createSeedIncidents(metrics: SimulationMetrics): WildfireIncident[] {
   return [
     {
@@ -87,17 +93,19 @@ function createInitialState(): PersistedAppState {
   };
 }
 
-class FirelineStateStore {
+export class FirelineStateStore {
   private state: PersistedAppState;
+  private readonly filePath: string;
 
-  constructor() {
+  constructor(filePath: string = STATE_FILE) {
+    this.filePath = path.resolve(filePath);
     this.state = this.load();
   }
 
   private load(): PersistedAppState {
     try {
-      if (fs.existsSync(STATE_FILE)) {
-        const raw = fs.readFileSync(STATE_FILE, 'utf-8');
+      if (fs.existsSync(this.filePath)) {
+        const raw = fs.readFileSync(this.filePath, 'utf-8');
         const parsed = JSON.parse(raw) as PersistedAppState;
         if (parsed && parsed.incidents && Array.isArray(parsed.resources) && parsed.params) {
           parsed.params = clampEnvironmentalParams(parsed.params);
@@ -133,10 +141,11 @@ class FirelineStateStore {
   private persist(): void {
     this.state.lastUpdatedAt = new Date().toISOString();
     try {
-      if (!fs.existsSync(DATA_DIR)) {
-        fs.mkdirSync(DATA_DIR, { recursive: true });
+      const dir = path.dirname(this.filePath);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
       }
-      fs.writeFileSync(STATE_FILE, JSON.stringify(this.state, null, 2), 'utf-8');
+      fs.writeFileSync(this.filePath, JSON.stringify(this.state, null, 2), 'utf-8');
     } catch {
       // Keep running in memory if filesystem is read-only
     }
@@ -201,15 +210,34 @@ class FirelineStateStore {
   }
 
   addIncident(incident: WildfireIncident): WildfireIncident {
-    this.state.incidents.unshift(incident);
+    const sanitized: WildfireIncident = {
+      ...incident,
+      name: String(incident.name ?? '').trim().slice(0, MAX_INCIDENT_NAME_LENGTH),
+      sector: String(incident.sector ?? '').trim().slice(0, MAX_INCIDENT_SECTOR_LENGTH),
+      notes: String(incident.notes ?? '').trim().slice(0, MAX_INCIDENT_NOTES_LENGTH),
+    };
+    this.state.incidents.unshift(sanitized);
+    if (this.state.incidents.length > MAX_STORED_INCIDENTS) {
+      this.state.incidents = this.state.incidents.slice(0, MAX_STORED_INCIDENTS);
+    }
     this.persist();
-    return incident;
+    return sanitized;
   }
 
   updateIncident(id: string, patch: Partial<WildfireIncident>): WildfireIncident | null {
     const target = this.state.incidents.find((i) => i.id === id);
     if (!target) return null;
-    Object.assign(target, patch);
+    const sanitizedPatch: Partial<WildfireIncident> = { ...patch };
+    if (typeof sanitizedPatch.name === 'string') {
+      sanitizedPatch.name = sanitizedPatch.name.trim().slice(0, MAX_INCIDENT_NAME_LENGTH);
+    }
+    if (typeof sanitizedPatch.sector === 'string') {
+      sanitizedPatch.sector = sanitizedPatch.sector.trim().slice(0, MAX_INCIDENT_SECTOR_LENGTH);
+    }
+    if (typeof sanitizedPatch.notes === 'string') {
+      sanitizedPatch.notes = sanitizedPatch.notes.slice(0, MAX_INCIDENT_NOTES_LENGTH);
+    }
+    Object.assign(target, sanitizedPatch);
     this.persist();
     return target;
   }

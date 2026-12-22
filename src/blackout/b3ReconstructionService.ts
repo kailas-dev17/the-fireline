@@ -4,6 +4,7 @@ import {
   createBlackoutFusionService,
   type BlackoutFusionService,
 } from './fusionService.ts';
+import type { CalibrationRestrictionOptions } from './reliabilityModel.ts';
 import { buildPhysicsAndSpatialPrior } from './b3PhysicsPrior.ts';
 import {
   calibrateAndValidateB3OnCal01,
@@ -58,14 +59,17 @@ export interface BlackoutReconstructionService {
  */
 export function createBlackoutReconstructionService(
   datasetService: BlackoutDatasetService,
-  existingFusionService?: BlackoutFusionService
+  existingFusionService?: BlackoutFusionService,
+  calibrationRestrictions?: CalibrationRestrictionOptions
 ): BlackoutReconstructionService {
   const fusionService =
-    existingFusionService ?? createBlackoutFusionService(datasetService);
+    existingFusionService ??
+    createBlackoutFusionService(datasetService, calibrationRestrictions);
 
   const { parameters, validationReport } = calibrateAndValidateB3OnCal01(
     datasetService,
-    fusionService
+    fusionService,
+    calibrationRestrictions
   );
   const reliabilityModel = fusionService.getReliabilityModel();
   const dataset = datasetService.dataset;

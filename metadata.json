@@ -1,6 +1,1 @@
-{
-  "name": "THE FIRELINE",
-  "description": "Autonomous Wildfire Simulation & Containment Intelligence — an interactive 64×64 spatial wildfire command center with modular AI integration.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
+{"name":"THE FIRELINE","description":"Autonomous Wildfire Simulation \u0026 Containment Intelligence — an interactive 64×64 spatial wildfire command center with modular AI integration.","requestFramePermissions":[],"majorCapabilities":["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]}

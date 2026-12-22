@@ -5,6 +5,7 @@ import {
   buildPhysicsAndSpatialPrior,
   type PhysicsPriorField,
 } from './b3PhysicsPrior.ts';
+import type { CalibrationRestrictionOptions } from './reliabilityModel.ts';
 import {
   BLACKOUT_GRID_SIZE,
   BLACKOUT_TOTAL_CELLS,
@@ -435,7 +436,8 @@ function buildTargetValidationReport(
  */
 export function calibrateAndValidateB3OnCal01(
   datasetService: BlackoutDatasetService,
-  fusionService: BlackoutFusionService
+  fusionService: BlackoutFusionService,
+  restrictions?: CalibrationRestrictionOptions
 ): {
   parameters: B3CalibratedParameters;
   validationReport: B3CalibrationValidationReport;
@@ -445,9 +447,17 @@ export function calibrateAndValidateB3OnCal01(
     throw new Error('Cannot calibrate Stage B3: CAL01 scenario or initial_ignition_cell missing.');
   }
 
+  const allowedCutoffSet = restrictions?.allowedCalibrationCutoffs
+    ? new Set(restrictions.allowedCalibrationCutoffs)
+    : null;
+
   const calCheckpoints = datasetService
     .getCheckpoints(CALIBRATION_SCENARIO)
-    .filter((c) => c.cutoff_step !== null)
+    .filter(
+      (c) =>
+        c.cutoff_step !== null &&
+        (allowedCutoffSet === null || allowedCutoffSet.has(c.cutoff_step))
+    )
     .sort((a, b) => a.cutoff_step! - b.cutoff_step!);
 
   const reliabilityModel = fusionService.getReliabilityModel();

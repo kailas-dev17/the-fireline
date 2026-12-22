@@ -1,0 +1,41 @@
+# Google Cloud Build upload exclusions for THE FIRELINE
+# Mirrors .dockerignore so local secrets, dependencies, build artifacts, backups,
+# and test files are never uploaded to Cloud Build, while preserving:
+# - Dockerfile, package.json, package-lock.json, index.html, tsconfig.json, vite.config.ts
+# - server.ts, server/, src/
+# - .data/ (active CAL01-RF-P3-202612 + legacy CAL01-RF-202612 + seed stores)
+# - datasets/blackout/ (all six canonical BLACKOUT CSVs)
+
+# Dependencies and local build outputs (rebuilt cleanly inside Docker)
+node_modules/
+dist/
+build/
+coverage/
+
+# Version control and IDE / agent metadata
+.git/
+.gitignore
+.gcloudignore
+.antigravity/
+.aistudio/
+.vscode/
+.DS_Store
+
+# Local secrets and environment files (NEVER upload to Cloud Build)
+.env
+.env.*
+!.env.example
+
+# Logs, temporary files, and local backups
+*.log
+*.tmp
+*.tmp-*
+*-BACKUP/
+*-COMPARE/
+
+# Documentation and non-runtime test suites
+docs/
+README.md
+metadata.json
+**/*.test.ts
+**/*.test.tsx

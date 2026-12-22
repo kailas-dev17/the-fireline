@@ -146,21 +146,21 @@ export function MultiSeedEvaluationPanel({
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 {progress.status === 'running' ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-[#42b87e]" />
+                  <Loader2 className="h-4 w-4 animate-spin text-[#3ec481]" />
                 ) : (
                   <AlertTriangle className="h-4 w-4 text-[#f2b154]" />
                 )}
-                <h3 className="font-display text-sm font-semibold text-[#e6ece8]">
+                <h3 className="font-display text-sm font-semibold text-[#eef2f6]">
                   Incremental Paired Batch Execution ({progress.status.toUpperCase()})
                 </h3>
               </div>
-              <p className="font-mono text-xs text-[#98aba0] tabular-nums">
+              <p className="font-mono text-xs text-[#9aa8b8] tabular-nums">
                 Pair {progress.currentPairNumber} / {progress.totalPairs} · Completed{' '}
                 {progress.completedPairs} / {progress.totalPairs} ({progress.progressPct}%)
                 {progress.currentSeed !== null ? ` · ${seedStatusLabel}: ${progress.currentSeed}` : ''}
               </p>
               {progress.errorMessage && (
-                <p className="text-xs text-[#ef6a56]">{progress.errorMessage}</p>
+                <p className="text-xs text-[#f87171]">{progress.errorMessage}</p>
               )}
             </div>
 
@@ -168,7 +168,7 @@ export function MultiSeedEvaluationPanel({
               <button
                 type="button"
                 onClick={onCancelBatch}
-                className="inline-flex items-center gap-1.5 border border-[#5c2c26] bg-[#1a0f0d] px-3 py-1.5 text-xs font-medium text-[#ef6a56] hover:border-[#ef6a56] cursor-pointer"
+                className="inline-flex items-center gap-1.5 border border-[#5c2c26] bg-[#1a0f0d] px-3 py-1.5 text-xs font-medium text-[#f87171] hover:border-[#f87171] cursor-pointer"
               >
                 <StopCircle className="h-3.5 w-3.5" />
                 Cancel Batch
@@ -177,14 +177,14 @@ export function MultiSeedEvaluationPanel({
           </div>
 
           {/* Progress Bar */}
-          <div className="mt-3 h-2 w-full bg-[#090e0c] border border-[#213029]">
+          <div className="mt-3 h-2 w-full bg-[#07090c] border border-[#222b38]">
             <div
               className={`h-full transition-all duration-200 ${
                 progress.status === 'error'
-                  ? 'bg-[#ef6a56]'
+                  ? 'bg-[#f87171]'
                   : progress.status === 'cancelled'
                     ? 'bg-[#e59834]'
-                    : 'bg-[#42b87e]'
+                    : 'bg-[#3ec481]'
               }`}
               style={{ width: `${progress.progressPct}%` }}
             />
@@ -192,7 +192,7 @@ export function MultiSeedEvaluationPanel({
 
           {progress.partialSummaries.length > 0 && (
             <div className="mt-3 space-y-2">
-              <div className="flex items-center justify-between gap-2 text-[11px] text-[#98aba0]">
+              <div className="flex items-center justify-between gap-2 text-[11px] text-[#9aa8b8]">
                 <span>
                   Completed Partial Pairs ({progress.partialSummaries.length} of{' '}
                   {progress.totalPairs})
@@ -201,7 +201,7 @@ export function MultiSeedEvaluationPanel({
                   <button
                     type="button"
                     onClick={() => setShowAllPartialSummaries((v) => !v)}
-                    className="inline-flex items-center gap-1 text-[#84d8ad] hover:text-[#e6ece8] cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[#84d8ad] hover:text-[#eef2f6] cursor-pointer"
                   >
                     {showAllPartialSummaries ? (
                       <>
@@ -217,7 +217,7 @@ export function MultiSeedEvaluationPanel({
                 )}
               </div>
               <div
-                className={`flex flex-wrap gap-2 text-[11px] font-mono text-[#98aba0] ${
+                className={`flex flex-wrap gap-2 text-[11px] font-mono text-[#9aa8b8] ${
                   showAllPartialSummaries && progress.partialSummaries.length > 6
                     ? 'max-h-36 overflow-y-auto pr-1'
                     : ''
@@ -229,7 +229,7 @@ export function MultiSeedEvaluationPanel({
                 ).map((ps) => (
                   <span
                     key={ps.seed}
-                    className="border border-[#213029] bg-[#090e0c] px-2 py-1 tabular-nums"
+                    className="border border-[#222b38] bg-[#07090c] px-2 py-1 tabular-nums"
                   >
                     #{ps.pairIndex + 1} ({ps.seed}): {ps.baseline.totalBurnedAreaHa}→
                     {ps.optimized.totalBurnedAreaHa} ha
@@ -243,13 +243,13 @@ export function MultiSeedEvaluationPanel({
 
       {/* Selected Batch Aggregate Results */}
       {!selectedBatch ? (
-        <section className="border border-[#213029] bg-[#0f1613] p-10 text-center">
-          <h3 className="font-display text-sm font-semibold text-[#e6ece8]">
+        <section className="border border-[#222b38] bg-[#10151c] p-10 text-center">
+          <h3 className="font-display text-sm font-semibold text-[#eef2f6]">
             {loadingHistory
               ? 'Loading multi-seed batch history...'
               : 'No multi-seed paired batches recorded yet'}
           </h3>
-          <p className="mx-auto mt-1 max-w-lg text-xs text-[#687c71]">
+          <p className="mx-auto mt-1 max-w-lg text-xs text-[#768598]">
             Choose 1–30 paired seeds above and click Run Multi-Seed Batch to compute distribution
             summaries, 95% confidence intervals, containment contingency rates, and exact
             Wilcoxon signed-rank tests.
@@ -262,24 +262,24 @@ export function MultiSeedEvaluationPanel({
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                  <span className="font-semibold text-[#e6ece8]">{selectedBatch.config.name}</span>
-                  <span className="text-[#687c71]">· {selectedBatch.id}</span>
-                  <span className="text-[#687c71]">· Base Seed {selectedBatch.config.baseSeed}</span>
-                  <span className="text-[#687c71]">
+                  <span className="font-semibold text-[#eef2f6]">{selectedBatch.config.name}</span>
+                  <span className="text-[#768598]">· {selectedBatch.id}</span>
+                  <span className="text-[#768598]">· Base Seed {selectedBatch.config.baseSeed}</span>
+                  <span className="text-[#768598]">
                     · {selectedBatch.completedPairs}/{selectedBatch.config.pairCount} Pairs
                   </span>
-                  <span className="text-[#687c71]">
+                  <span className="text-[#768598]">
                     · {PRESET_META[selectedBatch.config.baseConfig.presetId].name}
                   </span>
                 </div>
 
-                <p className="text-xs text-[#98aba0]">
+                <p className="text-xs text-[#9aa8b8]">
                   Verdicts across {selectedBatch.completedPairs} paired seeds:{' '}
-                  <span className="font-mono text-[#42b87e]">
+                  <span className="font-mono text-[#3ec481]">
                     {selectedBatch.overallVerdictCounts.optimized_better} optimised better
                   </span>
                   {' · '}
-                  <span className="font-mono text-[#e6ece8]">
+                  <span className="font-mono text-[#eef2f6]">
                     {selectedBatch.overallVerdictCounts.mixed_tradeoffs} mixed tradeoffs
                   </span>
                   {' · '}
@@ -287,18 +287,18 @@ export function MultiSeedEvaluationPanel({
                     {selectedBatch.overallVerdictCounts.baseline_better} baseline better
                   </span>
                   {' · '}
-                  <span className="font-mono text-[#98aba0]">
+                  <span className="font-mono text-[#9aa8b8]">
                     {selectedBatch.overallVerdictCounts.equivalent} equivalent
                   </span>
                 </p>
 
-                <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#98aba0]">
+                <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#9aa8b8]">
                   <span className="inline-flex items-center gap-1">
                     <CheckCircle2
                       className={`h-3.5 w-3.5 ${
                         selectedBatch.allControlledConditionsVerified
-                          ? 'text-[#42b87e]'
-                          : 'text-[#ef6a56]'
+                          ? 'text-[#3ec481]'
+                          : 'text-[#f87171]'
                       }`}
                     />
                     All pairs verified:{' '}
@@ -318,7 +318,7 @@ export function MultiSeedEvaluationPanel({
                 <button
                   type="button"
                   onClick={() => handleExportCsv(selectedBatch)}
-                  className="inline-flex items-center gap-1.5 border border-[#2e4238] bg-[#0b110f] px-3 py-1.5 text-xs font-medium text-[#e6ece8] hover:border-[#42b87e] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 border border-[#323f52] bg-[#0b0e13] px-3 py-1.5 text-xs font-medium text-[#eef2f6] hover:border-[#3ec481] cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Export CSV
@@ -326,7 +326,7 @@ export function MultiSeedEvaluationPanel({
                 <button
                   type="button"
                   onClick={() => handleExportJson(selectedBatch)}
-                  className="inline-flex items-center gap-1.5 border border-[#2e4238] bg-[#0b110f] px-3 py-1.5 text-xs font-medium text-[#e6ece8] hover:border-[#42b87e] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 border border-[#323f52] bg-[#0b0e13] px-3 py-1.5 text-xs font-medium text-[#eef2f6] hover:border-[#3ec481] cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Export JSON
@@ -336,12 +336,12 @@ export function MultiSeedEvaluationPanel({
           </section>
 
           {/* Small-Sample & Synthetic Seed Transparency Banner */}
-          <section className="border border-[#4a3a1e] bg-[#16120b] px-4 py-3 text-xs text-[#e0c385] space-y-1">
+          <section className="border border-[#4a3a1e] bg-[#16120b] px-4 py-3 text-xs text-[#f2d092] space-y-1">
             <div className="font-semibold">
               Statistical Interpretation & Synthetic Seed Notice
             </div>
             <p className="text-[11px] leading-relaxed">
-              Sign convention: <strong className="text-[#e6ece8]">positive paired differences always favor Optimised (Hungarian)</strong>{' '}
+              Sign convention: <strong className="text-[#eef2f6]">positive paired differences always favor Optimised (Hungarian)</strong>{' '}
               (Baseline − Optimised for lower-is-better metrics; Optimised − Baseline for higher-is-better metrics such as Successful Suppressions, Suppression Success Rate, Workload Balance, and Resource Allocation Efficiency).{' '}
               {syntheticSeedNotice}
               {anySmallSample &&
@@ -355,12 +355,12 @@ export function MultiSeedEvaluationPanel({
           </section>
 
           {/* Containment Contingency & Censored Time-to-Containment Card */}
-          <section className="border border-[#213029] bg-[#0f1613] p-5">
+          <section className="border border-[#222b38] bg-[#10151c] p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-display text-sm font-semibold text-[#e6ece8]">
+              <h3 className="font-display text-sm font-semibold text-[#eef2f6]">
                 Containment Contingency & Censored Time Analysis
               </h3>
-              <span className="font-mono text-[11px] text-[#98aba0]">
+              <span className="font-mono text-[11px] text-[#9aa8b8]">
                 Baseline Contained:{' '}
                 <strong className="text-[#e59834]">
                   {selectedBatch.containmentContingency.baselineContainedCount}/
@@ -369,7 +369,7 @@ export function MultiSeedEvaluationPanel({
                 </strong>
                 {' · '}
                 Optimised Contained:{' '}
-                <strong className="text-[#42b87e]">
+                <strong className="text-[#3ec481]">
                   {selectedBatch.containmentContingency.optimizedContainedCount}/
                   {selectedBatch.containmentContingency.completedPairs} (
                   {fmtPct(selectedBatch.containmentContingency.optimizedContainmentRate)})
@@ -378,53 +378,53 @@ export function MultiSeedEvaluationPanel({
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="border border-[#213029] bg-[#0b110f] p-3">
-                <div className="text-[11px] text-[#687c71]">Both Contained</div>
-                <div className="mt-1 font-mono text-lg font-semibold text-[#42b87e] tabular-nums">
+              <div className="border border-[#222b38] bg-[#0b0e13] p-3">
+                <div className="text-[11px] text-[#768598]">Both Contained</div>
+                <div className="mt-1 font-mono text-lg font-semibold text-[#3ec481] tabular-nums">
                   {selectedBatch.containmentContingency.bothContained}
                 </div>
-                <div className="font-mono text-[10px] text-[#687c71]">
+                <div className="font-mono text-[10px] text-[#768598]">
                   {fmtPct(selectedBatch.containmentContingency.bothContainedRate)} of batch
                 </div>
               </div>
-              <div className="border border-[#213029] bg-[#0b110f] p-3">
-                <div className="text-[11px] text-[#687c71]">Optimised Only Contained</div>
+              <div className="border border-[#222b38] bg-[#0b0e13] p-3">
+                <div className="text-[11px] text-[#768598]">Optimised Only Contained</div>
                 <div className="mt-1 font-mono text-lg font-semibold text-[#84d8ad] tabular-nums">
                   {selectedBatch.containmentContingency.optimizedOnlyContained}
                 </div>
-                <div className="font-mono text-[10px] text-[#687c71]">Baseline uncontained</div>
+                <div className="font-mono text-[10px] text-[#768598]">Baseline uncontained</div>
               </div>
-              <div className="border border-[#213029] bg-[#0b110f] p-3">
-                <div className="text-[11px] text-[#687c71]">Baseline Only Contained</div>
+              <div className="border border-[#222b38] bg-[#0b0e13] p-3">
+                <div className="text-[11px] text-[#768598]">Baseline Only Contained</div>
                 <div className="mt-1 font-mono text-lg font-semibold text-[#f2b154] tabular-nums">
                   {selectedBatch.containmentContingency.baselineOnlyContained}
                 </div>
-                <div className="font-mono text-[10px] text-[#687c71]">Optimised uncontained</div>
+                <div className="font-mono text-[10px] text-[#768598]">Optimised uncontained</div>
               </div>
-              <div className="border border-[#213029] bg-[#0b110f] p-3">
-                <div className="text-[11px] text-[#687c71]">Neither Contained</div>
-                <div className="mt-1 font-mono text-lg font-semibold text-[#98aba0] tabular-nums">
+              <div className="border border-[#222b38] bg-[#0b0e13] p-3">
+                <div className="text-[11px] text-[#768598]">Neither Contained</div>
+                <div className="mt-1 font-mono text-lg font-semibold text-[#9aa8b8] tabular-nums">
                   {selectedBatch.containmentContingency.neitherContained}
                 </div>
-                <div className="font-mono text-[10px] text-[#687c71]">Both censored (null time)</div>
+                <div className="font-mono text-[10px] text-[#768598]">Both censored (null time)</div>
               </div>
             </div>
 
-            <p className="mt-3 text-[11px] text-[#98aba0]">
+            <p className="mt-3 text-[11px] text-[#9aa8b8]">
               {selectedBatch.containmentContingency.commonContainedTimeMetric.note}
             </p>
           </section>
 
           {/* F4.6 Statistical Significance vs Descriptive Trade-Off Summary */}
-          <section className="border border-[#213029] bg-[#0f1613] p-5 space-y-3">
+          <section className="border border-[#222b38] bg-[#10151c] p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-display text-sm font-semibold text-[#e6ece8]">
+              <h3 className="font-display text-sm font-semibold text-[#eef2f6]">
                 Paired Effect Overview &amp; Operational Trade-Offs (95% CI)
               </h3>
               <div className="flex flex-wrap items-center gap-3 text-[10px] font-mono">
-                <span className="text-[#42b87e]">● Sig. Optimised (p&lt;0.05)</span>
-                <span className="text-[#ef6a56]">● Sig. Baseline / Trade-off</span>
-                <span className="text-[#98aba0]">● Descriptive / NS</span>
+                <span className="text-[#3ec481]">● Sig. Optimised (p&lt;0.05)</span>
+                <span className="text-[#f87171]">● Sig. Baseline / Trade-off</span>
+                <span className="text-[#9aa8b8]">● Descriptive / NS</span>
               </div>
             </div>
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -433,27 +433,27 @@ export function MultiSeedEvaluationPanel({
                 const ci = ms.meanDiffCI95;
                 const valColor =
                   ev.evidenceClass === 'sig_opt_favored'
-                    ? 'text-[#42b87e]'
+                    ? 'text-[#3ec481]'
                     : ev.evidenceClass === 'sig_base_favored'
-                      ? 'text-[#ef6a56]'
-                      : 'text-[#98aba0]';
+                      ? 'text-[#f87171]'
+                      : 'text-[#9aa8b8]';
                 const borderColor =
                   ev.evidenceClass === 'sig_opt_favored'
-                    ? 'border-[#2d9e68]/40 bg-[#0d1913]'
+                    ? 'border-[#28a366]/40 bg-[#0d1913]'
                     : ev.evidenceClass === 'sig_base_favored'
-                      ? 'border-[#ef6a56]/40 bg-[#1a1110]'
-                      : 'border-[#213029] bg-[#0b110f]';
+                      ? 'border-[#f87171]/40 bg-[#1a1110]'
+                      : 'border-[#222b38] bg-[#0b0e13]';
                 return (
                   <div key={ms.key} className={`border px-3 py-2 text-xs ${borderColor}`}>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-[#e6ece8] truncate">{ms.label}</span>
+                      <span className="font-medium text-[#eef2f6] truncate">{ms.label}</span>
                       <span className={`font-mono text-[10px] shrink-0 ${valColor}`}>{ev.label}</span>
                     </div>
                     <div className="mt-1 flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums">
                       <span className={valColor}>
                         Δ {fmtSigned(ms.meanDiff, ms.unit, metricDigits(ms.key))}
                       </span>
-                      <span className="text-[#687c71]">
+                      <span className="text-[#768598]">
                         CI {fmtCI(ci, metricDigits(ms.key))} · p={fmtPValue(ms.wilcoxonTest.pValue)}
                       </span>
                     </div>
@@ -464,12 +464,12 @@ export function MultiSeedEvaluationPanel({
           </section>
 
           {/* Aggregate Statistical Comparison Table */}
-          <section className="border border-[#213029] bg-[#0f1613] p-5">
+          <section className="border border-[#222b38] bg-[#10151c] p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-display text-sm font-semibold text-[#e6ece8]">
+              <h3 className="font-display text-sm font-semibold text-[#eef2f6]">
                 Paired Multi-Seed Statistical Summary
               </h3>
-              <span className="text-[11px] text-[#687c71]">
+              <span className="text-[11px] text-[#768598]">
                 Positive paired diffs favor Optimised · Medians reported with IQR · Exact two-sided Wilcoxon signed-rank test
               </span>
             </div>
@@ -477,7 +477,7 @@ export function MultiSeedEvaluationPanel({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[940px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#213029] text-[11px] text-[#687c71]">
+                  <tr className="border-b border-[#222b38] text-[11px] text-[#768598]">
                     <th className="py-2 pr-3 font-medium">Metric</th>
                     <th className="py-2 pr-3 font-medium">Baseline Med (IQR) / Mean</th>
                     <th className="py-2 pr-3 font-medium">Optimised Med (IQR) / Mean</th>
@@ -489,10 +489,10 @@ export function MultiSeedEvaluationPanel({
                 </thead>
                 <tbody className="divide-y divide-[#16211c]">
                   {coreMetrics.map((m) => (
-                    <tr key={m.key} className="align-top text-[#e6ece8]">
+                    <tr key={m.key} className="align-top text-[#eef2f6]">
                       <td className="py-2.5 pr-3">
                         <div className="font-medium">{m.label}</div>
-                        <div className="font-mono text-[10px] text-[#687c71]">
+                        <div className="font-mono text-[10px] text-[#768598]">
                           n={m.validPairCount}/{m.pairCount} · {m.unit}
                           {m.higherIsBetter ? ' (higher better)' : ' (lower better)'}
                         </div>
@@ -501,15 +501,15 @@ export function MultiSeedEvaluationPanel({
                         <div>
                           {fmtNum(m.baselineStats.median)} ({fmtNum(m.baselineStats.iqr)})
                         </div>
-                        <div className="text-[10px] text-[#98aba0]">
+                        <div className="text-[10px] text-[#9aa8b8]">
                           μ {fmtNum(m.baselineStats.mean)}
                         </div>
                       </td>
-                      <td className="py-2.5 pr-3 font-mono tabular-nums text-[#42b87e]">
+                      <td className="py-2.5 pr-3 font-mono tabular-nums text-[#3ec481]">
                         <div>
                           {fmtNum(m.optimizedStats.median)} ({fmtNum(m.optimizedStats.iqr)})
                         </div>
-                        <div className="text-[10px] text-[#98aba0]">
+                        <div className="text-[10px] text-[#9aa8b8]">
                           μ {fmtNum(m.optimizedStats.mean)}
                         </div>
                       </td>
@@ -517,31 +517,31 @@ export function MultiSeedEvaluationPanel({
                         <div
                           className={
                             m.medianDiff === null
-                              ? 'text-[#687c71]'
+                              ? 'text-[#768598]'
                               : m.medianDiff > 0
-                                ? 'text-[#42b87e]'
+                                ? 'text-[#3ec481]'
                                 : m.medianDiff < 0
-                                  ? 'text-[#ef6a56]'
-                                  : 'text-[#98aba0]'
+                                  ? 'text-[#f87171]'
+                                  : 'text-[#9aa8b8]'
                           }
                         >
                           Med {fmtSigned(m.medianDiff, m.unit)}
                         </div>
-                        <div className="text-[10px] text-[#98aba0]">
+                        <div className="text-[10px] text-[#9aa8b8]">
                           Mean {fmtSigned(m.meanDiff, m.unit)}
                         </div>
                       </td>
-                      <td className="py-2.5 pr-3 font-mono text-[11px] tabular-nums text-[#98aba0]">
+                      <td className="py-2.5 pr-3 font-mono text-[11px] tabular-nums text-[#9aa8b8]">
                         <div>t: {fmtCI(m.meanDiffCI95)}</div>
                         <div>b: {fmtCI(m.medianDiffCI95)}</div>
                       </td>
                       <td className="py-2.5 pr-3 font-mono text-[11px] tabular-nums">
                         <div>
-                          <span className="text-[#42b87e]">{m.outcomes.wins}</span>/
-                          <span className="text-[#ef6a56]">{m.outcomes.losses}</span>/
-                          <span className="text-[#98aba0]">{m.outcomes.ties}</span>
+                          <span className="text-[#3ec481]">{m.outcomes.wins}</span>/
+                          <span className="text-[#f87171]">{m.outcomes.losses}</span>/
+                          <span className="text-[#9aa8b8]">{m.outcomes.ties}</span>
                         </div>
-                        <div className="text-[10px] text-[#98aba0]">
+                        <div className="text-[10px] text-[#9aa8b8]">
                           {m.medianRelativeImprovementPct !== null
                             ? `${m.medianRelativeImprovementPct > 0 ? '+' : ''}${m.medianRelativeImprovementPct.toFixed(1)}%`
                             : 'N/A'}
@@ -553,20 +553,20 @@ export function MultiSeedEvaluationPanel({
                             <div
                               className={
                                 m.wilcoxonTest.significantAtAlpha05
-                                  ? 'text-[#42b87e]'
-                                  : 'text-[#e6ece8]'
+                                  ? 'text-[#3ec481]'
+                                  : 'text-[#eef2f6]'
                               }
                             >
                               p = {fmtPValue(m.wilcoxonTest.pValue)}
                               {m.wilcoxonTest.significantAtAlpha05 ? ' *' : ''}
                             </div>
-                            <div className="text-[10px] text-[#687c71]">
+                            <div className="text-[10px] text-[#768598]">
                               n_eff={m.wilcoxonTest.effectiveSampleSize} · W={m.wilcoxonTest.statisticW}
                               {m.wilcoxonTest.tiesPresent ? ' (ties)' : ''}
                             </div>
                           </>
                         ) : (
-                          <span className="text-[#687c71]">
+                          <span className="text-[#768598]">
                             Insufficient (n_eff={m.wilcoxonTest.effectiveSampleSize})
                           </span>
                         )}
@@ -574,7 +574,7 @@ export function MultiSeedEvaluationPanel({
                     </tr>
                   ))}
                   {coordinationMetrics.length > 0 && (
-                    <tr className="bg-[#0c1210]">
+                    <tr className="bg-[#0b0e13]">
                       <td
                         colSpan={7}
                         className="py-2 pr-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#84d8ad]"
@@ -586,10 +586,10 @@ export function MultiSeedEvaluationPanel({
                   {coordinationMetrics.map((m) => {
                     const digits = metricDigits(m.key);
                     return (
-                      <tr key={m.key} className="align-top text-[#e6ece8]">
+                      <tr key={m.key} className="align-top text-[#eef2f6]">
                         <td className="py-2.5 pr-3">
                           <div className="font-medium">{m.label}</div>
-                          <div className="font-mono text-[10px] text-[#687c71]">
+                          <div className="font-mono text-[10px] text-[#768598]">
                             n={m.validPairCount}/{m.pairCount} · {m.unit}
                             {m.isTradeOffMetric
                               ? ' (descriptive trade-off)'
@@ -598,7 +598,7 @@ export function MultiSeedEvaluationPanel({
                                 : ' (lower better)'}
                           </div>
                           {m.isTradeOffMetric && m.note && (
-                            <div className="mt-0.5 max-w-[260px] text-[10px] leading-snug text-[#98aba0]">
+                            <div className="mt-0.5 max-w-[260px] text-[10px] leading-snug text-[#9aa8b8]">
                               {m.note}
                             </div>
                           )}
@@ -607,15 +607,15 @@ export function MultiSeedEvaluationPanel({
                           <div>
                             {fmtNum(m.baselineStats.median, digits)} ({fmtNum(m.baselineStats.iqr, digits)})
                           </div>
-                          <div className="text-[10px] text-[#98aba0]">
+                          <div className="text-[10px] text-[#9aa8b8]">
                             μ {fmtNum(m.baselineStats.mean, digits)}
                           </div>
                         </td>
-                        <td className="py-2.5 pr-3 font-mono tabular-nums text-[#42b87e]">
+                        <td className="py-2.5 pr-3 font-mono tabular-nums text-[#3ec481]">
                           <div>
                             {fmtNum(m.optimizedStats.median, digits)} ({fmtNum(m.optimizedStats.iqr, digits)})
                           </div>
-                          <div className="text-[10px] text-[#98aba0]">
+                          <div className="text-[10px] text-[#9aa8b8]">
                             μ {fmtNum(m.optimizedStats.mean, digits)}
                           </div>
                         </td>
@@ -623,33 +623,33 @@ export function MultiSeedEvaluationPanel({
                           <div
                             className={
                               m.isTradeOffMetric
-                                ? 'text-[#e6ece8]'
+                                ? 'text-[#eef2f6]'
                                 : m.medianDiff === null
-                                  ? 'text-[#687c71]'
+                                  ? 'text-[#768598]'
                                   : m.medianDiff > 0
-                                    ? 'text-[#42b87e]'
+                                    ? 'text-[#3ec481]'
                                     : m.medianDiff < 0
-                                      ? 'text-[#ef6a56]'
-                                      : 'text-[#98aba0]'
+                                      ? 'text-[#f87171]'
+                                      : 'text-[#9aa8b8]'
                             }
                           >
                             Med {fmtSigned(m.medianDiff, m.unit, digits)}
                           </div>
-                          <div className="text-[10px] text-[#98aba0]">
+                          <div className="text-[10px] text-[#9aa8b8]">
                             Mean {fmtSigned(m.meanDiff, m.unit, digits)}
                           </div>
                         </td>
-                        <td className="py-2.5 pr-3 font-mono text-[11px] tabular-nums text-[#98aba0]">
+                        <td className="py-2.5 pr-3 font-mono text-[11px] tabular-nums text-[#9aa8b8]">
                           <div>t: {fmtCI(m.meanDiffCI95, digits)}</div>
                           <div>b: {fmtCI(m.medianDiffCI95, digits)}</div>
                         </td>
                         <td className="py-2.5 pr-3 font-mono text-[11px] tabular-nums">
                           <div>
-                            <span className="text-[#42b87e]">{m.outcomes.wins}</span>/
-                            <span className="text-[#ef6a56]">{m.outcomes.losses}</span>/
-                            <span className="text-[#98aba0]">{m.outcomes.ties}</span>
+                            <span className="text-[#3ec481]">{m.outcomes.wins}</span>/
+                            <span className="text-[#f87171]">{m.outcomes.losses}</span>/
+                            <span className="text-[#9aa8b8]">{m.outcomes.ties}</span>
                           </div>
-                          <div className="text-[10px] text-[#98aba0]">
+                          <div className="text-[10px] text-[#9aa8b8]">
                             {m.medianRelativeImprovementPct !== null
                               ? `${m.medianRelativeImprovementPct > 0 ? '+' : ''}${m.medianRelativeImprovementPct.toFixed(1)}%`
                               : 'N/A'}
@@ -662,21 +662,21 @@ export function MultiSeedEvaluationPanel({
                                 className={
                                   m.wilcoxonTest.significantAtAlpha05
                                     ? m.isTradeOffMetric
-                                      ? 'text-[#e0c385]'
-                                      : 'text-[#42b87e]'
-                                    : 'text-[#e6ece8]'
+                                      ? 'text-[#f2d092]'
+                                      : 'text-[#3ec481]'
+                                    : 'text-[#eef2f6]'
                                 }
                               >
                                 p = {fmtPValue(m.wilcoxonTest.pValue)}
                                 {m.wilcoxonTest.significantAtAlpha05 ? ' *' : ''}
                               </div>
-                              <div className="text-[10px] text-[#687c71]">
+                              <div className="text-[10px] text-[#768598]">
                                 n_eff={m.wilcoxonTest.effectiveSampleSize} · W={m.wilcoxonTest.statisticW}
                                 {m.wilcoxonTest.tiesPresent ? ' (ties)' : ''}
                               </div>
                             </>
                           ) : (
-                            <span className="text-[#687c71]">
+                            <span className="text-[#768598]">
                               Insufficient (n_eff={m.wilcoxonTest.effectiveSampleSize})
                             </span>
                           )}
@@ -690,15 +690,15 @@ export function MultiSeedEvaluationPanel({
           </section>
 
           {/* Compact Per-Seed Pair Breakdown */}
-          <section className="border border-[#213029] bg-[#0f1613] p-5">
+          <section className="border border-[#222b38] bg-[#10151c] p-5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display text-sm font-semibold text-[#e6ece8]">
+              <h3 className="font-display text-sm font-semibold text-[#eef2f6]">
                 Per-Seed Pair Outcomes ({selectedBatch.pairSummaries.length} pairs)
               </h3>
               <button
                 type="button"
                 onClick={() => setShowPairsTable((v) => !v)}
-                className="inline-flex items-center gap-1 text-xs text-[#98aba0] hover:text-[#e6ece8] cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs text-[#9aa8b8] hover:text-[#eef2f6] cursor-pointer"
               >
                 {showPairsTable ? (
                   <>
@@ -716,7 +716,7 @@ export function MultiSeedEvaluationPanel({
               <div className="mt-3 max-h-80 overflow-auto">
                 <table className="w-full min-w-[960px] text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#213029] text-[11px] text-[#687c71]">
+                    <tr className="border-b border-[#222b38] text-[11px] text-[#768598]">
                       <th className="py-1.5 pr-3 font-medium">Pair</th>
                       <th className="py-1.5 pr-3 font-medium">Seed</th>
                       <th className="py-1.5 pr-3 font-medium">Burned (Base → Opt)</th>
@@ -731,19 +731,19 @@ export function MultiSeedEvaluationPanel({
                   </thead>
                   <tbody className="divide-y divide-[#16211c] font-mono text-[11px] tabular-nums">
                     {selectedBatch.pairSummaries.map((p) => (
-                      <tr key={p.pairIndex} className="text-[#e6ece8]">
-                        <td className="py-1.5 pr-3 text-[#98aba0]">#{p.pairIndex + 1}</td>
-                        <td className="py-1.5 pr-3 text-[#98aba0]">{p.seed}</td>
+                      <tr key={p.pairIndex} className="text-[#eef2f6]">
+                        <td className="py-1.5 pr-3 text-[#9aa8b8]">#{p.pairIndex + 1}</td>
+                        <td className="py-1.5 pr-3 text-[#9aa8b8]">{p.seed}</td>
                         <td className="py-1.5 pr-3">
                           <span className="text-[#e59834]">{p.baseline.totalBurnedAreaHa}</span>
                           {' → '}
-                          <span className="text-[#42b87e]">{p.optimized.totalBurnedAreaHa}</span> ha
+                          <span className="text-[#3ec481]">{p.optimized.totalBurnedAreaHa}</span> ha
                         </td>
                         <td className="py-1.5 pr-3">
                           {p.baseline.contained ? 'Yes' : 'No'} /{' '}
                           {p.optimized.contained ? 'Yes' : 'No'}
                         </td>
-                        <td className="py-1.5 pr-3 text-[#98aba0]">
+                        <td className="py-1.5 pr-3 text-[#9aa8b8]">
                           {p.baseline.timeToContainmentMin ?? 'N/A'} /{' '}
                           {p.optimized.timeToContainmentMin ?? 'N/A'}
                         </td>
@@ -753,7 +753,7 @@ export function MultiSeedEvaluationPanel({
                         <td className="py-1.5 pr-3">
                           {p.baseline.totalTravelDistanceKm} → {p.optimized.totalTravelDistanceKm}
                         </td>
-                        <td className="py-1.5 pr-3 text-[#98aba0]">
+                        <td className="py-1.5 pr-3 text-[#9aa8b8]">
                           {p.baseline.successfulSuppressionRatePct !== undefined
                             ? `${p.baseline.successfulSuppressionRatePct.toFixed(0)}%`
                             : 'N/A'}
@@ -762,11 +762,11 @@ export function MultiSeedEvaluationPanel({
                             ? `${p.optimized.successfulSuppressionRatePct.toFixed(0)}%`
                             : 'N/A'}
                         </td>
-                        <td className="py-1.5 pr-3 text-[#98aba0]">
+                        <td className="py-1.5 pr-3 text-[#9aa8b8]">
                           {p.baseline.duplicateAssignments ?? 'N/A'} →{' '}
                           {p.optimized.duplicateAssignments ?? 'N/A'}
                         </td>
-                        <td className="py-1.5 capitalize text-[#98aba0]">
+                        <td className="py-1.5 capitalize text-[#9aa8b8]">
                           {p.overallVerdict.replace('_', ' ')}
                         </td>
                       </tr>
@@ -780,16 +780,16 @@ export function MultiSeedEvaluationPanel({
       )}
 
       {/* Multi-Seed Batch History */}
-      <section className="border border-[#213029] bg-[#0f1613] p-5">
+      <section className="border border-[#222b38] bg-[#10151c] p-5">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h3 className="font-display text-sm font-semibold text-[#e6ece8]">
+          <h3 className="font-display text-sm font-semibold text-[#eef2f6]">
             Saved Multi-Seed Batches ({batches.length})
           </h3>
           {batches.length > 0 && (
             <button
               type="button"
               onClick={onClearBatches}
-              className="text-xs text-[#98aba0] hover:text-[#ef6a56] cursor-pointer"
+              className="text-xs text-[#9aa8b8] hover:text-[#f87171] cursor-pointer"
             >
               Clear Multi-Seed History
             </button>
@@ -797,14 +797,14 @@ export function MultiSeedEvaluationPanel({
         </div>
 
         {batches.length === 0 ? (
-          <p className="text-xs text-[#687c71]">
+          <p className="text-xs text-[#768598]">
             Completed multi-seed paired evaluation batches will appear here for inspection and export.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[740px] text-left text-xs">
               <thead>
-                <tr className="border-b border-[#213029] text-[11px] text-[#687c71]">
+                <tr className="border-b border-[#222b38] text-[11px] text-[#768598]">
                   <th className="py-2 pr-3 font-medium">Batch</th>
                   <th className="py-2 pr-3 font-medium">Preset / Base Seed</th>
                   <th className="py-2 pr-3 font-medium">Pairs</th>
@@ -828,24 +828,24 @@ export function MultiSeedEvaluationPanel({
                         <button
                           type="button"
                           onClick={() => onSelectBatch(b.id)}
-                          className="text-left font-medium text-[#e6ece8] hover:text-[#42b87e] cursor-pointer"
+                          className="text-left font-medium text-[#eef2f6] hover:text-[#3ec481] cursor-pointer"
                         >
                           {b.config.name}
                         </button>
-                        <div className="font-mono text-[10px] text-[#687c71]">
+                        <div className="font-mono text-[10px] text-[#768598]">
                           {b.id} · {new Date(b.createdAt).toLocaleTimeString()}
                         </div>
                       </td>
-                      <td className="py-2 pr-3 font-mono text-[11px] text-[#98aba0] tabular-nums">
+                      <td className="py-2 pr-3 font-mono text-[11px] text-[#9aa8b8] tabular-nums">
                         {PRESET_META[b.config.baseConfig.presetId].name} · {b.config.baseSeed}
                       </td>
-                      <td className="py-2 pr-3 font-mono text-[11px] text-[#e6ece8] tabular-nums">
+                      <td className="py-2 pr-3 font-mono text-[11px] text-[#eef2f6] tabular-nums">
                         {b.completedPairs}
                       </td>
-                      <td className="py-2 pr-3 font-mono text-[11px] tabular-nums text-[#42b87e]">
+                      <td className="py-2 pr-3 font-mono text-[11px] tabular-nums text-[#3ec481]">
                         {burnedSummary ? fmtSigned(burnedSummary.medianDiff, 'ha') : 'N/A'}
                       </td>
-                      <td className="py-2 pr-3 font-mono text-[11px] tabular-nums text-[#98aba0]">
+                      <td className="py-2 pr-3 font-mono text-[11px] tabular-nums text-[#9aa8b8]">
                         {b.containmentContingency.baselineContainedCount}/
                         {b.containmentContingency.completedPairs} →{' '}
                         {b.containmentContingency.optimizedContainedCount}/
@@ -856,7 +856,7 @@ export function MultiSeedEvaluationPanel({
                           <button
                             type="button"
                             onClick={() => handleExportCsv(b)}
-                            className="text-[#98aba0] hover:text-[#e6ece8] cursor-pointer"
+                            className="text-[#9aa8b8] hover:text-[#eef2f6] cursor-pointer"
                             title="Export Multi-Seed CSV"
                           >
                             CSV
@@ -864,7 +864,7 @@ export function MultiSeedEvaluationPanel({
                           <button
                             type="button"
                             onClick={() => handleExportJson(b)}
-                            className="text-[#98aba0] hover:text-[#e6ece8] cursor-pointer"
+                            className="text-[#9aa8b8] hover:text-[#eef2f6] cursor-pointer"
                             title="Export Multi-Seed JSON"
                           >
                             JSON
@@ -872,7 +872,7 @@ export function MultiSeedEvaluationPanel({
                           <button
                             type="button"
                             onClick={() => onDeleteBatch(b.id)}
-                            className="text-[#687c71] hover:text-[#ef6a56] cursor-pointer"
+                            className="text-[#768598] hover:text-[#f87171] cursor-pointer"
                             title="Delete multi-seed batch"
                             aria-label={`Delete ${b.id}`}
                           >

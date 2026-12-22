@@ -8,6 +8,7 @@ import {
   createBlackoutReconstructionService,
   type BlackoutReconstructionService,
 } from './b3ReconstructionService.ts';
+import type { CalibrationRestrictionOptions } from './reliabilityModel.ts';
 import {
   calibrateAndValidateB4OnCal01,
   forecastCellsFromCalibratedModel,
@@ -51,13 +52,19 @@ export interface BlackoutForecastService {
 export function createBlackoutForecastService(
   datasetService: BlackoutDatasetService,
   existingFusionService?: BlackoutFusionService,
-  existingReconstructionService?: BlackoutReconstructionService
+  existingReconstructionService?: BlackoutReconstructionService,
+  calibrationRestrictions?: CalibrationRestrictionOptions
 ): BlackoutForecastService {
   const fusionService =
-    existingFusionService ?? createBlackoutFusionService(datasetService);
+    existingFusionService ??
+    createBlackoutFusionService(datasetService, calibrationRestrictions);
   const reconstructionService =
     existingReconstructionService ??
-    createBlackoutReconstructionService(datasetService, fusionService);
+    createBlackoutReconstructionService(
+      datasetService,
+      fusionService,
+      calibrationRestrictions
+    );
 
   // Cache B3 reconstructions deterministically per (scenarioId, cutoffStep) to avoid redundant recomputation
   const b3Cache = new Map<string, ReconstructedCheckpointBundle>();
@@ -76,7 +83,8 @@ export function createBlackoutForecastService(
   const { parameters, validationReport } = calibrateAndValidateB4OnCal01(
     datasetService,
     reconstructionService,
-    reconstructCached
+    reconstructCached,
+    calibrationRestrictions
   );
 
   const forecastCache = new Map<string, ForecastCheckpointBundle>();

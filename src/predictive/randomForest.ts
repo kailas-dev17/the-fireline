@@ -67,6 +67,26 @@ function sampleFeatures(totalFeatures: number, maxFeatures: number, rng: () => n
   return arr.slice(0, k);
 }
 
+function weightedCountsOf(
+  y: number[],
+  indices: number[],
+  sampleWeights?: number[]
+): { counts: [number, number, number, number]; wCounts: [number, number, number, number]; wTotal: number } {
+  const counts: [number, number, number, number] = [0, 0, 0, 0];
+  const wCounts: [number, number, number, number] = [0, 0, 0, 0];
+  let wTotal = 0;
+  for (const idx of indices) {
+    const c = y[idx];
+    const w = sampleWeights ? sampleWeights[idx] : 1;
+    if (c >= 0 && c < 4) {
+      counts[c]++;
+      wCounts[c] += w;
+      wTotal += w;
+    }
+  }
+  return { counts, wCounts, wTotal };
+}
+
 function buildTree(
   X: number[][],
   y: number[],
@@ -74,17 +94,19 @@ function buildTree(
   depth: number,
   config: RandomForestConfig,
   rng: () => number,
-  importanceAccum: number[]
+  importanceAccum: number[],
+  sampleWeights?: number[]
 ): DecisionTreeNode {
-  const counts = classCountsOf(y, indices);
+  const { counts, wCounts, wTotal } = weightedCountsOf(y, indices, sampleWeights);
   const total = indices.length;
-  const parentGini = giniFromCounts(counts, total);
+  const parentGini = giniFromCounts(wCounts, wTotal);
 
   if (
     depth >= config.maxDepth ||
     total < config.minSamplesSplit ||
     parentGini <= 1e-6
   ) {
+    // Store empirical (unweighted) class probabilities in leaves so Brier/log-loss remain honest
     return makeLeaf(counts);
   }
 
@@ -116,27 +138,28 @@ function buildTree(
     }
 
     for (const threshold of candidates) {
-      const leftCounts: [number, number, number, number] = [0, 0, 0, 0];
-      const rightCounts: [number, number, number, number] = [0, 0, 0, 0];
-      let nLeft = 0;
-      let nRight = 0;
+      const leftW: [number, number, number, number] = [0, 0, 0, 0];
+      const rightW: [number, number, number, number] = [0, 0, 0, 0];
+      let wLeft = 0;
+      let wRight = 0;
 
       for (const idx of indices) {
         const c = y[idx];
+        const w = sampleWeights ? sampleWeights[idx] : 1;
         if (X[idx][fi] <= threshold) {
-          leftCounts[c]++;
-          nLeft++;
+          leftW[c] += w;
+          wLeft += w;
         } else {
-          rightCounts[c]++;
-          nRight++;
+          rightW[c] += w;
+          wRight += w;
         }
       }
 
-      if (nLeft === 0 || nRight === 0) continue;
+      if (wLeft <= 0 || wRight <= 0) continue;
 
       const weightedGini =
-        (nLeft / total) * giniFromCounts(leftCounts, nLeft) +
-        (nRight / total) * giniFromCounts(rightCounts, nRight);
+        (wLeft / wTotal) * giniFromCounts(leftW, wLeft) +
+        (wRight / wTotal) * giniFromCounts(rightW, wRight);
       const gain = parentGini - weightedGini;
 
       if (gain > bestGain) {
@@ -163,14 +186,14 @@ function buildTree(
   }
 
   // Accumulate weighted impurity decrease for MDI feature importance
-  importanceAccum[bestFeat] += bestGain * total;
+  importanceAccum[bestFeat] += bestGain * wTotal;
 
   return {
     type: 'split',
     featureIndex: bestFeat,
     threshold: Math.round(bestThreshold * 10000) / 10000,
-    left: buildTree(X, y, bestLeft, depth + 1, config, rng, importanceAccum),
-    right: buildTree(X, y, bestRight, depth + 1, config, rng, importanceAccum),
+    left: buildTree(X, y, bestLeft, depth + 1, config, rng, importanceAccum, sampleWeights),
+    right: buildTree(X, y, bestRight, depth + 1, config, rng, importanceAccum, sampleWeights),
   };
 }
 
@@ -235,6 +258,81 @@ export function vectorToNormalizedArray(
 }
 
 /**
+ * Computes inverse-frequency balanced per-sample weights strictly from the supplied training labels.
+ * Weight of class c = total / (numPresentClasses * count_c), softly damped when power < 1.
+ */
+export function computeTrainingFoldClassWeights(
+  yTrain: number[],
+  power = 1.0
+): number[] {
+  const counts: [number, number, number, number] = [0, 0, 0, 0];
+  for (const c of yTrain) {
+    if (c >= 0 && c < 4) counts[c]++;
+  }
+  const present = counts.filter((n) => n > 0).length;
+  const total = yTrain.length;
+  if (present <= 1 || total === 0) return yTrain.map(() => 1);
+
+  const rawWeights: [number, number, number, number] = [1, 1, 1, 1];
+  for (let c = 0; c < 4; c++) {
+    if (counts[c] > 0) {
+      rawWeights[c] = (total / (present * counts[c])) ** power;
+    }
+  }
+  // Normalize mean sample weight to 1.0 for clean impurity scaling
+  let wSum = 0;
+  const weights = yTrain.map((c) => {
+    const w = rawWeights[c] ?? 1;
+    wSum += w;
+    return w;
+  });
+  const scale = wSum > 0 ? total / wSum : 1;
+  return weights.map((w) => w * scale);
+}
+
+/**
+ * Fits Random Forest decision trees on pre-split, training-normalized matrices.
+ * Shared between the standard 11-feature trainer and CAL01 LOCO / temporal CV.
+ */
+export function fitRandomForestTrees(options: {
+  XTrain: number[][];
+  yTrain: number[];
+  featureNames: FeatureName[];
+  config: RandomForestConfig;
+  classWeighting?: 'none' | 'inverse_frequency_balanced';
+}): { trees: DecisionTreeNode[]; featureImportances: FeatureImportanceEntry[] } {
+  const { XTrain, yTrain, featureNames, config } = options;
+  const sampleWeights =
+    options.classWeighting === 'inverse_frequency_balanced'
+      ? computeTrainingFoldClassWeights(yTrain, 1.0)
+      : undefined;
+
+  const importanceAccum = new Array<number>(featureNames.length).fill(0);
+  const trees: DecisionTreeNode[] = [];
+  const rng = createSeededRng(config.seed);
+
+  for (let t = 0; t < config.numTrees; t++) {
+    const bootIndices = new Array<number>(XTrain.length);
+    for (let i = 0; i < XTrain.length; i++) {
+      bootIndices[i] = Math.floor(rng() * XTrain.length);
+    }
+    const tree = buildTree(XTrain, yTrain, bootIndices, 0, config, rng, importanceAccum, sampleWeights);
+    trees.push(tree);
+  }
+
+  const impTotal = importanceAccum.reduce((acc, v) => acc + v, 0);
+  const featureImportances: FeatureImportanceEntry[] = featureNames
+    .map((feature, idx) => ({
+      feature,
+      label: FEATURE_META[feature].label,
+      importancePct: impTotal > 0 ? Math.round((importanceAccum[idx] / impTotal) * 1000) / 10 : 0,
+    }))
+    .sort((a, b) => b.importancePct - a.importancePct);
+
+  return { trees, featureImportances };
+}
+
+/**
  * Trains a complete JSON-serializable Random Forest Classifier on preprocessed records:
  * 1. Splits records into stratified train/test partitions first.
  * 2. Computes missing-value medians and z-score mean/std strictly on the training split.
@@ -246,14 +344,18 @@ export function trainRandomForestModel(options: {
   /** @deprecated Ignored for leakage prevention; statistics are always fit strictly on the training split. */
   featureStatsMap?: Record<FeatureName, FeatureNormalizationStat>;
   datasetSourceName: string;
-  datasetClassification: 'user_uploaded' | 'synthetic_template_demo' | 'unknown';
+  datasetClassification: 'user_uploaded' | 'synthetic_template_demo' | 'blackout_cal01_calibration' | 'unknown';
+  featureNames?: ReadonlyArray<FeatureName>;
   config?: Partial<RandomForestConfig>;
 }): TrainedRandomForestModel {
+  const featureNames: FeatureName[] = options.featureNames
+    ? [...options.featureNames]
+    : [...ENGINEERED_FEATURE_NAMES];
   const cfg: RandomForestConfig = {
     numTrees: Math.max(5, Math.min(80, Math.round(options.config?.numTrees ?? DEFAULT_RF_CONFIG.numTrees))),
     maxDepth: Math.max(2, Math.min(14, Math.round(options.config?.maxDepth ?? DEFAULT_RF_CONFIG.maxDepth))),
     minSamplesSplit: Math.max(2, Math.min(20, Math.round(options.config?.minSamplesSplit ?? DEFAULT_RF_CONFIG.minSamplesSplit))),
-    maxFeatures: Math.max(1, Math.min(ENGINEERED_FEATURE_NAMES.length, Math.round(options.config?.maxFeatures ?? DEFAULT_RF_CONFIG.maxFeatures))),
+    maxFeatures: Math.max(1, Math.min(featureNames.length, Math.round(options.config?.maxFeatures ?? DEFAULT_RF_CONFIG.maxFeatures))),
     testSplitRatio: Math.max(0.1, Math.min(0.4, options.config?.testSplitRatio ?? DEFAULT_RF_CONFIG.testSplitRatio)),
     seed: Math.floor(Math.abs(options.config?.seed ?? DEFAULT_RF_CONFIG.seed)) || 202612,
   };
@@ -265,7 +367,6 @@ export function trainRandomForestModel(options: {
     );
   }
 
-  const featureNames: FeatureName[] = [...ENGINEERED_FEATURE_NAMES];
   const getRawFeatures = (r: PreparedRecord): Partial<Record<FeatureName, number | null | undefined>> =>
     r.rawFeatures ?? r.features;
 
@@ -277,35 +378,19 @@ export function trainRandomForestModel(options: {
   const XTest = test.map((r) => vectorToNormalizedArray(getRawFeatures(r), featureNames, trainStatsMap));
   const yTest = test.map((r) => r.labelIndex ?? 0);
 
-  const importanceAccum = new Array<number>(featureNames.length).fill(0);
-  const trees: DecisionTreeNode[] = [];
-  const rng = createSeededRng(cfg.seed);
-
-  for (let t = 0; t < cfg.numTrees; t++) {
-    // Bootstrap sample with replacement
-    const bootIndices = new Array<number>(XTrain.length);
-    for (let i = 0; i < XTrain.length; i++) {
-      bootIndices[i] = Math.floor(rng() * XTrain.length);
-    }
-    const tree = buildTree(XTrain, yTrain, bootIndices, 0, cfg, rng, importanceAccum);
-    trees.push(tree);
-  }
+  const { trees, featureImportances } = fitRandomForestTrees({
+    XTrain,
+    yTrain,
+    featureNames,
+    config: cfg,
+    classWeighting: 'none',
+  });
 
   // Evaluate strictly on held-out test set
   const yPred = XTest.map((vec) => argMax4(predictForestProbs(trees, vec)));
   const evaluation = evaluatePredictions(yTest, yPred, train.length, cfg.testSplitRatio, {
     datasetClassification: options.datasetClassification,
   });
-
-  // Normalize feature importances to sum to 100%
-  const impTotal = importanceAccum.reduce((acc, v) => acc + v, 0);
-  const featureImportances: FeatureImportanceEntry[] = featureNames
-    .map((feature, idx) => ({
-      feature,
-      label: FEATURE_META[feature].label,
-      importancePct: impTotal > 0 ? Math.round((importanceAccum[idx] / impTotal) * 1000) / 10 : 0,
-    }))
-    .sort((a, b) => b.importancePct - a.importancePct);
 
   return {
     id: `RF-${Date.now().toString(36).toUpperCase()}`,
@@ -316,6 +401,8 @@ export function trainRandomForestModel(options: {
     datasetClassification: options.datasetClassification,
     config: cfg,
     featureNames,
+    featureSchemaVersion: featureNames.length === 6 ? 'blackout_cal01_6_v1' : 'fireline_11_v1',
+    classWeighting: 'none',
     normalizationStats: trainStatsMap,
     preprocessingScope: 'train_only',
     trees,

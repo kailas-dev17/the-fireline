@@ -16,7 +16,7 @@ export function SpreadTimeSeriesChart({ history, height = 210 }: SpreadTimeSerie
 
   if (history.length === 0) {
     return (
-      <div className="flex h-[210px] items-center justify-center text-xs text-[#687c71]">
+      <div className="flex h-[210px] items-center justify-center text-xs text-[#768598]">
         Run or step the simulation to record spread trajectory.
       </div>
     );
@@ -45,7 +45,7 @@ export function SpreadTimeSeriesChart({ history, height = 210 }: SpreadTimeSerie
 
   return (
     <div className="w-full">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#98aba0]">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#9aa8b8]">
         <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-0.5 w-3 bg-[#e59834]" />
@@ -56,7 +56,7 @@ export function SpreadTimeSeriesChart({ history, height = 210 }: SpreadTimeSerie
             Active Burning Cells
           </span>
         </div>
-        <div className="font-mono tabular-nums text-[#e6ece8]">
+        <div className="font-mono tabular-nums text-[#eef2f6]">
           Tick {activePt.tick} ({activePt.elapsedMinutes}m) · {activePt.totalAffectedHa} ha · {activePt.activeCells} burning
         </div>
       </div>
@@ -98,7 +98,7 @@ export function SpreadTimeSeriesChart({ history, height = 210 }: SpreadTimeSerie
                 x={pad.left - 8}
                 y={y + 3.5}
                 textAnchor="end"
-                className="fill-[#687c71] font-mono text-[10px]"
+                className="fill-[#768598] font-mono text-[10px]"
               >
                 {val}
               </text>
@@ -115,7 +115,7 @@ export function SpreadTimeSeriesChart({ history, height = 210 }: SpreadTimeSerie
               x={xOf(pt.tick)}
               y={height - 10}
               textAnchor="middle"
-              className="fill-[#687c71] font-mono text-[10px]"
+              className="fill-[#768598] font-mono text-[10px]"
             >
               T+{pt.elapsedMinutes}m
             </text>
@@ -135,7 +135,7 @@ export function SpreadTimeSeriesChart({ history, height = 210 }: SpreadTimeSerie
           y1={pad.top}
           x2={xOf(activePt.tick)}
           y2={pad.top + plotH}
-          stroke="#2e4238"
+          stroke="#323f52"
           strokeWidth="1"
           strokeDasharray="2 2"
         />
@@ -144,7 +144,7 @@ export function SpreadTimeSeriesChart({ history, height = 210 }: SpreadTimeSerie
           cy={yOf(activePt.totalAffectedHa)}
           r="3.5"
           fill="#e59834"
-          stroke="#090e0c"
+          stroke="#07090c"
           strokeWidth="1.5"
         />
         <circle
@@ -152,7 +152,7 @@ export function SpreadTimeSeriesChart({ history, height = 210 }: SpreadTimeSerie
           cy={yOf(activePt.activeCells)}
           r="3.5"
           fill="#dc4a38"
-          stroke="#090e0c"
+          stroke="#07090c"
           strokeWidth="1.5"
         />
       </svg>
@@ -175,32 +175,32 @@ export function WindCompassRose({ directionDeg, speedKmh, size = 132 }: WindComp
   return (
     <div className="flex items-center gap-4">
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-label={`Wind compass: blowing from ${directionDeg} degrees at ${speedKmh} km/h`}>
-        <circle cx={cx} cy={cy} r={r} fill="#0c1210" stroke="#213029" strokeWidth="1" />
+        <circle cx={cx} cy={cy} r={r} fill="#0b0e13" stroke="#222b38" strokeWidth="1" />
         <circle cx={cx} cy={cy} r={r * 0.6} fill="none" stroke="#18241e" strokeWidth="1" strokeDasharray="2 3" />
-        <line x1={cx} y1={cy - r} x2={cx} y2={cy + r} stroke="#1a2620" strokeWidth="1" />
-        <line x1={cx - r} y1={cy} x2={cx + r} y2={cy} stroke="#1a2620" strokeWidth="1" />
+        <line x1={cx} y1={cy - r} x2={cx} y2={cy + r} stroke="#1e2633" strokeWidth="1" />
+        <line x1={cx - r} y1={cy} x2={cx + r} y2={cy} stroke="#1e2633" strokeWidth="1" />
 
-        <text x={cx} y={13} textAnchor="middle" className="fill-[#98aba0] font-mono text-[10px] font-medium">N</text>
-        <text x={cx} y={size - 5} textAnchor="middle" className="fill-[#687c71] font-mono text-[10px]">S</text>
-        <text x={size - 8} y={cy + 3.5} textAnchor="middle" className="fill-[#687c71] font-mono text-[10px]">E</text>
-        <text x={9} y={cy + 3.5} textAnchor="middle" className="fill-[#687c71] font-mono text-[10px]">W</text>
+        <text x={cx} y={13} textAnchor="middle" className="fill-[#9aa8b8] font-mono text-[10px] font-medium">N</text>
+        <text x={cx} y={size - 5} textAnchor="middle" className="fill-[#768598] font-mono text-[10px]">S</text>
+        <text x={size - 8} y={cy + 3.5} textAnchor="middle" className="fill-[#768598] font-mono text-[10px]">E</text>
+        <text x={9} y={cy + 3.5} textAnchor="middle" className="fill-[#768598] font-mono text-[10px]">W</text>
 
         {/* Blowing-toward arrow */}
         <g transform={`rotate(${blowToDeg} ${cx} ${cy})`}>
-          <line x1={cx} y1={cy + r * 0.45} x2={cx} y2={cy - r * 0.72} stroke="#42b87e" strokeWidth="2.2" />
-          <polygon points={`${cx},${cy - r * 0.86} ${cx - 5},${cy - r * 0.56} ${cx + 5},${cy - r * 0.56}`} fill="#42b87e" />
-          <circle cx={cx} cy={cy + r * 0.48} r="3" fill="#090e0c" stroke="#98aba0" strokeWidth="1.5" />
+          <line x1={cx} y1={cy + r * 0.45} x2={cx} y2={cy - r * 0.72} stroke="#3ec481" strokeWidth="2.2" />
+          <polygon points={`${cx},${cy - r * 0.86} ${cx - 5},${cy - r * 0.56} ${cx + 5},${cy - r * 0.56}`} fill="#3ec481" />
+          <circle cx={cx} cy={cy + r * 0.48} r="3" fill="#07090c" stroke="#9aa8b8" strokeWidth="1.5" />
         </g>
-        <circle cx={cx} cy={cy} r="2.5" fill="#e6ece8" />
+        <circle cx={cx} cy={cy} r="2.5" fill="#eef2f6" />
       </svg>
 
       <div className="space-y-1">
-        <div className="text-xs text-[#687c71]">Origin → Push</div>
-        <div className="font-mono text-sm font-medium text-[#e6ece8] tabular-nums">
+        <div className="text-xs text-[#768598]">Origin → Push</div>
+        <div className="font-mono text-sm font-medium text-[#eef2f6] tabular-nums">
           {degToCompass(directionDeg)} ({directionDeg}°) → {degToCompass(blowToDeg)}
         </div>
-        <div className="font-mono text-xl font-semibold text-[#42b87e] tabular-nums">
-          {speedKmh} <span className="text-xs font-normal text-[#687c71]">km/h</span>
+        <div className="font-mono text-xl font-semibold text-[#3ec481] tabular-nums">
+          {speedKmh} <span className="text-xs font-normal text-[#768598]">km/h</span>
         </div>
       </div>
     </div>
