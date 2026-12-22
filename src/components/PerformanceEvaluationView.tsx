@@ -355,16 +355,16 @@ export function PerformanceEvaluationView({
   }
 
   const verdictColor = (verdict: ExperimentRecord['comparison']['overallVerdict']) => {
-    if (verdict === 'optimized_better') return 'text-[#42b87e] border-[#254938] bg-[#0f1d16]';
+    if (verdict === 'optimized_better') return 'text-[#3ec481] border-[#254938] bg-[#0f1d16]';
     if (verdict === 'baseline_better') return 'text-[#f2b154] border-[#544020] bg-[#1a150b]';
-    if (verdict === 'mixed_tradeoffs') return 'text-[#e6ece8] border-[#2d4037] bg-[#121a16]';
-    return 'text-[#98aba0] border-[#213029] bg-[#0f1613]';
+    if (verdict === 'mixed_tradeoffs') return 'text-[#eef2f6] border-[#2d4037] bg-[#121a16]';
+    return 'text-[#9aa8b8] border-[#222b38] bg-[#10151c]';
   };
 
   return (
     <div className="space-y-6">
       {/* Mode Switcher Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#213029] bg-[#0b110f] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#222b38] bg-[#0b0e13] px-4 py-3">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -372,11 +372,11 @@ export function PerformanceEvaluationView({
             onClick={() => setEvalMode('single')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors disabled:opacity-60 ${
               evalMode === 'single'
-                ? 'bg-[#15201b] border border-[#42b87e] text-[#e6ece8]'
-                : 'border border-[#213029] bg-[#090e0c] text-[#98aba0] hover:text-[#e6ece8]'
+                ? 'bg-[#15201b] border border-[#3ec481] text-[#eef2f6]'
+                : 'border border-[#222b38] bg-[#07090c] text-[#9aa8b8] hover:text-[#eef2f6]'
             }`}
           >
-            <FlaskConical className="h-3.5 w-3.5 text-[#42b87e]" />
+            <FlaskConical className="h-3.5 w-3.5 text-[#3ec481]" />
             Single-Seed Pair ({experiments.length})
           </button>
           <button
@@ -385,15 +385,15 @@ export function PerformanceEvaluationView({
             onClick={() => setEvalMode('multi')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors disabled:opacity-60 ${
               evalMode === 'multi'
-                ? 'bg-[#15201b] border border-[#42b87e] text-[#e6ece8]'
-                : 'border border-[#213029] bg-[#090e0c] text-[#98aba0] hover:text-[#e6ece8]'
+                ? 'bg-[#15201b] border border-[#3ec481] text-[#eef2f6]'
+                : 'border border-[#222b38] bg-[#07090c] text-[#9aa8b8] hover:text-[#eef2f6]'
             }`}
           >
-            <Layers className="h-3.5 w-3.5 text-[#42b87e]" />
+            <Layers className="h-3.5 w-3.5 text-[#3ec481]" />
             Multi-Seed Paired Batch ({multiSeedBatches.length})
           </button>
         </div>
-        <span className="text-[11px] text-[#687c71]">
+        <span className="text-[11px] text-[#768598]">
           {evalMode === 'single'
             ? 'Inspect single-seed time series, step-by-step charts, and metric deltas'
             : 'Execute 1–30 paired seeds incrementally with CIs, contingency rates, and Wilcoxon tests'}
@@ -401,16 +401,16 @@ export function PerformanceEvaluationView({
       </div>
 
       {/* Top Scenario Control & Experiment Launch Panel */}
-      <section className="border border-[#213029] bg-[#0f1613] p-5">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#213029] pb-4">
+      <section className="border border-[#222b38] bg-[#10151c] p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#222b38] pb-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <FlaskConical className="h-4 w-4 text-[#42b87e]" />
-              <h2 className="font-display text-base font-semibold text-[#e6ece8]">
+              <FlaskConical className="h-4 w-4 text-[#3ec481]" />
+              <h2 className="font-display text-base font-semibold text-[#eef2f6]">
                 Controlled Experiment Configuration
               </h2>
             </div>
-            <p className="text-xs text-[#687c71]">
+            <p className="text-xs text-[#768598]">
               Runs Baseline (nearest active fire) and Optimised (exact Hungarian risk-aware matching)
               independently from identical initial grids, agents, weather, and random seeds.
             </p>
@@ -420,7 +420,7 @@ export function PerformanceEvaluationView({
               type="button"
               disabled={running}
               onClick={syncFromLiveSimulation}
-              className="border border-[#213029] bg-[#0b110f] px-3 py-2 text-xs font-medium text-[#98aba0] hover:border-[#2e4238] hover:text-[#e6ece8] disabled:opacity-50 cursor-pointer transition-colors"
+              className="border border-[#222b38] bg-[#0b0e13] px-3 py-2 text-xs font-medium text-[#9aa8b8] hover:border-[#323f52] hover:text-[#eef2f6] disabled:opacity-50 cursor-pointer transition-colors"
             >
               Load Live Sim Settings
             </button>
@@ -429,7 +429,7 @@ export function PerformanceEvaluationView({
                 type="button"
                 onClick={handleRunExperiment}
                 disabled={running || enabledAgentCount === 0}
-                className="inline-flex items-center gap-1.5 bg-[#2d9e68] px-4 py-2 text-xs font-semibold text-[#06110b] hover:bg-[#42b87e] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 bg-[#28a366] px-4 py-2 text-xs font-semibold text-[#06110b] hover:bg-[#3ec481] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors"
               >
                 <Play className="h-3.5 w-3.5" />
                 {running ? 'Running Pair...' : 'Run Controlled Experiment'}
@@ -439,7 +439,7 @@ export function PerformanceEvaluationView({
                 type="button"
                 onClick={handleRunMultiSeedBatch}
                 disabled={running || enabledAgentCount === 0}
-                className="inline-flex items-center gap-1.5 bg-[#2d9e68] px-4 py-2 text-xs font-semibold text-[#06110b] hover:bg-[#42b87e] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 bg-[#28a366] px-4 py-2 text-xs font-semibold text-[#06110b] hover:bg-[#3ec481] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors"
               >
                 <Play className="h-3.5 w-3.5" />
                 {running
@@ -454,7 +454,7 @@ export function PerformanceEvaluationView({
         {evalMode === 'multi' && (
           <div className="mt-4 grid grid-cols-1 gap-4 border-b border-[#1b2822] pb-4 md:grid-cols-3">
             <label className="block space-y-1">
-              <span className="text-[11px] text-[#687c71]">
+              <span className="text-[11px] text-[#768598]">
                 Paired Seeds ({MULTI_SEED_BATCH_LIMITS.minPairs}–{MULTI_SEED_BATCH_LIMITS.maxPairs})
               </span>
               <div className="flex items-center gap-2">
@@ -475,7 +475,7 @@ export function PerformanceEvaluationView({
                         : 1
                     );
                   }}
-                  className="w-20 border border-[#213029] bg-[#090e0c] px-2.5 py-1.5 font-mono text-xs text-[#e6ece8] tabular-nums disabled:opacity-50"
+                  className="w-20 border border-[#222b38] bg-[#07090c] px-2.5 py-1.5 font-mono text-xs text-[#eef2f6] tabular-nums disabled:opacity-50"
                 />
                 {[5, 10, 20, 30].map((presetN) => (
                   <button
@@ -485,8 +485,8 @@ export function PerformanceEvaluationView({
                     onClick={() => setPairCount(presetN)}
                     className={`border px-2 py-1 font-mono text-[11px] cursor-pointer disabled:opacity-50 ${
                       safePairCount === presetN
-                        ? 'border-[#42b87e] bg-[#15201b] text-[#e6ece8]'
-                        : 'border-[#213029] bg-[#0b110f] text-[#98aba0] hover:text-[#e6ece8]'
+                        ? 'border-[#3ec481] bg-[#15201b] text-[#eef2f6]'
+                        : 'border-[#222b38] bg-[#0b0e13] text-[#9aa8b8] hover:text-[#eef2f6]'
                     }`}
                   >
                     {presetN}
@@ -496,7 +496,7 @@ export function PerformanceEvaluationView({
             </label>
 
             <label className="block space-y-1">
-              <span className="text-[11px] text-[#687c71]">
+              <span className="text-[11px] text-[#768598]">
                 Bootstrap Resamples ({MULTI_SEED_BATCH_LIMITS.minBootstrapResamples}–
                 {MULTI_SEED_BATCH_LIMITS.maxBootstrapResamples})
               </span>
@@ -504,7 +504,7 @@ export function PerformanceEvaluationView({
                 disabled={running}
                 value={bootstrapResamples}
                 onChange={(e) => setBootstrapResamples(Number(e.target.value))}
-                className="w-full border border-[#213029] bg-[#090e0c] px-2.5 py-1.5 font-mono text-xs text-[#e6ece8] disabled:opacity-50"
+                className="w-full border border-[#222b38] bg-[#07090c] px-2.5 py-1.5 font-mono text-xs text-[#eef2f6] disabled:opacity-50"
               >
                 <option value={500}>500 resamples (fast)</option>
                 <option value={1000}>1,000 resamples (default)</option>
@@ -514,10 +514,10 @@ export function PerformanceEvaluationView({
             </label>
 
             <div className="space-y-1">
-              <span className="text-[11px] text-[#687c71]">
+              <span className="text-[11px] text-[#768598]">
                 Deterministic Derived Seeds ({previewSeeds.length})
               </span>
-              <div className="border border-[#213029] bg-[#090e0c] px-2.5 py-1.5 font-mono text-[11px] text-[#98aba0] truncate">
+              <div className="border border-[#222b38] bg-[#07090c] px-2.5 py-1.5 font-mono text-[11px] text-[#9aa8b8] truncate">
                 {previewSeeds.slice(0, 4).join(', ')}
                 {previewSeeds.length > 4 ? `, … (+${previewSeeds.length - 4} more)` : ''}
               </div>
@@ -526,7 +526,7 @@ export function PerformanceEvaluationView({
         )}
 
         {errorMsg && (
-          <div className="mt-4 border border-[#5c2c26] bg-[#1a0f0d] px-3 py-2 text-xs text-[#ef6a56]">
+          <div className="mt-4 border border-[#5c2c26] bg-[#1a0f0d] px-3 py-2 text-xs text-[#f87171]">
             {errorMsg}
           </div>
         )}
@@ -539,17 +539,17 @@ export function PerformanceEvaluationView({
         {/* Primary Scenario Inputs */}
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           <label className="block space-y-1">
-            <span className="text-[11px] text-[#687c71]">Scenario Name</span>
+            <span className="text-[11px] text-[#768598]">Scenario Name</span>
             <input
               type="text"
               value={config.name}
               onChange={(e) => setConfig((prev) => ({ ...prev, name: e.target.value }))}
-              className="w-full border border-[#213029] bg-[#090e0c] px-2.5 py-1.5 text-xs text-[#e6ece8] focus:border-[#42b87e] focus:outline-none"
+              className="w-full border border-[#222b38] bg-[#07090c] px-2.5 py-1.5 text-xs text-[#eef2f6] focus:border-[#3ec481] focus:outline-none"
             />
           </label>
 
           <label className="block space-y-1">
-            <span className="text-[11px] text-[#687c71]">Terrain Preset</span>
+            <span className="text-[11px] text-[#768598]">Terrain Preset</span>
             <select
               value={config.presetId}
               onChange={(e) => {
@@ -562,7 +562,7 @@ export function PerformanceEvaluationView({
                   agents: resolveExperimentAgentsForPreset(prev.agents, nextPreset, grid),
                 }));
               }}
-              className="w-full border border-[#213029] bg-[#090e0c] px-2.5 py-1.5 text-xs text-[#e6ece8] focus:border-[#42b87e] focus:outline-none"
+              className="w-full border border-[#222b38] bg-[#07090c] px-2.5 py-1.5 text-xs text-[#eef2f6] focus:border-[#3ec481] focus:outline-none"
             >
               {(Object.keys(PRESET_META) as TerrainPresetId[]).map((id) => (
                 <option key={id} value={id}>
@@ -573,7 +573,7 @@ export function PerformanceEvaluationView({
           </label>
 
           <label className="block space-y-1">
-            <span className="text-[11px] text-[#687c71]">
+            <span className="text-[11px] text-[#768598]">
               Simulation Duration ({config.durationSteps * 10} min / {(config.durationSteps / 6).toFixed(1)} h)
             </span>
             <select
@@ -581,7 +581,7 @@ export function PerformanceEvaluationView({
               onChange={(e) =>
                 setConfig((prev) => ({ ...prev, durationSteps: Number(e.target.value) }))
               }
-              className="w-full border border-[#213029] bg-[#090e0c] px-2.5 py-1.5 font-mono text-xs text-[#e6ece8] focus:border-[#42b87e] focus:outline-none"
+              className="w-full border border-[#222b38] bg-[#07090c] px-2.5 py-1.5 font-mono text-xs text-[#eef2f6] focus:border-[#3ec481] focus:outline-none"
             >
               <option value={12}>12 steps (2.0 h)</option>
               <option value={18}>18 steps (3.0 h)</option>
@@ -594,7 +594,7 @@ export function PerformanceEvaluationView({
           </label>
 
           <div className="space-y-1">
-            <span className="text-[11px] text-[#687c71]">Random Seed (Reproducible)</span>
+            <span className="text-[11px] text-[#768598]">Random Seed (Reproducible)</span>
             <div className="flex gap-1.5">
               <input
                 type="number"
@@ -602,7 +602,7 @@ export function PerformanceEvaluationView({
                 onChange={(e) =>
                   setConfig((prev) => ({ ...prev, seed: Number(e.target.value) || 1 }))
                 }
-                className="w-full border border-[#213029] bg-[#090e0c] px-2.5 py-1.5 font-mono text-xs text-[#e6ece8] tabular-nums focus:border-[#42b87e] focus:outline-none"
+                className="w-full border border-[#222b38] bg-[#07090c] px-2.5 py-1.5 font-mono text-xs text-[#eef2f6] tabular-nums focus:border-[#3ec481] focus:outline-none"
               />
               <button
                 type="button"
@@ -612,7 +612,7 @@ export function PerformanceEvaluationView({
                     seed: Math.floor(1000 + Math.random() * 998000),
                   }))
                 }
-                className="border border-[#213029] bg-[#0b110f] px-2 text-[#98aba0] hover:text-[#e6ece8] cursor-pointer"
+                className="border border-[#222b38] bg-[#0b0e13] px-2 text-[#9aa8b8] hover:text-[#eef2f6] cursor-pointer"
                 title="Generate new random seed"
                 aria-label="Generate new random seed"
               >
@@ -625,7 +625,7 @@ export function PerformanceEvaluationView({
         {/* Environmental & Ignition Inputs */}
         <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[#1b2822] pt-4 sm:grid-cols-3 lg:grid-cols-6">
           <label className="block space-y-1">
-            <span className="text-[11px] text-[#687c71]">Ignition X (0–63)</span>
+            <span className="text-[11px] text-[#768598]">Ignition X (0–63)</span>
             <input
               type="number"
               min={0}
@@ -640,11 +640,11 @@ export function PerformanceEvaluationView({
                   },
                 }))
               }
-              className="w-full border border-[#213029] bg-[#090e0c] px-2 py-1.5 font-mono text-xs text-[#e6ece8] tabular-nums"
+              className="w-full border border-[#222b38] bg-[#07090c] px-2 py-1.5 font-mono text-xs text-[#eef2f6] tabular-nums"
             />
           </label>
           <label className="block space-y-1">
-            <span className="text-[11px] text-[#687c71]">Ignition Y (0–63)</span>
+            <span className="text-[11px] text-[#768598]">Ignition Y (0–63)</span>
             <input
               type="number"
               min={0}
@@ -659,11 +659,11 @@ export function PerformanceEvaluationView({
                   },
                 }))
               }
-              className="w-full border border-[#213029] bg-[#090e0c] px-2 py-1.5 font-mono text-xs text-[#e6ece8] tabular-nums"
+              className="w-full border border-[#222b38] bg-[#07090c] px-2 py-1.5 font-mono text-xs text-[#eef2f6] tabular-nums"
             />
           </label>
           <label className="block space-y-1">
-            <span className="text-[11px] text-[#687c71]">
+            <span className="text-[11px] text-[#768598]">
               Wind Speed ({ENV_PARAM_BOUNDS.windSpeedKmh.min}–{ENV_PARAM_BOUNDS.windSpeedKmh.max} km/h)
             </span>
             <input
@@ -682,11 +682,11 @@ export function PerformanceEvaluationView({
               onBlur={() =>
                 setConfig((prev) => ({ ...prev, params: clampEnvironmentalParams(prev.params) }))
               }
-              className="w-full border border-[#213029] bg-[#090e0c] px-2 py-1.5 font-mono text-xs text-[#e6ece8] tabular-nums"
+              className="w-full border border-[#222b38] bg-[#07090c] px-2 py-1.5 font-mono text-xs text-[#eef2f6] tabular-nums"
             />
           </label>
           <label className="block space-y-1">
-            <span className="text-[11px] text-[#687c71]">
+            <span className="text-[11px] text-[#768598]">
               Wind From ({ENV_PARAM_BOUNDS.windDirectionDeg.min}–{ENV_PARAM_BOUNDS.windDirectionDeg.max}°)
             </span>
             <input
@@ -705,11 +705,11 @@ export function PerformanceEvaluationView({
               onBlur={() =>
                 setConfig((prev) => ({ ...prev, params: clampEnvironmentalParams(prev.params) }))
               }
-              className="w-full border border-[#213029] bg-[#090e0c] px-2 py-1.5 font-mono text-xs text-[#e6ece8] tabular-nums"
+              className="w-full border border-[#222b38] bg-[#07090c] px-2 py-1.5 font-mono text-xs text-[#eef2f6] tabular-nums"
             />
           </label>
           <label className="block space-y-1">
-            <span className="text-[11px] text-[#687c71]">
+            <span className="text-[11px] text-[#768598]">
               Humidity ({ENV_PARAM_BOUNDS.humidityPct.min}–{ENV_PARAM_BOUNDS.humidityPct.max}%)
             </span>
             <input
@@ -728,11 +728,11 @@ export function PerformanceEvaluationView({
               onBlur={() =>
                 setConfig((prev) => ({ ...prev, params: clampEnvironmentalParams(prev.params) }))
               }
-              className="w-full border border-[#213029] bg-[#090e0c] px-2 py-1.5 font-mono text-xs text-[#e6ece8] tabular-nums"
+              className="w-full border border-[#222b38] bg-[#07090c] px-2 py-1.5 font-mono text-xs text-[#eef2f6] tabular-nums"
             />
           </label>
           <label className="block space-y-1">
-            <span className="text-[11px] text-[#687c71]">
+            <span className="text-[11px] text-[#768598]">
               Temp ({ENV_PARAM_BOUNDS.temperatureC.min}–{ENV_PARAM_BOUNDS.temperatureC.max} °C)
             </span>
             <input
@@ -751,7 +751,7 @@ export function PerformanceEvaluationView({
               onBlur={() =>
                 setConfig((prev) => ({ ...prev, params: clampEnvironmentalParams(prev.params) }))
               }
-              className="w-full border border-[#213029] bg-[#090e0c] px-2 py-1.5 font-mono text-xs text-[#e6ece8] tabular-nums"
+              className="w-full border border-[#222b38] bg-[#07090c] px-2 py-1.5 font-mono text-xs text-[#eef2f6] tabular-nums"
             />
           </label>
         </div>
@@ -759,10 +759,10 @@ export function PerformanceEvaluationView({
         {/* Configurable Agent Roster */}
         <div className="mt-4 border-t border-[#1b2822] pt-4">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[#e6ece8]">
+            <span className="text-xs font-medium text-[#eef2f6]">
               Agent Configuration ({enabledAgentCount} enabled — identical across both runs)
             </span>
-            <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#687c71]">
+            <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#768598]">
               <span>Min target spacing: {config.minTargetSpacing} cells</span>
               <label className="inline-flex items-center gap-1.5">
                 <span>Reassign threshold (%):</span>
@@ -781,7 +781,7 @@ export function PerformanceEvaluationView({
                       reassignmentThresholdPct: nextVal,
                     }));
                   }}
-                  className="w-14 border border-[#213029] bg-[#090e0c] px-1.5 py-0.5 font-mono text-[11px] text-[#e6ece8] tabular-nums"
+                  className="w-14 border border-[#222b38] bg-[#07090c] px-1.5 py-0.5 font-mono text-[11px] text-[#eef2f6] tabular-nums"
                 />
               </label>
             </div>
@@ -789,7 +789,7 @@ export function PerformanceEvaluationView({
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-left text-xs">
               <thead>
-                <tr className="border-b border-[#213029] text-[11px] text-[#687c71]">
+                <tr className="border-b border-[#222b38] text-[11px] text-[#768598]">
                   <th className="py-1.5 pr-3 font-medium">Include</th>
                   <th className="py-1.5 pr-3 font-medium">Unit</th>
                   <th className="py-1.5 pr-3 font-medium">Start (X, Y)</th>
@@ -801,18 +801,18 @@ export function PerformanceEvaluationView({
               </thead>
               <tbody className="divide-y divide-[#16211c]">
                 {config.agents.map((ag) => (
-                  <tr key={ag.id} className={ag.enabled ? 'text-[#e6ece8]' : 'text-[#52655b]'}>
+                  <tr key={ag.id} className={ag.enabled ? 'text-[#eef2f6]' : 'text-[#52655b]'}>
                     <td className="py-1.5 pr-3">
                       <input
                         type="checkbox"
                         checked={ag.enabled}
                         onChange={(e) => updateAgent(ag.id, { enabled: e.target.checked })}
-                        className="accent-[#42b87e] cursor-pointer"
+                        className="accent-[#3ec481] cursor-pointer"
                         aria-label={`Include ${ag.callsign}`}
                       />
                     </td>
                     <td className="py-1.5 pr-3 font-medium">
-                      {ag.callsign} <span className="font-mono text-[10px] text-[#687c71]">({ag.id})</span>
+                      {ag.callsign} <span className="font-mono text-[10px] text-[#768598]">({ag.id})</span>
                     </td>
                     <td className="py-1.5 pr-3 font-mono tabular-nums text-[11px]">
                       ({ag.startPosition.x}, {ag.startPosition.y})
@@ -827,7 +827,7 @@ export function PerformanceEvaluationView({
                         onChange={(e) =>
                           updateAgent(ag.id, { movementSpeed: Math.max(1, Number(e.target.value) || 1) })
                         }
-                        className="w-16 border border-[#213029] bg-[#090e0c] px-1.5 py-0.5 font-mono text-xs tabular-nums disabled:opacity-40"
+                        className="w-16 border border-[#222b38] bg-[#07090c] px-1.5 py-0.5 font-mono text-xs tabular-nums disabled:opacity-40"
                       />
                     </td>
                     <td className="py-1.5 pr-3">
@@ -840,7 +840,7 @@ export function PerformanceEvaluationView({
                         onChange={(e) =>
                           updateAgent(ag.id, { waterCapacity: Math.max(0, Number(e.target.value) || 0) })
                         }
-                        className="w-20 border border-[#213029] bg-[#090e0c] px-1.5 py-0.5 font-mono text-xs tabular-nums disabled:opacity-40"
+                        className="w-20 border border-[#222b38] bg-[#07090c] px-1.5 py-0.5 font-mono text-xs tabular-nums disabled:opacity-40"
                       />
                     </td>
                     <td className="py-1.5 pr-3">
@@ -854,7 +854,7 @@ export function PerformanceEvaluationView({
                         onChange={(e) =>
                           updateAgent(ag.id, { operationalRange: Math.max(1, Number(e.target.value) || 1) })
                         }
-                        className="w-16 border border-[#213029] bg-[#090e0c] px-1.5 py-0.5 font-mono text-xs tabular-nums disabled:opacity-40"
+                        className="w-16 border border-[#222b38] bg-[#07090c] px-1.5 py-0.5 font-mono text-xs tabular-nums disabled:opacity-40"
                       />
                     </td>
                     <td className="py-1.5 pr-3">
@@ -867,7 +867,7 @@ export function PerformanceEvaluationView({
                         onChange={(e) =>
                           updateAgent(ag.id, { cooldownDuration: Math.max(0, Number(e.target.value) || 0) })
                         }
-                        className="w-16 border border-[#213029] bg-[#090e0c] px-1.5 py-0.5 font-mono text-xs tabular-nums disabled:opacity-40"
+                        className="w-16 border border-[#222b38] bg-[#07090c] px-1.5 py-0.5 font-mono text-xs tabular-nums disabled:opacity-40"
                       />
                     </td>
                   </tr>
@@ -894,12 +894,12 @@ export function PerformanceEvaluationView({
         <>
           {/* Active Experiment Evaluation Results */}
           {!selectedExperiment ? (
-        <section className="border border-[#213029] bg-[#0f1613] p-10 text-center">
-          <FlaskConical className="mx-auto mb-3 h-7 w-7 text-[#42b87e]/60" />
-          <h3 className="font-display text-sm font-semibold text-[#e6ece8]">
+        <section className="border border-[#222b38] bg-[#10151c] p-10 text-center">
+          <FlaskConical className="mx-auto mb-3 h-7 w-7 text-[#3ec481]/60" />
+          <h3 className="font-display text-sm font-semibold text-[#eef2f6]">
             {loadingHistory ? 'Loading experiment history...' : 'No controlled experiments recorded yet'}
           </h3>
-          <p className="mx-auto mt-1 max-w-md text-xs text-[#687c71]">
+          <p className="mx-auto mt-1 max-w-md text-xs text-[#768598]">
             Configure your scenario parameters above and click Run Controlled Experiment to generate
             real Baseline vs. Optimised comparison metrics and charts.
           </p>
@@ -911,20 +911,20 @@ export function PerformanceEvaluationView({
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                  <span className="font-semibold text-[#e6ece8]">{selectedExperiment.config.name}</span>
-                  <span className="text-[#687c71]">· {selectedExperiment.id}</span>
-                  <span className="text-[#687c71]">· Seed {selectedExperiment.config.seed}</span>
-                  <span className="text-[#687c71]">
+                  <span className="font-semibold text-[#eef2f6]">{selectedExperiment.config.name}</span>
+                  <span className="text-[#768598]">· {selectedExperiment.id}</span>
+                  <span className="text-[#768598]">· Seed {selectedExperiment.config.seed}</span>
+                  <span className="text-[#768598]">
                     · {PRESET_META[selectedExperiment.config.presetId].name}
                   </span>
-                  <span className="text-[#687c71]">
+                  <span className="text-[#768598]">
                     · Ign ({selectedExperiment.config.initialIgnition.x}, {selectedExperiment.config.initialIgnition.y})
                   </span>
                 </div>
                 <p className="text-sm font-medium">{selectedExperiment.comparison.verdictExplanation}</p>
-                <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#98aba0]">
+                <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#9aa8b8]">
                   <span className="inline-flex items-center gap-1">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#42b87e]" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#3ec481]" />
                     Controlled conditions verified:{' '}
                     {selectedExperiment.comparison.controlledConditionsVerified ? 'YES' : 'NO'}
                   </span>
@@ -941,7 +941,7 @@ export function PerformanceEvaluationView({
                 <button
                   type="button"
                   onClick={() => handleExportCsv(selectedExperiment)}
-                  className="inline-flex items-center gap-1.5 border border-[#2e4238] bg-[#0b110f] px-3 py-1.5 text-xs font-medium text-[#e6ece8] hover:border-[#42b87e] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 border border-[#323f52] bg-[#0b0e13] px-3 py-1.5 text-xs font-medium text-[#eef2f6] hover:border-[#3ec481] cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Export CSV
@@ -949,7 +949,7 @@ export function PerformanceEvaluationView({
                 <button
                   type="button"
                   onClick={() => handleExportJson(selectedExperiment)}
-                  className="inline-flex items-center gap-1.5 border border-[#2e4238] bg-[#0b110f] px-3 py-1.5 text-xs font-medium text-[#e6ece8] hover:border-[#42b87e] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 border border-[#323f52] bg-[#0b0e13] px-3 py-1.5 text-xs font-medium text-[#eef2f6] hover:border-[#3ec481] cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Export JSON
@@ -960,8 +960,8 @@ export function PerformanceEvaluationView({
 
           {/* 4-Chart Comparison Grid */}
           <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <div className="border border-[#213029] bg-[#0f1613] p-5">
-              <h3 className="mb-3 font-display text-sm font-semibold text-[#e6ece8]">
+            <div className="border border-[#222b38] bg-[#10151c] p-5">
+              <h3 className="mb-3 font-display text-sm font-semibold text-[#eef2f6]">
                 Burned-Area Comparison (ha)
               </h3>
               <DualSeriesComparisonChart
@@ -971,8 +971,8 @@ export function PerformanceEvaluationView({
               />
             </div>
 
-            <div className="border border-[#213029] bg-[#0f1613] p-5">
-              <h3 className="mb-3 font-display text-sm font-semibold text-[#e6ece8]">
+            <div className="border border-[#222b38] bg-[#10151c] p-5">
+              <h3 className="mb-3 font-display text-sm font-semibold text-[#eef2f6]">
                 Water / Resource Consumption (units)
               </h3>
               <DualSeriesComparisonChart
@@ -982,7 +982,7 @@ export function PerformanceEvaluationView({
               />
             </div>
 
-            <div className="border border-[#213029] bg-[#0f1613] p-5">
+            <div className="border border-[#222b38] bg-[#10151c] p-5">
               <BarComparisonMetric
                 title="Time to Active-Fire Containment (0 burning cells)"
                 unit="min"
@@ -993,7 +993,7 @@ export function PerformanceEvaluationView({
               />
             </div>
 
-            <div className="border border-[#213029] bg-[#0f1613] p-5">
+            <div className="border border-[#222b38] bg-[#10151c] p-5">
               <BarComparisonMetric
                 title="Total Travel Distance"
                 unit="km"
@@ -1004,19 +1004,19 @@ export function PerformanceEvaluationView({
           </section>
 
           {/* Side-by-Side 8-Metric Comparison Table */}
-          <section className="border border-[#213029] bg-[#0f1613] p-5">
+          <section className="border border-[#222b38] bg-[#10151c] p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-display text-sm font-semibold text-[#e6ece8]">
+              <h3 className="font-display text-sm font-semibold text-[#eef2f6]">
                 Quantitative Comparison Metrics
               </h3>
-              <span className="text-[11px] text-[#687c71]">
+              <span className="text-[11px] text-[#768598]">
                 Relative improvement is positive when Optimised outperforms Baseline (N/A if denominator is 0 or uncontained).
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#213029] text-[11px] text-[#687c71]">
+                  <tr className="border-b border-[#222b38] text-[11px] text-[#768598]">
                     <th className="py-2 pr-4 font-medium">Metric</th>
                     <th className="py-2 pr-4 font-medium">Baseline (Nearest)</th>
                     <th className="py-2 pr-4 font-medium">Optimised (Hungarian)</th>
@@ -1027,15 +1027,15 @@ export function PerformanceEvaluationView({
                 </thead>
                 <tbody className="divide-y divide-[#16211c]">
                   {selectedExperiment.comparison.comparisons.map((row) => (
-                    <tr key={row.key} className="text-[#e6ece8]">
+                    <tr key={row.key} className="text-[#eef2f6]">
                       <td className="py-2.5 pr-4 font-medium">{row.label}</td>
                       <td className="py-2.5 pr-4 font-mono tabular-nums text-[#e59834]">
                         {row.baselineValue !== null ? `${row.baselineValue} ${row.unit}` : 'N/A'}
                       </td>
-                      <td className="py-2.5 pr-4 font-mono tabular-nums text-[#42b87e]">
+                      <td className="py-2.5 pr-4 font-mono tabular-nums text-[#3ec481]">
                         {row.optimizedValue !== null ? `${row.optimizedValue} ${row.unit}` : 'N/A'}
                       </td>
-                      <td className="py-2.5 pr-4 font-mono tabular-nums text-[#98aba0]">
+                      <td className="py-2.5 pr-4 font-mono tabular-nums text-[#9aa8b8]">
                         {row.delta !== null
                           ? `${row.delta > 0 ? '+' : ''}${row.delta} ${row.unit}`
                           : 'N/A'}
@@ -1049,10 +1049,10 @@ export function PerformanceEvaluationView({
                         <span
                           className={
                             row.interpretation === 'improved'
-                              ? 'text-[#42b87e]'
+                              ? 'text-[#3ec481]'
                               : row.interpretation === 'worsened'
-                                ? 'text-[#ef6a56]'
-                                : 'text-[#687c71]'
+                                ? 'text-[#f87171]'
+                                : 'text-[#768598]'
                           }
                         >
                           {row.interpretation.replace('_', ' ')}
@@ -1068,16 +1068,16 @@ export function PerformanceEvaluationView({
       )}
 
       {/* Experiment History */}
-      <section className="border border-[#213029] bg-[#0f1613] p-5">
+      <section className="border border-[#222b38] bg-[#10151c] p-5">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h3 className="font-display text-sm font-semibold text-[#e6ece8]">
+          <h3 className="font-display text-sm font-semibold text-[#eef2f6]">
             Previous Experiment Results ({experiments.length})
           </h3>
           {experiments.length > 0 && (
             <button
               type="button"
               onClick={handleClearAll}
-              className="text-xs text-[#98aba0] hover:text-[#ef6a56] cursor-pointer"
+              className="text-xs text-[#9aa8b8] hover:text-[#f87171] cursor-pointer"
             >
               Clear All
             </button>
@@ -1085,14 +1085,14 @@ export function PerformanceEvaluationView({
         </div>
 
         {experiments.length === 0 ? (
-          <p className="text-xs text-[#687c71]">
+          <p className="text-xs text-[#768598]">
             Saved controlled experiment runs will appear here for reload and export.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[700px] text-left text-xs">
               <thead>
-                <tr className="border-b border-[#213029] text-[11px] text-[#687c71]">
+                <tr className="border-b border-[#222b38] text-[11px] text-[#768598]">
                   <th className="py-2 pr-3 font-medium">Scenario</th>
                   <th className="py-2 pr-3 font-medium">Preset / Seed</th>
                   <th className="py-2 pr-3 font-medium">Burned (Base → Opt)</th>
@@ -1113,28 +1113,28 @@ export function PerformanceEvaluationView({
                         <button
                           type="button"
                           onClick={() => setSelectedId(exp.id)}
-                          className="text-left font-medium text-[#e6ece8] hover:text-[#42b87e] cursor-pointer"
+                          className="text-left font-medium text-[#eef2f6] hover:text-[#3ec481] cursor-pointer"
                         >
                           {exp.config.name}
                         </button>
-                        <div className="font-mono text-[10px] text-[#687c71]">
+                        <div className="font-mono text-[10px] text-[#768598]">
                           {exp.id} · {new Date(exp.createdAt).toLocaleTimeString()}
                         </div>
                       </td>
-                      <td className="py-2 pr-3 font-mono text-[11px] text-[#98aba0] tabular-nums">
+                      <td className="py-2 pr-3 font-mono text-[11px] text-[#9aa8b8] tabular-nums">
                         {PRESET_META[exp.config.presetId].name} · {exp.config.seed}
                       </td>
                       <td className="py-2 pr-3 font-mono text-[11px] tabular-nums">
                         <span className="text-[#e59834]">{exp.baseline.metrics.totalBurnedAreaHa}</span>
                         {' → '}
-                        <span className="text-[#42b87e]">{exp.optimized.metrics.totalBurnedAreaHa}</span> ha
+                        <span className="text-[#3ec481]">{exp.optimized.metrics.totalBurnedAreaHa}</span> ha
                       </td>
                       <td className="py-2 pr-3 font-mono text-[11px] tabular-nums">
                         <span className="text-[#e59834]">{exp.baseline.metrics.totalWaterConsumed}</span>
                         {' → '}
-                        <span className="text-[#42b87e]">{exp.optimized.metrics.totalWaterConsumed}</span> u
+                        <span className="text-[#3ec481]">{exp.optimized.metrics.totalWaterConsumed}</span> u
                       </td>
-                      <td className="py-2 pr-3 font-mono text-[11px] capitalize text-[#98aba0]">
+                      <td className="py-2 pr-3 font-mono text-[11px] capitalize text-[#9aa8b8]">
                         {exp.comparison.overallVerdict.replace('_', ' ')}
                       </td>
                       <td className="py-2 text-right">
@@ -1142,7 +1142,7 @@ export function PerformanceEvaluationView({
                           <button
                             type="button"
                             onClick={() => handleExportCsv(exp)}
-                            className="text-[#98aba0] hover:text-[#e6ece8] cursor-pointer"
+                            className="text-[#9aa8b8] hover:text-[#eef2f6] cursor-pointer"
                             title="Export CSV"
                           >
                             CSV
@@ -1150,7 +1150,7 @@ export function PerformanceEvaluationView({
                           <button
                             type="button"
                             onClick={() => handleExportJson(exp)}
-                            className="text-[#98aba0] hover:text-[#e6ece8] cursor-pointer"
+                            className="text-[#9aa8b8] hover:text-[#eef2f6] cursor-pointer"
                             title="Export JSON"
                           >
                             JSON
@@ -1158,7 +1158,7 @@ export function PerformanceEvaluationView({
                           <button
                             type="button"
                             onClick={() => handleDeleteExperiment(exp.id)}
-                            className="text-[#687c71] hover:text-[#ef6a56] cursor-pointer"
+                            className="text-[#768598] hover:text-[#f87171] cursor-pointer"
                             title="Delete experiment"
                             aria-label={`Delete ${exp.id}`}
                           >
@@ -1178,61 +1178,61 @@ export function PerformanceEvaluationView({
       )}
 
       {/* Scientific Transparency & Methodology */}
-      <section className="border border-[#213029] bg-[#0c1210] p-5">
+      <section className="border border-[#222b38] bg-[#0b0e13] p-5">
         <div className="mb-3 flex items-center gap-2">
           <Info className="h-4 w-4 text-[#f2b154]" />
-          <h3 className="font-display text-sm font-semibold text-[#e6ece8]">
+          <h3 className="font-display text-sm font-semibold text-[#eef2f6]">
             {OPTIMIZATION_METHODOLOGY_SPEC.title}
           </h3>
         </div>
-        <p className="mb-4 text-xs text-[#98aba0]">
+        <p className="mb-4 text-xs text-[#9aa8b8]">
           All metrics on this page come exclusively from simulated controlled runs of the 64 × 64
           cellular automaton and agent engine. They are not real-world wildfire observations, and
           no improvements are claimed beyond the exact measured output of each experiment.
         </p>
 
         <div className="grid grid-cols-1 gap-4 text-xs lg:grid-cols-2">
-          <div className="space-y-3 border border-[#1d2b24] bg-[#0f1613] p-4">
+          <div className="space-y-3 border border-[#1d2b24] bg-[#10151c] p-4">
             <div>
-              <h4 className="font-medium text-[#e6ece8]">Optimisation Objective</h4>
-              <p className="mt-1 font-mono text-[11px] leading-relaxed text-[#98aba0]">
+              <h4 className="font-medium text-[#eef2f6]">Optimisation Objective</h4>
+              <p className="mt-1 font-mono text-[11px] leading-relaxed text-[#9aa8b8]">
                 {OPTIMIZATION_METHODOLOGY_SPEC.objectiveFunction}
               </p>
             </div>
             <div>
-              <h4 className="font-medium text-[#e6ece8]">Baseline Methodology</h4>
-              <p className="mt-1 text-[#98aba0]">
+              <h4 className="font-medium text-[#eef2f6]">Baseline Methodology</h4>
+              <p className="mt-1 text-[#9aa8b8]">
                 {OPTIMIZATION_METHODOLOGY_SPEC.baselineMethodology}
               </p>
             </div>
             <div>
-              <h4 className="font-medium text-[#e6ece8]">Controlled Evaluation Protocol</h4>
-              <p className="mt-1 text-[#98aba0]">
+              <h4 className="font-medium text-[#eef2f6]">Controlled Evaluation Protocol</h4>
+              <p className="mt-1 text-[#9aa8b8]">
                 {OPTIMIZATION_METHODOLOGY_SPEC.evaluationMethodology}
               </p>
             </div>
           </div>
 
-          <div className="space-y-3 border border-[#1d2b24] bg-[#0f1613] p-4">
+          <div className="space-y-3 border border-[#1d2b24] bg-[#10151c] p-4">
             <div>
-              <h4 className="font-medium text-[#e6ece8]">Constraints</h4>
-              <ul className="mt-1 list-disc space-y-1 pl-4 text-[#98aba0]">
+              <h4 className="font-medium text-[#eef2f6]">Constraints</h4>
+              <ul className="mt-1 list-disc space-y-1 pl-4 text-[#9aa8b8]">
                 {OPTIMIZATION_METHODOLOGY_SPEC.constraints.map((c, idx) => (
                   <li key={idx}>{c}</li>
                 ))}
               </ul>
             </div>
             <div>
-              <h4 className="font-medium text-[#e6ece8]">Assumptions</h4>
-              <ul className="mt-1 list-disc space-y-1 pl-4 text-[#98aba0]">
+              <h4 className="font-medium text-[#eef2f6]">Assumptions</h4>
+              <ul className="mt-1 list-disc space-y-1 pl-4 text-[#9aa8b8]">
                 {OPTIMIZATION_METHODOLOGY_SPEC.assumptions.map((a, idx) => (
                   <li key={idx}>{a}</li>
                 ))}
               </ul>
             </div>
             <div>
-              <h4 className="font-medium text-[#e6ece8]">Limitations</h4>
-              <ul className="mt-1 list-disc space-y-1 pl-4 text-[#98aba0]">
+              <h4 className="font-medium text-[#eef2f6]">Limitations</h4>
+              <ul className="mt-1 list-disc space-y-1 pl-4 text-[#9aa8b8]">
                 {OPTIMIZATION_METHODOLOGY_SPEC.limitations.map((l, idx) => (
                   <li key={idx}>{l}</li>
                 ))}

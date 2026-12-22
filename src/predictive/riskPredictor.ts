@@ -9,16 +9,152 @@ import {
   ENGINEERED_FEATURE_NAMES,
   FEATURE_META,
   RISK_CLASSES,
+  type Cal01FeatureName,
+  type Cal01OodReport,
   type CellFactorContribution,
   type CellPrediction,
   type FeatureImportanceEntry,
   type FeatureName,
   type FeatureVector,
   type GridPredictionSummary,
+  type OodFeatureCheck,
   type RiskClass,
   type TrainedRandomForestModel,
 } from './types.ts';
 import { argMax4, predictForestProbs, vectorToNormalizedArray } from './randomForest.ts';
+
+export interface PredictionInferenceOptions {
+  /**
+   * Unadjusted ambient temperature (°C) from live EnvironmentalParams.
+   * Used strictly when running a 6-feature CAL01 Random Forest so inference matches
+   * CAL01's spatially uniform fused weather temperature without elevation lapse adjustment.
+   */
+  ambientTemperatureC?: number;
+}
+
+const CAL01_WEATHER_OOD_FEATURES: ReadonlyArray<{
+  feature: Extract<Cal01FeatureName, 'temperatureC' | 'humidityPct' | 'windSpeedKmh'>;
+  paramKey: 'temperatureC' | 'humidityPct' | 'windSpeedKmh';
+}> = [
+  { feature: 'temperatureC', paramKey: 'temperatureC' },
+  { feature: 'humidityPct', paramKey: 'humidityPct' },
+  { feature: 'windSpeedKmh', paramKey: 'windSpeedKmh' },
+];
+
+/**
+ * Checks live ambient weather values against the CAL01 training support envelope.
+ * Never clamps inputs — returns explicit out-of-distribution diagnostics only.
+ */
+export function evaluateCal01OodStatus(
+  params: { temperatureC: number; humidityPct: number; windSpeedKmh: number },
+  trainedModel: TrainedRandomForestModel | null
+): Cal01OodReport | null {
+  if (!trainedModel || trainedModel.datasetClassification !== 'blackout_cal01_calibration') {
+    return null;
+  }
+
+  const thresholds = trainedModel.cal01Report?.oodWarningThresholds;
+  const stats = trainedModel.normalizationStats;
+  const checks: OodFeatureCheck[] = [];
+
+  for (const item of CAL01_WEATHER_OOD_FEATURES) {
+    const range = thresholds?.[item.feature] ?? {
+      min: stats[item.feature]?.min,
+      max: stats[item.feature]?.max,
+    };
+    if (
+      typeof range.min !== 'number' ||
+      typeof range.max !== 'number' ||
+      !Number.isFinite(range.min) ||
+      !Number.isFinite(range.max)
+    ) {
+      continue;
+    }
+
+    const liveValue = params[item.paramKey];
+    const meta = FEATURE_META[item.feature];
+    const direction: OodFeatureCheck['direction'] =
+      liveValue < range.min ? 'below' : liveValue > range.max ? 'above' : 'within';
+
+    checks.push({
+      feature: item.feature,
+      label: meta.label,
+      unit: meta.unit,
+      liveValue,
+      trainMin: range.min,
+      trainMax: range.max,
+      status: direction === 'within' ? 'in_range' : 'out_of_distribution',
+      direction,
+    });
+  }
+
+  if (checks.length === 0) return null;
+
+  const flagged = checks.filter((c) => c.status === 'out_of_distribution');
+  const summary =
+    flagged.length === 0
+      ? 'Live ambient weather lies within the CAL01 training support envelope.'
+      : `Live weather extrapolates outside CAL01 training support (not clamped): ${flagged
+          .map(
+            (c) =>
+              `${c.label} ${c.liveValue} ${c.unit} (${c.direction} ${c.trainMin.toFixed(1)}–${c.trainMax.toFixed(1)} ${c.unit})`
+          )
+          .join('; ')}.`;
+
+  return {
+    isOutOfDistribution: flagged.length > 0,
+    checkedCount: checks.length,
+    outOfRangeCount: flagged.length,
+    checks,
+    summary,
+  };
+}
+
+function alignFeatureForModel(
+  fv: FeatureVector,
+  trainedModel: TrainedRandomForestModel | null,
+  options?: PredictionInferenceOptions
+): FeatureVector {
+  if (
+    trainedModel &&
+    trainedModel.datasetClassification === 'blackout_cal01_calibration' &&
+    typeof options?.ambientTemperatureC === 'number' &&
+    Number.isFinite(options.ambientTemperatureC)
+  ) {
+    return { ...fv, temperatureC: options.ambientTemperatureC };
+  }
+  return fv;
+}
+
+/**
+ * Selects the discrete risk class index from forest-averaged probabilities.
+ * Standard 11-feature models use plain argmax. Imbalanced CAL01 3-class models may attach
+ * training-fold `classDecisionPriors` to apply Bayes balanced-accuracy selection over
+ * LOW/MODERATE/HIGH without altering the raw empirical leaf probabilities.
+ */
+export function selectModelClassIndex(
+  probs: [number, number, number, number],
+  trainedModel: TrainedRandomForestModel
+): number {
+  if (
+    trainedModel.discreteDecisionRule === 'balanced_prior_adjusted' &&
+    trainedModel.classDecisionPriors
+  ) {
+    const priors = trainedModel.classDecisionPriors;
+    let best = 0;
+    let bestScore = -1;
+    for (let c = 0; c < 3; c++) {
+      if (priors[c] <= 0) continue;
+      const ratio = probs[c] / priors[c];
+      if (ratio > bestScore) {
+        bestScore = ratio;
+        best = c;
+      }
+    }
+    return best;
+  }
+  return argMax4(probs);
+}
 
 /**
  * Transparent baseline weights used ONLY when no trained Random Forest model exists.
@@ -93,11 +229,48 @@ export function computeHeuristicBaselineScore(fv: FeatureVector): {
   return { score: Math.round(s * 10) / 10, riskClass: RISK_CLASSES[riskIndex], riskIndex, probs };
 }
 
+/**
+ * Evaluates the existing heuristic baseline formula renormalized strictly over a subset
+ * of available causal features (used ONLY for CAL01 baseline comparison — never fabricates
+ * missing terrain, vegetation, moisture, or historical occurrence features).
+ */
+export function computeCausalSubsetHeuristicScore(
+  fv: Partial<Record<FeatureName, number | null | undefined>>,
+  activeFeatures: ReadonlyArray<FeatureName>
+): {
+  score: number;
+  riskClass: RiskClass;
+  riskIndex: number;
+  probs: [number, number, number, number];
+} {
+  let weightSum = 0;
+  let weighted = 0;
+  for (const feat of activeFeatures) {
+    const val = fv[feat];
+    if (typeof val !== 'number' || !Number.isFinite(val)) continue;
+    const w = HEURISTIC_WEIGHTS[feat];
+    weightSum += w;
+    // Only the requested feature is read inside featureRiskSignal
+    weighted += featureRiskSignal(feat, fv as FeatureVector) * w;
+  }
+  const s = weightSum > 0 ? Math.max(0, Math.min(100, (weighted / weightSum) * 100)) : 0;
+
+  let riskIndex = 0;
+  if (s >= 72) riskIndex = 2; // Cap unburned baseline comparison to HIGH (CRITICAL reserved for active fire)
+  else if (s >= 52) riskIndex = 1;
+
+  const probs: [number, number, number, number] = [0, 0, 0, 0];
+  probs[riskIndex] = 1;
+
+  return { score: Math.round(s * 10) / 10, riskClass: RISK_CLASSES[riskIndex], riskIndex, probs };
+}
+
 function buildCellFactors(
   fv: FeatureVector,
-  importanceWeights: Record<FeatureName, number>
+  importanceWeights: Record<FeatureName, number>,
+  activeFeatures: ReadonlyArray<FeatureName> = ENGINEERED_FEATURE_NAMES
 ): CellFactorContribution[] {
-  const scored = ENGINEERED_FEATURE_NAMES.map((feature) => {
+  const scored = activeFeatures.map((feature) => {
     const signal = featureRiskSignal(feature, fv);
     const weight = importanceWeights[feature] ?? 1;
     const rawImpact = signal * weight;
@@ -146,7 +319,8 @@ function buildCellFactors(
 export function predictGridRisk(
   grid: SimulationGridData,
   featureVectors: FeatureVector[],
-  trainedModel: TrainedRandomForestModel | null
+  trainedModel: TrainedRandomForestModel | null,
+  options?: PredictionInferenceOptions
 ): GridPredictionSummary {
   const riskClassGrid = new Uint8Array(TOTAL_CELLS);
   const riskScoreGrid = new Float32Array(TOTAL_CELLS);
@@ -158,6 +332,9 @@ export function predictGridRisk(
   };
 
   const useTrainedRF = trainedModel !== null && trainedModel.trees.length > 0;
+  const activeFeatureNames: ReadonlyArray<FeatureName> = useTrainedRF
+    ? trainedModel.featureNames
+    : ENGINEERED_FEATURE_NAMES;
 
   const importanceMap = {} as Record<FeatureName, number>;
   let topContributingFactors: FeatureImportanceEntry[];
@@ -209,13 +386,14 @@ export function predictGridRisk(
     }
 
     if (useTrainedRF) {
+      const modelFv = alignFeatureForModel(fv, trainedModel, options);
       const normVec = vectorToNormalizedArray(
-        fv,
+        modelFv,
         trainedModel.featureNames,
         trainedModel.normalizationStats
       );
       const probs = predictForestProbs(trainedModel.trees, normVec);
-      const predIdx = argMax4(probs);
+      const predIdx = selectModelClassIndex(probs, trainedModel);
       const expectedScore = ((probs[1] * 38 + probs[2] * 68 + probs[3] * 98) / 100) * 100;
       riskClassGrid[i] = predIdx;
       riskScoreGrid[i] = Math.round(expectedScore * 10) / 10;
@@ -302,7 +480,10 @@ export function predictGridRisk(
     if (vulnerableZones.length >= 6) break;
     const tooClose = vulnerableZones.some((z) => Math.hypot(z.x - c.x, z.y - c.y) < 5);
     if (tooClose) continue;
-    const factors = buildCellFactors(featureVectors[idx(c.x, c.y)], importanceMap);
+    const modelFv = useTrainedRF
+      ? alignFeatureForModel(featureVectors[idx(c.x, c.y)], trainedModel, options)
+      : featureVectors[idx(c.x, c.y)];
+    const factors = buildCellFactors(modelFv, importanceMap, activeFeatureNames);
     vulnerableZones.push({
       x: c.x,
       y: c.y,
@@ -338,13 +519,17 @@ export function inspectCellPrediction(
   y: number,
   grid: SimulationGridData,
   featureVectors: FeatureVector[],
-  trainedModel: TrainedRandomForestModel | null
+  trainedModel: TrainedRandomForestModel | null,
+  options?: PredictionInferenceOptions
 ): CellPrediction {
   const i = idx(x, y);
   const fv = featureVectors[i];
   const st = grid.states[i];
 
   const useTrainedRF = trainedModel !== null && trainedModel.trees.length > 0;
+  const activeFeatureNames: ReadonlyArray<FeatureName> = useTrainedRF
+    ? trainedModel.featureNames
+    : ENGINEERED_FEATURE_NAMES;
   const importanceMap = {} as Record<FeatureName, number>;
 
   if (useTrainedRF) {
@@ -367,7 +552,7 @@ export function inspectCellPrediction(
       riskScore: 100,
       classProbs: [0, 0, 0, 1],
       features: fv,
-      topFactors: buildCellFactors(fv, importanceMap),
+      topFactors: buildCellFactors(fv, importanceMap, activeFeatureNames),
       modelOrigin: useTrainedRF ? 'trained_random_forest' : 'heuristic_baseline',
     };
   }
@@ -381,19 +566,20 @@ export function inspectCellPrediction(
       riskScore: st === CellState.Burned ? 5 : 0,
       classProbs: [1, 0, 0, 0],
       features: fv,
-      topFactors: buildCellFactors(fv, importanceMap),
+      topFactors: buildCellFactors(fv, importanceMap, activeFeatureNames),
       modelOrigin: useTrainedRF ? 'trained_random_forest' : 'heuristic_baseline',
     };
   }
 
   if (useTrainedRF) {
+    const modelFv = alignFeatureForModel(fv, trainedModel, options);
     const normVec = vectorToNormalizedArray(
-      fv,
+      modelFv,
       trainedModel.featureNames,
       trainedModel.normalizationStats
     );
     const probs = predictForestProbs(trainedModel.trees, normVec);
-    const predIdx = argMax4(probs);
+    const predIdx = selectModelClassIndex(probs, trainedModel);
     const expectedScore = ((probs[1] * 38 + probs[2] * 68 + probs[3] * 98) / 100) * 100;
     return {
       x,
@@ -403,7 +589,7 @@ export function inspectCellPrediction(
       riskScore: Math.round(expectedScore * 10) / 10,
       classProbs: probs,
       features: fv,
-      topFactors: buildCellFactors(fv, importanceMap),
+      topFactors: buildCellFactors(modelFv, importanceMap, activeFeatureNames),
       modelOrigin: 'trained_random_forest',
     };
   }
@@ -417,7 +603,7 @@ export function inspectCellPrediction(
     riskScore: base.score,
     classProbs: base.probs,
     features: fv,
-    topFactors: buildCellFactors(fv, importanceMap),
+    topFactors: buildCellFactors(fv, importanceMap, activeFeatureNames),
     modelOrigin: 'heuristic_baseline',
   };
 }

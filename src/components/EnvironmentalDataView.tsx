@@ -102,7 +102,7 @@ function formatOriginBadge(
 ): { label: string; cls: string } {
   switch (classification) {
     case 'observed':
-      return { label: 'Observed', cls: 'border-[#2d9e68]/60 bg-[#11261c] text-[#42b87e]' };
+      return { label: 'Observed', cls: 'border-[#28a366]/60 bg-[#11261c] text-[#3ec481]' };
     case 'synthetic':
       return { label: 'Synthetic', cls: 'border-[#e59834]/60 bg-[#231b0e] text-[#f2b154]' };
     case 'mixed':
@@ -112,11 +112,11 @@ function formatOriginBadge(
     case 'estimated_imputed':
       return { label: 'Imputed', cls: 'border-[#e59834]/60 bg-[#231b0e] text-[#f2b154]' };
     case 'preset_default':
-      return { label: 'Preset Default', cls: 'border-[#3b4d44] bg-[#141c18] text-[#98aba0]' };
+      return { label: 'Preset Default', cls: 'border-[#3b4d44] bg-[#141c18] text-[#9aa8b8]' };
     case 'missing':
-      return { label: 'Missing / Default', cls: 'border-[#3b4d44] bg-[#141c18] text-[#687c71]' };
+      return { label: 'Missing / Default', cls: 'border-[#3b4d44] bg-[#141c18] text-[#768598]' };
     default:
-      return { label: 'Unknown Origin', cls: 'border-[#ef6a56]/50 bg-[#241310] text-[#ef6a56]' };
+      return { label: 'Unknown Origin', cls: 'border-[#f87171]/50 bg-[#241310] text-[#f87171]' };
   }
 }
 
@@ -701,9 +701,9 @@ export function EnvironmentalDataView({
   return (
     <div className="space-y-5">
       {/* Top Status & Offline Verification Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#213029] bg-[#0f1613] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#222b38] bg-[#10151c] px-4 py-3">
         <div className="flex flex-wrap items-center gap-2.5 text-xs">
-          <span className="inline-flex items-center gap-1.5 border border-[#2d9e68]/60 bg-[#11261c] px-2.5 py-1 font-mono text-[#42b87e]">
+          <span className="inline-flex items-center gap-1.5 border border-[#28a366]/60 bg-[#11261c] px-2.5 py-1 font-mono text-[#3ec481]">
             <ShieldCheck className="h-3.5 w-3.5" />
             Offline Engine · Zero External AI
           </span>
@@ -717,7 +717,7 @@ export function EnvironmentalDataView({
             </span>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#98aba0] font-mono tabular-nums">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#9aa8b8] font-mono tabular-nums">
           <span>Preset: {currentPresetMeta.name}</span>
           <span className="text-[#3b4d44]">|</span>
           <span>Seed: {seed}</span>
@@ -735,10 +735,10 @@ export function EnvironmentalDataView({
         <div
           className={`flex items-start justify-between gap-3 border px-4 py-2.5 text-xs ${
             notice.kind === 'err'
-              ? 'border-[#ef6a56]/50 bg-[#241310] text-[#f59c8d]'
+              ? 'border-[#f87171]/50 bg-[#241310] text-[#f59c8d]'
               : notice.kind === 'warn'
                 ? 'border-[#e59834]/50 bg-[#231b0e] text-[#f2c478]'
-                : 'border-[#2d9e68]/50 bg-[#0e1f17] text-[#84d8ad]'
+                : 'border-[#28a366]/50 bg-[#0e1f17] text-[#84d8ad]'
           }`}
         >
           <span>{notice.text}</span>
@@ -753,8 +753,8 @@ export function EnvironmentalDataView({
       )}
 
       {/* 9-Stage Workflow Ribbon */}
-      <div className="overflow-x-auto border border-[#213029] bg-[#0b110f]">
-        <div className="flex min-w-max divide-x divide-[#213029]">
+      <div className="overflow-x-auto border border-[#222b38] bg-[#0b0e13]">
+        <div className="flex min-w-max divide-x divide-[#222b38]">
           {WORKFLOW_STEPS.map((s) => {
             const active = step === s.id;
             const disabled =
@@ -768,10 +768,10 @@ export function EnvironmentalDataView({
                 onClick={() => setStep(s.id)}
                 className={`px-3.5 py-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
                   active
-                    ? 'bg-[#15201b] text-[#42b87e]'
+                    ? 'bg-[#15201b] text-[#3ec481]'
                     : disabled
                       ? 'text-[#44544c] cursor-not-allowed'
-                      : 'text-[#98aba0] hover:bg-[#101815] hover:text-[#e6ece8] cursor-pointer'
+                      : 'text-[#9aa8b8] hover:bg-[#101815] hover:text-[#eef2f6] cursor-pointer'
                 }`}
               >
                 <span className="hidden xl:inline">{s.label}</span>
@@ -785,11 +785,11 @@ export function EnvironmentalDataView({
       {/* STEP 1: IMPORT DATASET */}
       {step === 'import' && (
         <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-          <section className="border border-[#213029] bg-[#0f1613] p-5 space-y-4">
+          <section className="border border-[#222b38] bg-[#10151c] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-semibold text-[#e6ece8]">Import Environmental Dataset</h2>
-                <p className="text-xs text-[#687c71]">
+                <h2 className="text-sm font-semibold text-[#eef2f6]">Import Environmental Dataset</h2>
+                <p className="text-xs text-[#768598]">
                   Upload or paste CSV / JSON records. Partial datasets are supported and never silently altered.
                 </p>
               </div>
@@ -814,16 +814,16 @@ export function EnvironmentalDataView({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-2 border border-[#2d9e68]/60 bg-[#15201b] px-3.5 py-2 text-xs font-medium text-[#e6ece8] hover:bg-[#1a2922] cursor-pointer"
+                className="inline-flex items-center gap-2 border border-[#28a366]/60 bg-[#15201b] px-3.5 py-2 text-xs font-medium text-[#eef2f6] hover:bg-[#1a2922] cursor-pointer"
               >
-                <Upload className="h-3.5 w-3.5 text-[#42b87e]" />
+                <Upload className="h-3.5 w-3.5 text-[#3ec481]" />
                 Upload CSV / JSON File
               </button>
-              <span className="text-[11px] text-[#687c71]">Max 5 MB · Processed locally in browser</span>
+              <span className="text-[11px] text-[#768598]">Max 5 MB · Processed locally in browser</span>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[11px] uppercase tracking-wider text-[#687c71]">
+              <label className="mb-1.5 block text-[11px] uppercase tracking-wider text-[#768598]">
                 Raw CSV or JSON Content
               </label>
               <textarea
@@ -831,7 +831,7 @@ export function EnvironmentalDataView({
                 onChange={(e) => setRawContent(e.target.value)}
                 rows={10}
                 placeholder={'timestamp,temperature_c,humidity_pct,wind_speed_kmh,wind_direction_deg\n2026-08-14T12:00:00Z,34,18,26,315'}
-                className="w-full border border-[#213029] bg-[#090e0c] p-3 font-mono text-xs text-[#e6ece8] placeholder:text-[#44544c] focus:border-[#2d9e68] focus:outline-none"
+                className="w-full border border-[#222b38] bg-[#07090c] p-3 font-mono text-xs text-[#eef2f6] placeholder:text-[#44544c] focus:border-[#28a366] focus:outline-none"
               />
             </div>
 
@@ -839,7 +839,7 @@ export function EnvironmentalDataView({
               <button
                 type="button"
                 onClick={() => handleParseDataset()}
-                className="inline-flex items-center gap-1.5 bg-[#2d9e68] px-4 py-2 text-xs font-medium text-[#06110b] hover:bg-[#42b87e] cursor-pointer"
+                className="inline-flex items-center gap-1.5 bg-[#28a366] px-4 py-2 text-xs font-medium text-[#06110b] hover:bg-[#3ec481] cursor-pointer"
               >
                 <Database className="h-3.5 w-3.5" />
                 Parse & Inspect Dataset
@@ -847,30 +847,30 @@ export function EnvironmentalDataView({
             </div>
           </section>
 
-          <aside className="border border-[#213029] bg-[#0f1613] p-5 space-y-4">
-            <h3 className="text-sm font-semibold text-[#e6ece8]">Dataset Metadata & Provenance</h3>
+          <aside className="border border-[#222b38] bg-[#10151c] p-5 space-y-4">
+            <h3 className="text-sm font-semibold text-[#eef2f6]">Dataset Metadata & Provenance</h3>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#687c71]">
+              <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#768598]">
                 Filename / Source Label
               </label>
               <input
                 type="text"
                 value={sourceName}
                 onChange={(e) => setSourceName(e.target.value)}
-                className="w-full border border-[#213029] bg-[#090e0c] px-3 py-2 font-mono text-xs text-[#e6ece8] focus:border-[#2d9e68] focus:outline-none"
+                className="w-full border border-[#222b38] bg-[#07090c] px-3 py-2 font-mono text-xs text-[#eef2f6] focus:border-[#28a366] focus:outline-none"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#687c71]">
+                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#768598]">
                   Format
                 </label>
                 <select
                   value={formatChoice}
                   onChange={(e) => setFormatChoice(e.target.value as 'auto' | EnvDatasetFormat)}
-                  className="w-full border border-[#213029] bg-[#090e0c] px-2.5 py-2 text-xs text-[#e6ece8] focus:border-[#2d9e68] focus:outline-none"
+                  className="w-full border border-[#222b38] bg-[#07090c] px-2.5 py-2 text-xs text-[#eef2f6] focus:border-[#28a366] focus:outline-none"
                 >
                   <option value="auto">Auto-detect</option>
                   <option value="csv">CSV</option>
@@ -878,7 +878,7 @@ export function EnvironmentalDataView({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#687c71]">
+                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#768598]">
                   Data Origin
                 </label>
                 <select
@@ -886,7 +886,7 @@ export function EnvironmentalDataView({
                   onChange={(e) =>
                     setOriginClass(e.target.value as Exclude<EnvOriginClassification, 'missing'>)
                   }
-                  className="w-full border border-[#213029] bg-[#090e0c] px-2.5 py-2 text-xs text-[#e6ece8] focus:border-[#2d9e68] focus:outline-none"
+                  className="w-full border border-[#222b38] bg-[#07090c] px-2.5 py-2 text-xs text-[#eef2f6] focus:border-[#28a366] focus:outline-none"
                 >
                   <option value="unknown">Unknown (unverified)</option>
                   <option value="observed">Observed (real station/field)</option>
@@ -898,7 +898,7 @@ export function EnvironmentalDataView({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#687c71]">
+              <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#768598]">
                 Source Description
               </label>
               <textarea
@@ -906,12 +906,12 @@ export function EnvironmentalDataView({
                 onChange={(e) => setSourceDescription(e.target.value)}
                 rows={3}
                 placeholder="Document sensor network, station ID, synthetic generator, or archive citation."
-                className="w-full border border-[#213029] bg-[#090e0c] p-2.5 text-xs text-[#e6ece8] placeholder:text-[#44544c] focus:border-[#2d9e68] focus:outline-none"
+                className="w-full border border-[#222b38] bg-[#07090c] p-2.5 text-xs text-[#eef2f6] placeholder:text-[#44544c] focus:border-[#28a366] focus:outline-none"
               />
             </div>
 
-            <div className="border border-[#213029] bg-[#090e0c] p-3 text-[11px] leading-relaxed text-[#98aba0] space-y-1.5">
-              <div className="font-semibold text-[#e6ece8]">Supported Variables</div>
+            <div className="border border-[#222b38] bg-[#07090c] p-3 text-[11px] leading-relaxed text-[#9aa8b8] space-y-1.5">
+              <div className="font-semibold text-[#eef2f6]">Supported Variables</div>
               <p>
                 Temperature (°C/°F/K), relative humidity (% / 0–1), wind speed (km/h, m/s, mph), wind direction (°),
                 precipitation (mm/in), vegetation moisture (% / 0–1), fuel load, elevation (m/ft), slope (° or ×),
@@ -935,27 +935,27 @@ export function EnvironmentalDataView({
               { k: 'Records', v: String(parsedDataset.rawRows.length) },
               { k: 'Columns', v: String(parsedDataset.headers.length) },
             ].map((item) => (
-              <div key={item.k} className="border border-[#213029] bg-[#0f1613] p-3.5">
-                <div className="text-[11px] uppercase tracking-wider text-[#687c71]">{item.k}</div>
-                <div className="mt-1 truncate font-mono text-sm text-[#e6ece8] tabular-nums">{item.v}</div>
+              <div key={item.k} className="border border-[#222b38] bg-[#10151c] p-3.5">
+                <div className="text-[11px] uppercase tracking-wider text-[#768598]">{item.k}</div>
+                <div className="mt-1 truncate font-mono text-sm text-[#eef2f6] tabular-nums">{item.v}</div>
               </div>
             ))}
           </div>
 
-          <section className="border border-[#213029] bg-[#0f1613]">
-            <div className="flex items-center justify-between border-b border-[#213029] px-4 py-3">
-              <h2 className="text-sm font-semibold text-[#e6ece8]">Column Profiles</h2>
+          <section className="border border-[#222b38] bg-[#10151c]">
+            <div className="flex items-center justify-between border-b border-[#222b38] px-4 py-3">
+              <h2 className="text-sm font-semibold text-[#eef2f6]">Column Profiles</h2>
               <button
                 type="button"
                 onClick={() => setStep('validate')}
-                className="bg-[#2d9e68] px-3 py-1.5 text-xs font-medium text-[#06110b] hover:bg-[#42b87e] cursor-pointer"
+                className="bg-[#28a366] px-3 py-1.5 text-xs font-medium text-[#06110b] hover:bg-[#3ec481] cursor-pointer"
               >
                 Next: Validate Data
               </button>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#213029] bg-[#0b110f] text-[11px] uppercase tracking-wider text-[#687c71]">
+                <thead className="border-b border-[#222b38] bg-[#0b0e13] text-[11px] uppercase tracking-wider text-[#768598]">
                   <tr>
                     <th className="px-4 py-2.5">Column</th>
                     <th className="px-3 py-2.5">Type</th>
@@ -966,30 +966,30 @@ export function EnvironmentalDataView({
                     <th className="px-3 py-2.5">Samples</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1a2620] font-mono tabular-nums">
+                <tbody className="divide-y divide-[#1e2633] font-mono tabular-nums">
                   {parsedDataset.profiles.map((p) => (
                     <tr key={p.column} className="hover:bg-[#131d19]">
-                      <td className="px-4 py-2 text-[#e6ece8]">{p.column}</td>
-                      <td className="px-3 py-2 text-[#98aba0]">{p.detectedType}</td>
-                      <td className="px-3 py-2 text-[#98aba0]">{p.missingPct.toFixed(1)}%</td>
-                      <td className="px-3 py-2 text-[#98aba0]">{p.distinctCount}</td>
-                      <td className="px-3 py-2 text-[#e6ece8]">
+                      <td className="px-4 py-2 text-[#eef2f6]">{p.column}</td>
+                      <td className="px-3 py-2 text-[#9aa8b8]">{p.detectedType}</td>
+                      <td className="px-3 py-2 text-[#9aa8b8]">{p.missingPct.toFixed(1)}%</td>
+                      <td className="px-3 py-2 text-[#9aa8b8]">{p.distinctCount}</td>
+                      <td className="px-3 py-2 text-[#eef2f6]">
                         {UNIT_LABELS[p.detectedUnit]}
                         {p.unitInconsistent && (
-                          <span className="ml-1.5 text-[#ef6a56]">(mixed)</span>
+                          <span className="ml-1.5 text-[#f87171]">(mixed)</span>
                         )}
                       </td>
                       <td className="px-3 py-2 font-sans">
                         {p.suggestedVariable ? (
-                          <span className={p.requiresManualMapping ? 'text-[#f2b154]' : 'text-[#42b87e]'}>
+                          <span className={p.requiresManualMapping ? 'text-[#f2b154]' : 'text-[#3ec481]'}>
                             {ENV_VARIABLE_META[p.suggestedVariable].label}
                             {p.requiresManualMapping ? ' · confirm' : ''}
                           </span>
                         ) : (
-                          <span className="text-[#ef6a56]">Manual mapping required</span>
+                          <span className="text-[#f87171]">Manual mapping required</span>
                         )}
                       </td>
-                      <td className="px-3 py-2 text-[#687c71] max-w-[200px] truncate">
+                      <td className="px-3 py-2 text-[#768598] max-w-[200px] truncate">
                         {p.sampleValues.join(', ')}
                       </td>
                     </tr>
@@ -999,13 +999,13 @@ export function EnvironmentalDataView({
             </div>
           </section>
 
-          <section className="border border-[#213029] bg-[#0f1613]">
-            <div className="border-b border-[#213029] px-4 py-3 text-sm font-semibold text-[#e6ece8]">
+          <section className="border border-[#222b38] bg-[#10151c]">
+            <div className="border-b border-[#222b38] px-4 py-3 text-sm font-semibold text-[#eef2f6]">
               Raw Record Preview (first 12 rows)
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left font-mono text-[11px] tabular-nums">
-                <thead className="border-b border-[#213029] bg-[#0b110f] text-[#687c71]">
+                <thead className="border-b border-[#222b38] bg-[#0b0e13] text-[#768598]">
                   <tr>
                     <th className="px-3 py-2">#</th>
                     {parsedDataset.headers.map((h) => (
@@ -1013,12 +1013,12 @@ export function EnvironmentalDataView({
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1a2620]">
+                <tbody className="divide-y divide-[#1e2633]">
                   {parsedDataset.rawRows.slice(0, 12).map((row, i) => (
                     <tr key={i} className="hover:bg-[#131d19]">
-                      <td className="px-3 py-1.5 text-[#687c71]">{i + 1}</td>
+                      <td className="px-3 py-1.5 text-[#768598]">{i + 1}</td>
                       {parsedDataset.headers.map((h) => (
-                        <td key={h} className="px-3 py-1.5 text-[#98aba0] whitespace-nowrap">
+                        <td key={h} className="px-3 py-1.5 text-[#9aa8b8] whitespace-nowrap">
                           {row[h] ?? ''}
                         </td>
                       ))}
@@ -1034,16 +1034,16 @@ export function EnvironmentalDataView({
       {/* STEP 3: VALIDATE DATA */}
       {step === 'validate' && validatedDataset && (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border border-[#213029] bg-[#0f1613] px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border border-[#222b38] bg-[#10151c] px-4 py-3">
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              <span className="text-[#98aba0]">Missing-value policy:</span>
+              <span className="text-[#9aa8b8]">Missing-value policy:</span>
               <button
                 type="button"
                 onClick={() => setMissingPolicy('flag_only')}
                 className={`border px-3 py-1 cursor-pointer ${
                   missingPolicy === 'flag_only'
-                    ? 'border-[#2d9e68] bg-[#15201b] text-[#42b87e]'
-                    : 'border-[#213029] bg-[#090e0c] text-[#98aba0]'
+                    ? 'border-[#28a366] bg-[#15201b] text-[#3ec481]'
+                    : 'border-[#222b38] bg-[#07090c] text-[#9aa8b8]'
                 }`}
               >
                 Flag Only (preserve nulls)
@@ -1054,7 +1054,7 @@ export function EnvironmentalDataView({
                 className={`border px-3 py-1 cursor-pointer ${
                   missingPolicy === 'impute_median'
                     ? 'border-[#e59834] bg-[#231b0e] text-[#f2b154]'
-                    : 'border-[#213029] bg-[#090e0c] text-[#98aba0]'
+                    : 'border-[#222b38] bg-[#07090c] text-[#9aa8b8]'
                 }`}
               >
                 Impute Column Median (logged)
@@ -1063,7 +1063,7 @@ export function EnvironmentalDataView({
             <button
               type="button"
               onClick={() => setStep('map')}
-              className="bg-[#2d9e68] px-3 py-1.5 text-xs font-medium text-[#06110b] hover:bg-[#42b87e] cursor-pointer"
+              className="bg-[#28a366] px-3 py-1.5 text-xs font-medium text-[#06110b] hover:bg-[#3ec481] cursor-pointer"
             >
               Next: Map Variables
             </button>
@@ -1071,15 +1071,15 @@ export function EnvironmentalDataView({
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {[
-              { k: 'Total', v: validatedDataset.qualityReport.totalRecords, cls: 'text-[#e6ece8]' },
-              { k: 'Valid', v: validatedDataset.qualityReport.validRecords, cls: 'text-[#42b87e]' },
+              { k: 'Total', v: validatedDataset.qualityReport.totalRecords, cls: 'text-[#eef2f6]' },
+              { k: 'Valid', v: validatedDataset.qualityReport.validRecords, cls: 'text-[#3ec481]' },
               { k: 'Repaired', v: validatedDataset.qualityReport.repairedRecords, cls: 'text-[#f2b154]' },
-              { k: 'Invalid', v: validatedDataset.qualityReport.invalidRecords, cls: 'text-[#ef6a56]' },
+              { k: 'Invalid', v: validatedDataset.qualityReport.invalidRecords, cls: 'text-[#f87171]' },
               { k: 'Duplicates', v: validatedDataset.qualityReport.duplicateCount, cls: 'text-[#f2b154]' },
-              { k: 'Issues', v: validatedDataset.qualityReport.totalIssuesCount, cls: 'text-[#98aba0]' },
+              { k: 'Issues', v: validatedDataset.qualityReport.totalIssuesCount, cls: 'text-[#9aa8b8]' },
             ].map((item) => (
-              <div key={item.k} className="border border-[#213029] bg-[#0f1613] p-3.5">
-                <div className="text-[11px] uppercase tracking-wider text-[#687c71]">{item.k}</div>
+              <div key={item.k} className="border border-[#222b38] bg-[#10151c] p-3.5">
+                <div className="text-[11px] uppercase tracking-wider text-[#768598]">{item.k}</div>
                 <div className={`mt-1 font-mono text-lg font-semibold tabular-nums ${item.cls}`}>
                   {item.v}
                 </div>
@@ -1089,25 +1089,25 @@ export function EnvironmentalDataView({
 
           {datasetCoverage && (
             <div className="grid gap-3 md:grid-cols-2">
-              <div className="border border-[#213029] bg-[#0f1613] p-4 text-xs space-y-1.5">
-                <div className="font-semibold text-[#e6ece8]">Spatial Coverage</div>
-                <div className="font-mono text-[#98aba0] tabular-nums">
+              <div className="border border-[#222b38] bg-[#10151c] p-4 text-xs space-y-1.5">
+                <div className="font-semibold text-[#eef2f6]">Spatial Coverage</div>
+                <div className="font-mono text-[#9aa8b8] tabular-nums">
                   Geo coords: {datasetCoverage.spatial.uniqueGeoPoints} unique · Grid coords:{' '}
                   {datasetCoverage.spatial.uniqueGridPoints} unique ·{' '}
-                  <span className={datasetCoverage.spatial.sufficient ? 'text-[#42b87e]' : 'text-[#f2b154]'}>
+                  <span className={datasetCoverage.spatial.sufficient ? 'text-[#3ec481]' : 'text-[#f2b154]'}>
                     {datasetCoverage.spatial.sufficient ? 'Sufficient' : 'Limited / Uniform fallback'}
                   </span>
                 </div>
               </div>
-              <div className="border border-[#213029] bg-[#0f1613] p-4 text-xs space-y-1.5">
-                <div className="font-semibold text-[#e6ece8]">Temporal Coverage</div>
-                <div className="font-mono text-[#98aba0] tabular-nums">
+              <div className="border border-[#222b38] bg-[#10151c] p-4 text-xs space-y-1.5">
+                <div className="font-semibold text-[#eef2f6]">Temporal Coverage</div>
+                <div className="font-mono text-[#9aa8b8] tabular-nums">
                   Valid timestamps: {datasetCoverage.temporal.validTimestampCount} · Span:{' '}
                   {datasetCoverage.temporal.spanHours !== null
                     ? `${datasetCoverage.temporal.spanHours.toFixed(1)} h`
                     : 'N/A'}{' '}
                   ·{' '}
-                  <span className={datasetCoverage.temporal.sufficient ? 'text-[#42b87e]' : 'text-[#f2b154]'}>
+                  <span className={datasetCoverage.temporal.sufficient ? 'text-[#3ec481]' : 'text-[#f2b154]'}>
                     {datasetCoverage.temporal.sufficient ? 'Multi-step capable' : 'Static aggregation'}
                   </span>
                 </div>
@@ -1115,19 +1115,19 @@ export function EnvironmentalDataView({
             </div>
           )}
 
-          <section className="border border-[#213029] bg-[#0f1613]">
-            <div className="border-b border-[#213029] px-4 py-3 text-sm font-semibold text-[#e6ece8]">
+          <section className="border border-[#222b38] bg-[#10151c]">
+            <div className="border-b border-[#222b38] px-4 py-3 text-sm font-semibold text-[#eef2f6]">
               Validation Issues ({validatedDataset.qualityReport.validationWarnings.length})
             </div>
             {validatedDataset.qualityReport.validationWarnings.length === 0 ? (
-              <div className="flex items-center gap-2 p-5 text-xs text-[#42b87e]">
+              <div className="flex items-center gap-2 p-5 text-xs text-[#3ec481]">
                 <CheckCircle2 className="h-4 w-4" />
                 Zero validation issues detected across current mappings.
               </div>
             ) : (
               <div className="max-h-96 overflow-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 border-b border-[#213029] bg-[#0b110f] text-[11px] uppercase tracking-wider text-[#687c71]">
+                  <thead className="sticky top-0 border-b border-[#222b38] bg-[#0b0e13] text-[11px] uppercase tracking-wider text-[#768598]">
                     <tr>
                       <th className="px-3 py-2">Row</th>
                       <th className="px-3 py-2">Column</th>
@@ -1137,27 +1137,27 @@ export function EnvironmentalDataView({
                       <th className="px-3 py-2">Action Taken</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1a2620]">
+                  <tbody className="divide-y divide-[#1e2633]">
                     {validatedDataset.qualityReport.validationWarnings.slice(0, 120).map((w, i) => (
                       <tr key={i} className="hover:bg-[#131d19]">
-                        <td className="px-3 py-2 font-mono text-[#98aba0] tabular-nums">
+                        <td className="px-3 py-2 font-mono text-[#9aa8b8] tabular-nums">
                           {w.rowIndex === 0 ? 'ALL' : w.rowIndex}
                         </td>
-                        <td className="px-3 py-2 font-mono text-[#e6ece8]">{w.column}</td>
+                        <td className="px-3 py-2 font-mono text-[#eef2f6]">{w.column}</td>
                         <td
                           className={`px-3 py-2 font-mono uppercase text-[10px] ${
                             w.severity === 'error'
-                              ? 'text-[#ef6a56]'
+                              ? 'text-[#f87171]'
                               : w.severity === 'warning'
                                 ? 'text-[#f2b154]'
-                                : 'text-[#98aba0]'
+                                : 'text-[#9aa8b8]'
                           }`}
                         >
                           {w.severity}
                         </td>
-                        <td className="px-3 py-2 font-mono text-[#98aba0]">{w.type}</td>
-                        <td className="px-3 py-2 text-[#e6ece8]">{w.message}</td>
-                        <td className="px-3 py-2 text-[#687c71]">{w.actionTaken}</td>
+                        <td className="px-3 py-2 font-mono text-[#9aa8b8]">{w.type}</td>
+                        <td className="px-3 py-2 text-[#eef2f6]">{w.message}</td>
+                        <td className="px-3 py-2 text-[#768598]">{w.actionTaken}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1170,25 +1170,25 @@ export function EnvironmentalDataView({
 
       {/* STEP 4: MAP VARIABLES */}
       {step === 'map' && parsedDataset && (
-        <section className="border border-[#213029] bg-[#0f1613]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#213029] px-4 py-3">
+        <section className="border border-[#222b38] bg-[#10151c]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#222b38] px-4 py-3">
             <div>
-              <h2 className="text-sm font-semibold text-[#e6ece8]">Interactive Variable & Unit Mapping</h2>
-              <p className="text-xs text-[#687c71]">
+              <h2 className="text-sm font-semibold text-[#eef2f6]">Interactive Variable & Unit Mapping</h2>
+              <p className="text-xs text-[#768598]">
                 Ambiguous or unknown columns remain disabled until you explicitly map and confirm units.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setStep('transform')}
-              className="bg-[#2d9e68] px-3 py-1.5 text-xs font-medium text-[#06110b] hover:bg-[#42b87e] cursor-pointer"
+              className="bg-[#28a366] px-3 py-1.5 text-xs font-medium text-[#06110b] hover:bg-[#3ec481] cursor-pointer"
             >
               Next: Review Transforms
             </button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#213029] bg-[#0b110f] text-[11px] uppercase tracking-wider text-[#687c71]">
+              <thead className="border-b border-[#222b38] bg-[#0b0e13] text-[11px] uppercase tracking-wider text-[#768598]">
                 <tr>
                   <th className="px-4 py-2.5">Use</th>
                   <th className="px-3 py-2.5">Source Column</th>
@@ -1198,7 +1198,7 @@ export function EnvironmentalDataView({
                   <th className="px-3 py-2.5">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1a2620]">
+              <tbody className="divide-y divide-[#1e2633]">
                 {parsedDataset.profiles.map((p) => {
                   const rule = mappings.find((m) => m.sourceColumn === p.column);
                   const target = rule?.targetVariable ?? p.suggestedVariable ?? 'temperature';
@@ -1216,10 +1216,10 @@ export function EnvironmentalDataView({
                               sourceUnit: rule?.sourceUnit ?? ENV_VARIABLE_META[target].canonicalUnit,
                             })
                           }
-                          className="accent-[#2d9e68] cursor-pointer"
+                          className="accent-[#28a366] cursor-pointer"
                         />
                       </td>
-                      <td className="px-3 py-2.5 font-mono text-[#e6ece8]">{p.column}</td>
+                      <td className="px-3 py-2.5 font-mono text-[#eef2f6]">{p.column}</td>
                       <td className="px-3 py-2.5">
                         <select
                           value={rule ? rule.targetVariable : ''}
@@ -1238,7 +1238,7 @@ export function EnvironmentalDataView({
                                   : ENV_VARIABLE_META[val].canonicalUnit,
                             });
                           }}
-                          className="border border-[#213029] bg-[#090e0c] px-2 py-1 text-xs text-[#e6ece8] focus:border-[#2d9e68] focus:outline-none"
+                          className="border border-[#222b38] bg-[#07090c] px-2 py-1 text-xs text-[#eef2f6] focus:border-[#28a366] focus:outline-none"
                         >
                           <option value="">-- Unmapped --</option>
                           {ALL_VAR_KEYS.map((k) => (
@@ -1257,7 +1257,7 @@ export function EnvironmentalDataView({
                               sourceUnit: e.target.value as EnvUnit,
                             })
                           }
-                          className="border border-[#213029] bg-[#090e0c] px-2 py-1 font-mono text-xs text-[#e6ece8] disabled:opacity-40 focus:border-[#2d9e68] focus:outline-none"
+                          className="border border-[#222b38] bg-[#07090c] px-2 py-1 font-mono text-xs text-[#eef2f6] disabled:opacity-40 focus:border-[#28a366] focus:outline-none"
                         >
                           {allowedUnits.map((u) => (
                             <option key={u} value={u}>
@@ -1269,18 +1269,18 @@ export function EnvironmentalDataView({
                           )}
                         </select>
                       </td>
-                      <td className="px-3 py-2.5 font-mono text-[#98aba0]">
+                      <td className="px-3 py-2.5 font-mono text-[#9aa8b8]">
                         {UNIT_LABELS[ENV_VARIABLE_META[target].canonicalUnit]}
                       </td>
                       <td className="px-3 py-2.5 text-[11px]">
                         {rule?.enabled ? (
-                          <span className="text-[#42b87e]">Active</span>
+                          <span className="text-[#3ec481]">Active</span>
                         ) : p.requiresManualMapping ? (
                           <span className="text-[#f2b154] inline-flex items-center gap-1">
                             <AlertTriangle className="h-3 w-3" /> Manual confirm
                           </span>
                         ) : (
-                          <span className="text-[#687c71]">Ignored</span>
+                          <span className="text-[#768598]">Ignored</span>
                         )}
                       </td>
                     </tr>
@@ -1295,22 +1295,22 @@ export function EnvironmentalDataView({
       {/* STEP 5: REVIEW TRANSFORMATIONS & PROVENANCE */}
       {step === 'transform' && resolvedInputs && (
         <div className="space-y-5">
-          <section className="border border-[#213029] bg-[#0f1613]">
-            <div className="flex items-center justify-between border-b border-[#213029] px-4 py-3">
-              <h2 className="text-sm font-semibold text-[#e6ece8]">
+          <section className="border border-[#222b38] bg-[#10151c]">
+            <div className="flex items-center justify-between border-b border-[#222b38] px-4 py-3">
+              <h2 className="text-sm font-semibold text-[#eef2f6]">
                 Resolved Simulation Parameters & Provenance
               </h2>
               <button
                 type="button"
                 onClick={() => setStep('configure')}
-                className="bg-[#2d9e68] px-3 py-1.5 text-xs font-medium text-[#06110b] hover:bg-[#42b87e] cursor-pointer"
+                className="bg-[#28a366] px-3 py-1.5 text-xs font-medium text-[#06110b] hover:bg-[#3ec481] cursor-pointer"
               >
                 Next: Configure Scenario
               </button>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#213029] bg-[#0b110f] text-[11px] uppercase tracking-wider text-[#687c71]">
+                <thead className="border-b border-[#222b38] bg-[#0b0e13] text-[11px] uppercase tracking-wider text-[#768598]">
                   <tr>
                     <th className="px-4 py-2.5">Parameter</th>
                     <th className="px-3 py-2.5">Value</th>
@@ -1320,26 +1320,26 @@ export function EnvironmentalDataView({
                     <th className="px-3 py-2.5">Note</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1a2620]">
+                <tbody className="divide-y divide-[#1e2633]">
                   {Object.values(resolvedInputs.paramSources).map((entry) => {
                     const b = formatOriginBadge(entry.originClassification);
                     return (
                       <tr key={entry.paramKey} className="hover:bg-[#131d19]">
-                        <td className="px-4 py-2 font-mono text-[#e6ece8]">{entry.paramKey}</td>
-                        <td className="px-3 py-2 font-mono text-[#e6ece8] tabular-nums">
+                        <td className="px-4 py-2 font-mono text-[#eef2f6]">{entry.paramKey}</td>
+                        <td className="px-3 py-2 font-mono text-[#eef2f6] tabular-nums">
                           {entry.value} {entry.unit}
                         </td>
-                        <td className="px-3 py-2 font-mono text-[#98aba0]">{entry.sourceKind}</td>
+                        <td className="px-3 py-2 font-mono text-[#9aa8b8]">{entry.sourceKind}</td>
                         <td className="px-3 py-2">
                           <span className={`inline-block border px-1.5 py-0.5 font-mono text-[10px] ${b.cls}`}>
                             {b.label}
                           </span>
                         </td>
-                        <td className="px-3 py-2 font-mono text-[#98aba0]">
+                        <td className="px-3 py-2 font-mono text-[#9aa8b8]">
                           {entry.sourceColumn ?? '—'}
                           {entry.originalUnit ? ` (${UNIT_LABELS[entry.originalUnit]})` : ''}
                         </td>
-                        <td className="px-3 py-2 text-[#687c71]">{entry.note}</td>
+                        <td className="px-3 py-2 text-[#768598]">{entry.note}</td>
                       </tr>
                     );
                   })}
@@ -1348,13 +1348,13 @@ export function EnvironmentalDataView({
             </div>
           </section>
 
-          <section className="border border-[#213029] bg-[#0f1613]">
-            <div className="border-b border-[#213029] px-4 py-3 text-sm font-semibold text-[#e6ece8]">
+          <section className="border border-[#222b38] bg-[#10151c]">
+            <div className="border-b border-[#222b38] px-4 py-3 text-sm font-semibold text-[#eef2f6]">
               Transformation & Conversion Log ({resolvedInputs.transformations.length})
             </div>
             <div className="max-h-72 overflow-auto">
               <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 border-b border-[#213029] bg-[#0b110f] text-[11px] uppercase tracking-wider text-[#687c71]">
+                <thead className="sticky top-0 border-b border-[#222b38] bg-[#0b0e13] text-[11px] uppercase tracking-wider text-[#768598]">
                   <tr>
                     <th className="px-3 py-2">Stage</th>
                     <th className="px-3 py-2">Field</th>
@@ -1363,14 +1363,14 @@ export function EnvironmentalDataView({
                     <th className="px-3 py-2">Example</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1a2620]">
+                <tbody className="divide-y divide-[#1e2633]">
                   {resolvedInputs.transformations.map((t, i) => (
                     <tr key={i} className="hover:bg-[#131d19]">
-                      <td className="px-3 py-2 font-mono text-[#42b87e]">{t.stage}</td>
-                      <td className="px-3 py-2 font-mono text-[#e6ece8]">{t.field}</td>
-                      <td className="px-3 py-2 font-mono text-[#98aba0] tabular-nums">{t.affectedCount}</td>
-                      <td className="px-3 py-2 text-[#e6ece8]">{t.description}</td>
-                      <td className="px-3 py-2 font-mono text-[#687c71]">
+                      <td className="px-3 py-2 font-mono text-[#3ec481]">{t.stage}</td>
+                      <td className="px-3 py-2 font-mono text-[#eef2f6]">{t.field}</td>
+                      <td className="px-3 py-2 font-mono text-[#9aa8b8] tabular-nums">{t.affectedCount}</td>
+                      <td className="px-3 py-2 text-[#eef2f6]">{t.description}</td>
+                      <td className="px-3 py-2 font-mono text-[#768598]">
                         {t.exampleBefore && t.exampleAfter ? `${t.exampleBefore} → ${t.exampleAfter}` : '—'}
                       </td>
                     </tr>
@@ -1385,27 +1385,27 @@ export function EnvironmentalDataView({
       {/* STEP 6: CONFIGURE SCENARIO */}
       {step === 'configure' && (
         <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-          <section className="border border-[#213029] bg-[#0f1613] p-5 space-y-4">
+          <section className="border border-[#222b38] bg-[#10151c] p-5 space-y-4">
             <div className="flex items-center gap-2">
-              <SlidersHorizontal className="h-4 w-4 text-[#42b87e]" />
-              <h2 className="text-sm font-semibold text-[#e6ece8]">Configure Offline Simulation Scenario</h2>
+              <SlidersHorizontal className="h-4 w-4 text-[#3ec481]" />
+              <h2 className="text-sm font-semibold text-[#eef2f6]">Configure Offline Simulation Scenario</h2>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#687c71]">
+                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#768598]">
                   Scenario Name
                 </label>
                 <input
                   type="text"
                   value={scenarioName}
                   onChange={(e) => setScenarioName(e.target.value)}
-                  className="w-full border border-[#213029] bg-[#090e0c] px-3 py-2 text-xs text-[#e6ece8] focus:border-[#2d9e68] focus:outline-none"
+                  className="w-full border border-[#222b38] bg-[#07090c] px-3 py-2 text-xs text-[#eef2f6] focus:border-[#28a366] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#687c71]">
+                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#768598]">
                   Terrain Preset
                 </label>
                 <select
@@ -1415,7 +1415,7 @@ export function EnvironmentalDataView({
                     setPresetId(next);
                     setIgnition({ ...PRESET_META[next].defaultIgnition });
                   }}
-                  className="w-full border border-[#213029] bg-[#090e0c] px-2.5 py-2 text-xs text-[#e6ece8] focus:border-[#2d9e68] focus:outline-none"
+                  className="w-full border border-[#222b38] bg-[#07090c] px-2.5 py-2 text-xs text-[#eef2f6] focus:border-[#28a366] focus:outline-none"
                 >
                   {(Object.keys(PRESET_META) as TerrainPresetId[]).map((id) => (
                     <option key={id} value={id}>
@@ -1426,19 +1426,19 @@ export function EnvironmentalDataView({
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#687c71]">
+                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#768598]">
                   Deterministic Seed
                 </label>
                 <input
                   type="number"
                   value={seed}
                   onChange={(e) => setSeed(Number(e.target.value) || 0)}
-                  className="w-full border border-[#213029] bg-[#090e0c] px-3 py-2 font-mono text-xs text-[#e6ece8] tabular-nums focus:border-[#2d9e68] focus:outline-none"
+                  className="w-full border border-[#222b38] bg-[#07090c] px-3 py-2 font-mono text-xs text-[#eef2f6] tabular-nums focus:border-[#28a366] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#687c71]">
+                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#768598]">
                   Duration (10-min steps, 1–90)
                 </label>
                 <input
@@ -1447,13 +1447,13 @@ export function EnvironmentalDataView({
                   max={90}
                   value={durationSteps}
                   onChange={(e) => setDurationSteps(Math.max(1, Math.min(90, Number(e.target.value) || 1)))}
-                  className="w-full border border-[#213029] bg-[#090e0c] px-3 py-2 font-mono text-xs text-[#e6ece8] tabular-nums focus:border-[#2d9e68] focus:outline-none"
+                  className="w-full border border-[#222b38] bg-[#07090c] px-3 py-2 font-mono text-xs text-[#eef2f6] tabular-nums focus:border-[#28a366] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#687c71]">
+                  <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#768598]">
                     Ignition X
                   </label>
                   <input
@@ -1467,11 +1467,11 @@ export function EnvironmentalDataView({
                         x: Math.max(0, Math.min(63, Math.round(Number(e.target.value) || 0))),
                       }))
                     }
-                    className="w-full border border-[#213029] bg-[#090e0c] px-2.5 py-2 font-mono text-xs text-[#e6ece8] tabular-nums"
+                    className="w-full border border-[#222b38] bg-[#07090c] px-2.5 py-2 font-mono text-xs text-[#eef2f6] tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#687c71]">
+                  <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#768598]">
                     Ignition Y
                   </label>
                   <input
@@ -1485,19 +1485,19 @@ export function EnvironmentalDataView({
                         y: Math.max(0, Math.min(63, Math.round(Number(e.target.value) || 0))),
                       }))
                     }
-                    className="w-full border border-[#213029] bg-[#090e0c] px-2.5 py-2 font-mono text-xs text-[#e6ece8] tabular-nums"
+                    className="w-full border border-[#222b38] bg-[#07090c] px-2.5 py-2 font-mono text-xs text-[#eef2f6] tabular-nums"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#687c71]">
+                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#768598]">
                   Multi-Record Aggregation
                 </label>
                 <select
                   value={aggregationStrategy}
                   onChange={(e) => setAggregationStrategy(e.target.value as EnvAggregationStrategy)}
-                  className="w-full border border-[#213029] bg-[#090e0c] px-2.5 py-2 text-xs text-[#e6ece8]"
+                  className="w-full border border-[#222b38] bg-[#07090c] px-2.5 py-2 text-xs text-[#eef2f6]"
                 >
                   <option value="mean">Mean</option>
                   <option value="median">Median</option>
@@ -1507,13 +1507,13 @@ export function EnvironmentalDataView({
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#687c71]">
+                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#768598]">
                   Temporal Mode
                 </label>
                 <select
                   value={temporalMode}
                   onChange={(e) => setTemporalMode(e.target.value as EnvTemporalMode)}
-                  className="w-full border border-[#213029] bg-[#090e0c] px-2.5 py-2 text-xs text-[#e6ece8]"
+                  className="w-full border border-[#222b38] bg-[#07090c] px-2.5 py-2 text-xs text-[#eef2f6]"
                 >
                   <option value="static_aggregated">Static Aggregated</option>
                   <option
@@ -1526,25 +1526,25 @@ export function EnvironmentalDataView({
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#687c71]">
+                <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#768598]">
                   Description
                 </label>
                 <textarea
                   value={scenarioDesc}
                   onChange={(e) => setScenarioDesc(e.target.value)}
                   rows={2}
-                  className="w-full border border-[#213029] bg-[#090e0c] p-2.5 text-xs text-[#e6ece8]"
+                  className="w-full border border-[#222b38] bg-[#07090c] p-2.5 text-xs text-[#eef2f6]"
                 />
               </div>
             </div>
 
-            <div className="space-y-2 border-t border-[#213029] pt-3 text-xs text-[#98aba0]">
+            <div className="space-y-2 border-t border-[#222b38] pt-3 text-xs text-[#9aa8b8]">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={deriveElevationOffset}
                   onChange={(e) => setDeriveElevationOffset(e.target.checked)}
-                  className="accent-[#2d9e68]"
+                  className="accent-[#28a366]"
                 />
                 Derive terrain elevation offset relative to preset mean elevation
               </label>
@@ -1553,7 +1553,7 @@ export function EnvironmentalDataView({
                   type="checkbox"
                   checked={deriveMoistureFromPrecipitation}
                   onChange={(e) => setDeriveMoistureFromPrecipitation(e.target.checked)}
-                  className="accent-[#2d9e68]"
+                  className="accent-[#28a366]"
                 />
                 Opt-in heuristic: adjust vegetation moisture from precipitation when moisture is missing
               </label>
@@ -1570,32 +1570,32 @@ export function EnvironmentalDataView({
                     params: effectiveParams,
                   })
                 }
-                className="inline-flex items-center gap-1.5 border border-[#2d9e68]/60 bg-[#15201b] px-3.5 py-2 text-xs font-medium text-[#e6ece8] hover:bg-[#1b2b24] cursor-pointer"
+                className="inline-flex items-center gap-1.5 border border-[#28a366]/60 bg-[#15201b] px-3.5 py-2 text-xs font-medium text-[#eef2f6] hover:bg-[#1b2b24] cursor-pointer"
               >
-                <Layers className="h-3.5 w-3.5 text-[#42b87e]" />
+                <Layers className="h-3.5 w-3.5 text-[#3ec481]" />
                 Apply to Live Simulation
               </button>
               <button
                 type="button"
                 onClick={() => setStep('run')}
-                className="bg-[#2d9e68] px-4 py-2 text-xs font-medium text-[#06110b] hover:bg-[#42b87e] cursor-pointer"
+                className="bg-[#28a366] px-4 py-2 text-xs font-medium text-[#06110b] hover:bg-[#3ec481] cursor-pointer"
               >
                 Next: Run Offline Simulation
               </button>
             </div>
           </section>
 
-          <aside className="border border-[#213029] bg-[#0f1613] p-5 space-y-3">
-            <h3 className="text-sm font-semibold text-[#e6ece8]">Effective Parameters</h3>
-            <div className="divide-y divide-[#1a2620] text-xs font-mono tabular-nums">
+          <aside className="border border-[#222b38] bg-[#10151c] p-5 space-y-3">
+            <h3 className="text-sm font-semibold text-[#eef2f6]">Effective Parameters</h3>
+            <div className="divide-y divide-[#1e2633] text-xs font-mono tabular-nums">
               {(Object.keys(effectiveParams) as Array<keyof EnvironmentalParams>).map((k) => {
                 const src = resolvedInputs?.paramSources[k];
                 return (
                   <div key={k} className="flex items-center justify-between py-2">
-                    <span className="text-[#98aba0]">{k}</span>
-                    <span className="text-[#e6ece8]">
+                    <span className="text-[#9aa8b8]">{k}</span>
+                    <span className="text-[#eef2f6]">
                       {effectiveParams[k]}
-                      {src?.sourceKind === 'supplied' && <span className="ml-1.5 text-[#42b87e]">●</span>}
+                      {src?.sourceKind === 'supplied' && <span className="ml-1.5 text-[#3ec481]">●</span>}
                       {src?.sourceKind === 'derived' && <span className="ml-1.5 text-[#8bc2f0]">●</span>}
                       {src?.sourceKind === 'estimated_imputed' && <span className="ml-1.5 text-[#f2b154]">●</span>}
                       {(!src || src.sourceKind === 'defaulted') && <span className="ml-1.5 text-[#4b5d53]">○</span>}
@@ -1604,11 +1604,11 @@ export function EnvironmentalDataView({
                 );
               })}
             </div>
-            <div className="pt-2 text-[11px] text-[#687c71] space-y-1">
+            <div className="pt-2 text-[11px] text-[#768598] space-y-1">
               <div>Spatial overrides queued: {resolvedInputs?.spatialOverrides.length ?? 0} cell(s)</div>
               <div>Temporal sequence length: {resolvedInputs?.temporalSequence.length ?? 0} step(s)</div>
               <div>
-                <span className="text-[#42b87e]">●</span> supplied ·{' '}
+                <span className="text-[#3ec481]">●</span> supplied ·{' '}
                 <span className="text-[#8bc2f0]">●</span> derived ·{' '}
                 <span className="text-[#f2b154]">●</span> imputed ·{' '}
                 <span className="text-[#4b5d53]">○</span> default
@@ -1620,11 +1620,11 @@ export function EnvironmentalDataView({
 
       {/* STEP 7: RUN OFFLINE */}
       {step === 'run' && (
-        <section className="border border-[#213029] bg-[#0f1613] p-6 space-y-5">
+        <section className="border border-[#222b38] bg-[#10151c] p-6 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1.5">
-              <h2 className="text-base font-semibold text-[#e6ece8]">Execute Offline Wildfire Scenario</h2>
-              <p className="max-w-2xl text-xs text-[#98aba0]">
+              <h2 className="text-base font-semibold text-[#eef2f6]">Execute Offline Wildfire Scenario</h2>
+              <p className="max-w-2xl text-xs text-[#9aa8b8]">
                 Runs THE FIRELINE&apos;s deterministic 64 × 64 cellular automaton directly in-browser with zero dependency
                 on Gemini, Adaption AI, or external network connectivity.
               </p>
@@ -1635,21 +1635,21 @@ export function EnvironmentalDataView({
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
-            <div className="border border-[#213029] bg-[#090e0c] p-3">
-              <div className="text-[#687c71]">Preset</div>
-              <div className="mt-1 font-mono text-[#e6ece8]">{currentPresetMeta.name}</div>
+            <div className="border border-[#222b38] bg-[#07090c] p-3">
+              <div className="text-[#768598]">Preset</div>
+              <div className="mt-1 font-mono text-[#eef2f6]">{currentPresetMeta.name}</div>
             </div>
-            <div className="border border-[#213029] bg-[#090e0c] p-3">
-              <div className="text-[#687c71]">Seed</div>
-              <div className="mt-1 font-mono text-[#e6ece8] tabular-nums">{seed}</div>
+            <div className="border border-[#222b38] bg-[#07090c] p-3">
+              <div className="text-[#768598]">Seed</div>
+              <div className="mt-1 font-mono text-[#eef2f6] tabular-nums">{seed}</div>
             </div>
-            <div className="border border-[#213029] bg-[#090e0c] p-3">
-              <div className="text-[#687c71]">Duration</div>
-              <div className="mt-1 font-mono text-[#e6ece8] tabular-nums">{durationSteps} steps ({durationSteps * 10} min)</div>
+            <div className="border border-[#222b38] bg-[#07090c] p-3">
+              <div className="text-[#768598]">Duration</div>
+              <div className="mt-1 font-mono text-[#eef2f6] tabular-nums">{durationSteps} steps ({durationSteps * 10} min)</div>
             </div>
-            <div className="border border-[#213029] bg-[#090e0c] p-3">
-              <div className="text-[#687c71]">Temporal Mode</div>
-              <div className="mt-1 font-mono text-[#e6ece8]">
+            <div className="border border-[#222b38] bg-[#07090c] p-3">
+              <div className="text-[#768598]">Temporal Mode</div>
+              <div className="mt-1 font-mono text-[#eef2f6]">
                 {temporalMode === 'step_sequence' && (resolvedInputs?.temporalSequence.length ?? 0) >= 2
                   ? 'Step Sequence'
                   : 'Static Aggregated'}
@@ -1661,12 +1661,12 @@ export function EnvironmentalDataView({
             <button
               type="button"
               onClick={handleRunOfflineSimulation}
-              className="inline-flex items-center gap-2 bg-[#2d9e68] px-5 py-2.5 text-xs font-semibold text-[#06110b] hover:bg-[#42b87e] cursor-pointer"
+              className="inline-flex items-center gap-2 bg-[#28a366] px-5 py-2.5 text-xs font-semibold text-[#06110b] hover:bg-[#3ec481] cursor-pointer"
             >
               <Play className="h-4 w-4" />
               Run Offline Simulation
             </button>
-            <span className="text-[11px] font-mono text-[#42b87e]">
+            <span className="text-[11px] font-mono text-[#3ec481]">
               100% deterministic · Identical seed + inputs yield identical checksum
             </span>
           </div>
@@ -1677,7 +1677,7 @@ export function EnvironmentalDataView({
       {step === 'results' && (
         <div className="space-y-5">
           {!lastResult ? (
-            <div className="border border-[#213029] bg-[#0f1613] p-6 text-xs text-[#98aba0]">
+            <div className="border border-[#222b38] bg-[#10151c] p-6 text-xs text-[#9aa8b8]">
               No simulation result yet. Open step 7 to execute an offline scenario run.
             </div>
           ) : (
@@ -1691,22 +1691,22 @@ export function EnvironmentalDataView({
                   { k: 'Spatial Overrides', v: String(lastResult.spatialOverridesApplied) },
                   { k: 'Checksum', v: String(lastResult.finalGridSnapshotChecksum) },
                 ].map((item) => (
-                  <div key={item.k} className="border border-[#213029] bg-[#0f1613] p-3.5">
-                    <div className="text-[11px] uppercase tracking-wider text-[#687c71]">{item.k}</div>
-                    <div className="mt-1 font-mono text-sm font-semibold text-[#e6ece8] tabular-nums">
+                  <div key={item.k} className="border border-[#222b38] bg-[#10151c] p-3.5">
+                    <div className="text-[11px] uppercase tracking-wider text-[#768598]">{item.k}</div>
+                    <div className="mt-1 font-mono text-sm font-semibold text-[#eef2f6] tabular-nums">
                       {item.v}
                     </div>
                   </div>
                 ))}
               </div>
 
-              <section className="border border-[#213029] bg-[#0f1613] p-5 space-y-3">
+              <section className="border border-[#222b38] bg-[#10151c] p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-sm font-semibold text-[#e6ece8]">
+                    <h2 className="text-sm font-semibold text-[#eef2f6]">
                       Fire Progression Trajectory ({lastResult.temporalModeUsed})
                     </h2>
-                    <p className="text-xs text-[#687c71]">
+                    <p className="text-xs text-[#768598]">
                       Offline Verified: {String(lastResult.offlineVerified)} · External AI Used:{' '}
                       {String(lastResult.externalAiUsed)} · Runtime: {lastResult.runtimeMs} ms
                     </p>
@@ -1715,7 +1715,7 @@ export function EnvironmentalDataView({
                     <button
                       type="button"
                       onClick={() => setStep('assets')}
-                      className="bg-[#2d9e68] px-3 py-1.5 text-xs font-medium text-[#06110b] hover:bg-[#42b87e] cursor-pointer"
+                      className="bg-[#28a366] px-3 py-1.5 text-xs font-medium text-[#06110b] hover:bg-[#3ec481] cursor-pointer"
                     >
                       Save & Export Assets
                     </button>
@@ -1724,11 +1724,11 @@ export function EnvironmentalDataView({
                 <OfflineTrajectoryChart history={lastResult.history} />
               </section>
 
-              <section className="border border-[#213029] bg-[#0f1613] p-4 space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#98aba0]">
+              <section className="border border-[#222b38] bg-[#10151c] p-4 space-y-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#9aa8b8]">
                   Scientific Limitations & Disclosures
                 </h3>
-                <ul className="list-disc pl-4 text-xs text-[#98aba0] space-y-1">
+                <ul className="list-disc pl-4 text-xs text-[#9aa8b8] space-y-1">
                   {lastResult.limitations.map((lim, i) => (
                     <li key={i}>{lim}</li>
                   ))}
@@ -1743,9 +1743,9 @@ export function EnvironmentalDataView({
       {step === 'assets' && (
         <div className="space-y-5">
           <div className="grid gap-4 md:grid-cols-2">
-            <section className="border border-[#213029] bg-[#0f1613] p-5 space-y-3">
-              <h2 className="text-sm font-semibold text-[#e6ece8]">Persist Reusable Assets</h2>
-              <p className="text-xs text-[#687c71]">
+            <section className="border border-[#222b38] bg-[#10151c] p-5 space-y-3">
+              <h2 className="text-sm font-semibold text-[#eef2f6]">Persist Reusable Assets</h2>
+              <p className="text-xs text-[#768598]">
                 Raw dataset content is stored once inside the dataset asset; scenarios reference it by ID to avoid
                 redundant copies.
               </p>
@@ -1754,16 +1754,16 @@ export function EnvironmentalDataView({
                   type="button"
                   disabled={busyAction || !parsedDataset}
                   onClick={() => void handleSaveDatasetAsset()}
-                  className="inline-flex items-center gap-1.5 border border-[#2d9e68]/60 bg-[#15201b] px-3.5 py-2 text-xs font-medium text-[#e6ece8] hover:bg-[#1a2922] disabled:opacity-40 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 border border-[#28a366]/60 bg-[#15201b] px-3.5 py-2 text-xs font-medium text-[#eef2f6] hover:bg-[#1a2922] disabled:opacity-40 cursor-pointer"
                 >
-                  <Save className="h-3.5 w-3.5 text-[#42b87e]" />
+                  <Save className="h-3.5 w-3.5 text-[#3ec481]" />
                   Save Dataset Asset
                 </button>
                 <button
                   type="button"
                   disabled={busyAction}
                   onClick={() => void handleSaveScenarioAsset()}
-                  className="inline-flex items-center gap-1.5 bg-[#2d9e68] px-3.5 py-2 text-xs font-medium text-[#06110b] hover:bg-[#42b87e] disabled:opacity-40 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 bg-[#28a366] px-3.5 py-2 text-xs font-medium text-[#06110b] hover:bg-[#3ec481] disabled:opacity-40 cursor-pointer"
                 >
                   <Save className="h-3.5 w-3.5" />
                   Save Scenario Asset
@@ -1771,15 +1771,15 @@ export function EnvironmentalDataView({
               </div>
             </section>
 
-            <section className="border border-[#213029] bg-[#0f1613] p-5 space-y-3">
-              <h2 className="text-sm font-semibold text-[#e6ece8]">Export Data & Reports</h2>
+            <section className="border border-[#222b38] bg-[#10151c] p-5 space-y-3">
+              <h2 className="text-sm font-semibold text-[#eef2f6]">Export Data & Reports</h2>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={handleExportBundle}
-                  className="inline-flex items-center gap-1.5 border border-[#213029] bg-[#0b110f] px-3 py-1.5 text-xs text-[#e6ece8] hover:border-[#2d9e68] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 border border-[#222b38] bg-[#0b0e13] px-3 py-1.5 text-xs text-[#eef2f6] hover:border-[#28a366] cursor-pointer"
                 >
-                  <FileJson className="h-3.5 w-3.5 text-[#42b87e]" />
+                  <FileJson className="h-3.5 w-3.5 text-[#3ec481]" />
                   Scenario Bundle JSON
                 </button>
                 <button
@@ -1793,9 +1793,9 @@ export function EnvironmentalDataView({
                       'text/csv'
                     )
                   }
-                  className="inline-flex items-center gap-1.5 border border-[#213029] bg-[#0b110f] px-3 py-1.5 text-xs text-[#e6ece8] hover:border-[#2d9e68] disabled:opacity-40 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 border border-[#222b38] bg-[#0b0e13] px-3 py-1.5 text-xs text-[#eef2f6] hover:border-[#28a366] disabled:opacity-40 cursor-pointer"
                 >
-                  <FileSpreadsheet className="h-3.5 w-3.5 text-[#42b87e]" />
+                  <FileSpreadsheet className="h-3.5 w-3.5 text-[#3ec481]" />
                   Cleaned CSV
                 </button>
                 <button
@@ -1809,9 +1809,9 @@ export function EnvironmentalDataView({
                       'application/json'
                     )
                   }
-                  className="inline-flex items-center gap-1.5 border border-[#213029] bg-[#0b110f] px-3 py-1.5 text-xs text-[#e6ece8] hover:border-[#2d9e68] disabled:opacity-40 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 border border-[#222b38] bg-[#0b0e13] px-3 py-1.5 text-xs text-[#eef2f6] hover:border-[#28a366] disabled:opacity-40 cursor-pointer"
                 >
-                  <Download className="h-3.5 w-3.5 text-[#98aba0]" />
+                  <Download className="h-3.5 w-3.5 text-[#9aa8b8]" />
                   Cleaned JSON
                 </button>
                 <button
@@ -1825,9 +1825,9 @@ export function EnvironmentalDataView({
                       'application/json'
                     )
                   }
-                  className="inline-flex items-center gap-1.5 border border-[#213029] bg-[#0b110f] px-3 py-1.5 text-xs text-[#e6ece8] hover:border-[#2d9e68] disabled:opacity-40 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 border border-[#222b38] bg-[#0b0e13] px-3 py-1.5 text-xs text-[#eef2f6] hover:border-[#28a366] disabled:opacity-40 cursor-pointer"
                 >
-                  <Download className="h-3.5 w-3.5 text-[#98aba0]" />
+                  <Download className="h-3.5 w-3.5 text-[#9aa8b8]" />
                   Quality JSON
                 </button>
                 <button
@@ -1841,7 +1841,7 @@ export function EnvironmentalDataView({
                       'text/csv'
                     )
                   }
-                  className="inline-flex items-center gap-1.5 border border-[#213029] bg-[#0b110f] px-3 py-1.5 text-xs text-[#e6ece8] hover:border-[#2d9e68] disabled:opacity-40 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 border border-[#222b38] bg-[#0b0e13] px-3 py-1.5 text-xs text-[#eef2f6] hover:border-[#28a366] disabled:opacity-40 cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5 text-[#f2b154]" />
                   Issues CSV
@@ -1858,27 +1858,27 @@ export function EnvironmentalDataView({
                       'text/csv'
                     );
                   }}
-                  className="inline-flex items-center gap-1.5 border border-[#213029] bg-[#0b110f] px-3 py-1.5 text-xs text-[#e6ece8] hover:border-[#2d9e68] disabled:opacity-40 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 border border-[#222b38] bg-[#0b0e13] px-3 py-1.5 text-xs text-[#eef2f6] hover:border-[#28a366] disabled:opacity-40 cursor-pointer"
                 >
-                  <Download className="h-3.5 w-3.5 text-[#42b87e]" />
+                  <Download className="h-3.5 w-3.5 text-[#3ec481]" />
                   Sim History CSV
                 </button>
               </div>
             </section>
           </div>
 
-          <section className="border border-[#213029] bg-[#0f1613]">
-            <div className="border-b border-[#213029] px-4 py-3 text-sm font-semibold text-[#e6ece8]">
+          <section className="border border-[#222b38] bg-[#10151c]">
+            <div className="border-b border-[#222b38] px-4 py-3 text-sm font-semibold text-[#eef2f6]">
               Saved Environmental Datasets ({savedDatasets.length})
             </div>
             {loadingAssets ? (
-              <div className="p-4 text-xs text-[#687c71]">Loading saved assets...</div>
+              <div className="p-4 text-xs text-[#768598]">Loading saved assets...</div>
             ) : savedDatasets.length === 0 ? (
-              <div className="p-4 text-xs text-[#687c71]">No saved datasets yet.</div>
+              <div className="p-4 text-xs text-[#768598]">No saved datasets yet.</div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#213029] bg-[#0b110f] text-[11px] uppercase tracking-wider text-[#687c71]">
+                  <thead className="border-b border-[#222b38] bg-[#0b0e13] text-[11px] uppercase tracking-wider text-[#768598]">
                     <tr>
                       <th className="px-4 py-2">Name</th>
                       <th className="px-3 py-2">Origin</th>
@@ -1887,34 +1887,34 @@ export function EnvironmentalDataView({
                       <th className="px-3 py-2 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1a2620]">
+                  <tbody className="divide-y divide-[#1e2633]">
                     {savedDatasets.map((d) => {
                       const b = formatOriginBadge(d.originClassification);
                       return (
                         <tr key={d.id} className="hover:bg-[#131d19]">
-                          <td className="px-4 py-2.5 text-[#e6ece8]">
+                          <td className="px-4 py-2.5 text-[#eef2f6]">
                             <div>{d.name}</div>
-                            <div className="font-mono text-[10px] text-[#687c71]">{d.id}</div>
+                            <div className="font-mono text-[10px] text-[#768598]">{d.id}</div>
                           </td>
                           <td className="px-3 py-2.5">
                             <span className={`border px-1.5 py-0.5 font-mono text-[10px] ${b.cls}`}>
                               {b.label}
                             </span>
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-[#98aba0] tabular-nums">{d.recordCount}</td>
-                          <td className="px-3 py-2.5 font-mono uppercase text-[#98aba0]">{d.format}</td>
+                          <td className="px-3 py-2.5 font-mono text-[#9aa8b8] tabular-nums">{d.recordCount}</td>
+                          <td className="px-3 py-2.5 font-mono uppercase text-[#9aa8b8]">{d.format}</td>
                           <td className="px-3 py-2.5 text-right whitespace-nowrap space-x-2">
                             <button
                               type="button"
                               onClick={() => handleLoadDatasetAsset(d)}
-                              className="inline-flex items-center gap-1 border border-[#2d9e68]/50 px-2 py-1 text-[11px] text-[#42b87e] hover:bg-[#15201b] cursor-pointer"
+                              className="inline-flex items-center gap-1 border border-[#28a366]/50 px-2 py-1 text-[11px] text-[#3ec481] hover:bg-[#15201b] cursor-pointer"
                             >
                               <RotateCcw className="h-3 w-3" /> Reload
                             </button>
                             <button
                               type="button"
                               onClick={() => void handleDeleteDataset(d.id)}
-                              className="inline-flex items-center gap-1 border border-[#ef6a56]/40 px-2 py-1 text-[11px] text-[#ef6a56] hover:bg-[#241310] cursor-pointer"
+                              className="inline-flex items-center gap-1 border border-[#f87171]/40 px-2 py-1 text-[11px] text-[#f87171] hover:bg-[#241310] cursor-pointer"
                             >
                               <Trash2 className="h-3 w-3" /> Delete
                             </button>
@@ -1928,18 +1928,18 @@ export function EnvironmentalDataView({
             )}
           </section>
 
-          <section className="border border-[#213029] bg-[#0f1613]">
-            <div className="border-b border-[#213029] px-4 py-3 text-sm font-semibold text-[#e6ece8]">
+          <section className="border border-[#222b38] bg-[#10151c]">
+            <div className="border-b border-[#222b38] px-4 py-3 text-sm font-semibold text-[#eef2f6]">
               Saved Offline Scenarios ({savedScenarios.length})
             </div>
             {loadingAssets ? (
-              <div className="p-4 text-xs text-[#687c71]">Loading saved scenarios...</div>
+              <div className="p-4 text-xs text-[#768598]">Loading saved scenarios...</div>
             ) : savedScenarios.length === 0 ? (
-              <div className="p-4 text-xs text-[#687c71]">No saved offline scenarios yet.</div>
+              <div className="p-4 text-xs text-[#768598]">No saved offline scenarios yet.</div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#213029] bg-[#0b110f] text-[11px] uppercase tracking-wider text-[#687c71]">
+                  <thead className="border-b border-[#222b38] bg-[#0b0e13] text-[11px] uppercase tracking-wider text-[#768598]">
                     <tr>
                       <th className="px-4 py-2">Scenario</th>
                       <th className="px-3 py-2">Preset / Seed</th>
@@ -1948,16 +1948,16 @@ export function EnvironmentalDataView({
                       <th className="px-3 py-2 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1a2620]">
+                  <tbody className="divide-y divide-[#1e2633]">
                     {savedScenarios.map((s) => {
                       const b = formatOriginBadge(s.config.scenarioClassification);
                       return (
                         <tr key={s.config.id} className="hover:bg-[#131d19]">
-                          <td className="px-4 py-2.5 text-[#e6ece8]">
+                          <td className="px-4 py-2.5 text-[#eef2f6]">
                             <div>{s.config.name}</div>
-                            <div className="font-mono text-[10px] text-[#687c71]">{s.config.id}</div>
+                            <div className="font-mono text-[10px] text-[#768598]">{s.config.id}</div>
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-[#98aba0] tabular-nums">
+                          <td className="px-3 py-2.5 font-mono text-[#9aa8b8] tabular-nums">
                             {PRESET_META[s.config.presetId].name} · {s.config.seed}
                           </td>
                           <td className="px-3 py-2.5">
@@ -1965,7 +1965,7 @@ export function EnvironmentalDataView({
                               {b.label}
                             </span>
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-[#98aba0] tabular-nums">
+                          <td className="px-3 py-2.5 font-mono text-[#9aa8b8] tabular-nums">
                             {s.lastResult
                               ? `${s.lastResult.finalMetrics.totalAffectedHa.toFixed(1)} ha · #${s.lastResult.finalGridSnapshotChecksum}`
                               : 'Not run yet'}
@@ -1974,14 +1974,14 @@ export function EnvironmentalDataView({
                             <button
                               type="button"
                               onClick={() => handleRerunScenarioAsset(s)}
-                              className="inline-flex items-center gap-1 border border-[#2d9e68]/50 px-2 py-1 text-[11px] text-[#42b87e] hover:bg-[#15201b] cursor-pointer"
+                              className="inline-flex items-center gap-1 border border-[#28a366]/50 px-2 py-1 text-[11px] text-[#3ec481] hover:bg-[#15201b] cursor-pointer"
                             >
                               <Play className="h-3 w-3" /> Re-run
                             </button>
                             <button
                               type="button"
                               onClick={() => void handleDeleteScenario(s.config.id)}
-                              className="inline-flex items-center gap-1 border border-[#ef6a56]/40 px-2 py-1 text-[11px] text-[#ef6a56] hover:bg-[#241310] cursor-pointer"
+                              className="inline-flex items-center gap-1 border border-[#f87171]/40 px-2 py-1 text-[11px] text-[#f87171] hover:bg-[#241310] cursor-pointer"
                             >
                               <Trash2 className="h-3 w-3" /> Delete
                             </button>
@@ -2006,7 +2006,7 @@ function OfflineTrajectoryChart({
   history: OfflineScenarioRunResult['history'];
 }) {
   if (history.length === 0) {
-    return <div className="text-xs text-[#687c71]">No time-series points recorded.</div>;
+    return <div className="text-xs text-[#768598]">No time-series points recorded.</div>;
   }
   const w = 720;
   const h = 190;
@@ -2039,7 +2039,7 @@ function OfflineTrajectoryChart({
 
   return (
     <div className="space-y-2">
-      <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-full bg-[#090e0c] border border-[#213029]">
+      <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-full bg-[#07090c] border border-[#222b38]">
         {[0, 0.25, 0.5, 0.75, 1].map((f) => {
           const y = padT + innerH * f;
           return (
@@ -2049,32 +2049,32 @@ function OfflineTrajectoryChart({
               y1={y}
               x2={w - padR}
               y2={y}
-              stroke="#1a2620"
+              stroke="#1e2633"
               strokeWidth={1}
             />
           );
         })}
-        <path d={affectedPath} fill="none" stroke="#42b87e" strokeWidth={2} />
-        <path d={activePath} fill="none" stroke="#ef6a56" strokeWidth={1.75} strokeDasharray="4 3" />
-        <text x={padL - 6} y={padT + 4} textAnchor="end" fill="#687c71" fontSize="10" fontFamily="monospace">
+        <path d={affectedPath} fill="none" stroke="#3ec481" strokeWidth={2} />
+        <path d={activePath} fill="none" stroke="#f87171" strokeWidth={1.75} strokeDasharray="4 3" />
+        <text x={padL - 6} y={padT + 4} textAnchor="end" fill="#768598" fontSize="10" fontFamily="monospace">
           {maxAffected.toFixed(0)}ha
         </text>
-        <text x={padL - 6} y={padT + innerH + 3} textAnchor="end" fill="#687c71" fontSize="10" fontFamily="monospace">
+        <text x={padL - 6} y={padT + innerH + 3} textAnchor="end" fill="#768598" fontSize="10" fontFamily="monospace">
           0
         </text>
-        <text x={padL} y={h - 8} fill="#687c71" fontSize="10" fontFamily="monospace">
+        <text x={padL} y={h - 8} fill="#768598" fontSize="10" fontFamily="monospace">
           t=0
         </text>
-        <text x={w - padR} y={h - 8} textAnchor="end" fill="#687c71" fontSize="10" fontFamily="monospace">
+        <text x={w - padR} y={h - 8} textAnchor="end" fill="#768598" fontSize="10" fontFamily="monospace">
           t={maxTick} ({maxTick * 10}m)
         </text>
       </svg>
-      <div className="flex flex-wrap gap-4 text-[11px] font-mono text-[#98aba0]">
+      <div className="flex flex-wrap gap-4 text-[11px] font-mono text-[#9aa8b8]">
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-0.5 w-4 bg-[#42b87e]" /> Total Affected Area (max {maxAffected.toFixed(1)} ha)
+          <span className="inline-block h-0.5 w-4 bg-[#3ec481]" /> Total Affected Area (max {maxAffected.toFixed(1)} ha)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-[#ef6a56]" /> Active Burning Cells (peak {maxActive})
+          <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-[#f87171]" /> Active Burning Cells (peak {maxActive})
         </span>
       </div>
     </div>

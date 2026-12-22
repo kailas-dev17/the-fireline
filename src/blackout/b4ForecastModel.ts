@@ -1,6 +1,7 @@
 import { formatCellIdFromCoords } from './cellMapping.ts';
 import type { BlackoutDatasetService } from './datasetService.ts';
 import type { BlackoutReconstructionService } from './b3ReconstructionService.ts';
+import type { CalibrationRestrictionOptions } from './reliabilityModel.ts';
 import {
   evaluateBinaryPredictions,
   predictLogisticProbability,
@@ -387,14 +388,23 @@ function computeCellHorizonProbabilities(options: {
 export function calibrateAndValidateB4OnCal01(
   datasetService: BlackoutDatasetService,
   reconstructionService: BlackoutReconstructionService,
-  reconstructCached: (scenarioId: string, cutoffStep: number) => ReconstructedCheckpointBundle
+  reconstructCached: (scenarioId: string, cutoffStep: number) => ReconstructedCheckpointBundle,
+  restrictions?: CalibrationRestrictionOptions
 ): {
   parameters: B4CalibratedParameters;
   validationReport: B4CalibrationValidationReport;
 } {
+  const allowedCutoffSet = restrictions?.allowedCalibrationCutoffs
+    ? new Set(restrictions.allowedCalibrationCutoffs)
+    : null;
+
   const calCheckpoints = datasetService
     .getCheckpoints(CALIBRATION_SCENARIO)
-    .filter((c) => c.cutoff_step !== null)
+    .filter(
+      (c) =>
+        c.cutoff_step !== null &&
+        (allowedCutoffSet === null || allowedCutoffSet.has(c.cutoff_step))
+    )
     .sort((a, b) => a.cutoff_step! - b.cutoff_step!);
 
   const truthByCutoff = new Map<number, CalibrationTruthRecord[]>();
@@ -404,7 +414,10 @@ export function calibrateAndValidateB4OnCal01(
     if (rows.length > 0) truthByCutoff.set(cutoff, rows);
   }
 
-  const survivalCurve = estimateCal01BurnSurvivalCurve(truthByCutoff);
+  const survivalCurve = estimateCal01BurnSurvivalCurve(
+    truthByCutoff,
+    restrictions?.allowedCalibrationCutoffs
+  );
 
   interface CalB4CheckpointData {
     cutoffStep: number;

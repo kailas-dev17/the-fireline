@@ -1,6 +1,9 @@
 import { parseCellId } from './cellMapping.ts';
 import type { BlackoutDatasetService } from './datasetService.ts';
-import { estimateSensorReliabilityFromCal01 } from './reliabilityModel.ts';
+import {
+  estimateSensorReliabilityFromCal01,
+  type CalibrationRestrictionOptions,
+} from './reliabilityModel.ts';
 import { fuseThermalObservations } from './thermalFusion.ts';
 import { fuseWeatherObservations } from './weatherFusion.ts';
 import type {
@@ -28,10 +31,11 @@ export interface BlackoutFusionService {
  * - Never mixes observations across CAL01, BLIND01, and BLIND02.
  */
 export function createBlackoutFusionService(
-  datasetService: BlackoutDatasetService
+  datasetService: BlackoutDatasetService,
+  calibrationRestrictions?: CalibrationRestrictionOptions
 ): BlackoutFusionService {
   const bundle = datasetService.dataset;
-  const reliabilityModel = estimateSensorReliabilityFromCal01(bundle);
+  const reliabilityModel = estimateSensorReliabilityFromCal01(bundle, calibrationRestrictions);
 
   const sourceReliabilityScores: Record<string, number> = {};
   for (const [sid, prof] of Object.entries(reliabilityModel.sources)) {

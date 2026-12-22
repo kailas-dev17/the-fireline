@@ -50,21 +50,21 @@ function statusBadgeStyle(agent: FirefightingAgent): string {
   const b = classifyAgentOperationalBadge(agent);
   switch (b.badge) {
     case 'suppressing':
-      return 'text-[#ef6a56]';
+      return 'text-[#f87171]';
     case 'reassigned':
       return 'text-[#fbbf24]';
     case 'en_route':
       return 'text-[#f2b154]';
     case 'cooldown':
-      return 'text-[#98aba0]';
+      return 'text-[#9aa8b8]';
     case 'refilling':
       return 'text-[#60a5fa]';
     case 'recon':
       return 'text-[#7dd3fc]';
     case 'available':
-      return 'text-[#42b87e]';
+      return 'text-[#3ec481]';
     default:
-      return 'text-[#687c71]';
+      return 'text-[#768598]';
   }
 }
 
@@ -107,126 +107,126 @@ export function MultiAgentView({
   return (
     <div className="space-y-6">
       {/* Performance Metrics Strip */}
-      <div className="grid grid-cols-2 divide-y divide-[#213029] border border-[#213029] bg-[#0f1613] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
+      <div className="grid grid-cols-2 divide-y divide-[#222b38] border border-[#222b38] bg-[#10151c] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
         <div className="p-4">
-          <div className="text-[11px] text-[#98aba0]">Total Travel Distance</div>
-          <div className="mt-1 font-mono text-xl font-semibold text-[#e6ece8] tabular-nums">
+          <div className="text-[11px] text-[#9aa8b8]">Total Travel Distance</div>
+          <div className="mt-1 font-mono text-xl font-semibold text-[#eef2f6] tabular-nums">
             {m.totalTravelDistanceKm.toFixed(1)}
-            <span className="ml-1 text-[11px] font-normal text-[#687c71]">km</span>
+            <span className="ml-1 text-[11px] font-normal text-[#768598]">km</span>
           </div>
-          <div className="text-[11px] font-mono text-[#687c71] tabular-nums">
+          <div className="text-[11px] font-mono text-[#768598] tabular-nums">
             {m.totalTravelDistanceCells} cells moved
           </div>
         </div>
 
         <div className="p-4">
-          <div className="text-[11px] text-[#98aba0]">Resource Consumption</div>
+          <div className="text-[11px] text-[#9aa8b8]">Resource Consumption</div>
           <div className="mt-1 font-mono text-xl font-semibold text-[#f2b154] tabular-nums">
             {m.totalResourceConsumption}
-            <span className="ml-1 text-[11px] font-normal text-[#687c71]">units</span>
+            <span className="ml-1 text-[11px] font-normal text-[#768598]">units</span>
           </div>
-          <div className="text-[11px] font-mono text-[#687c71] tabular-nums">
+          <div className="text-[11px] font-mono text-[#768598] tabular-nums">
             {m.remainingResourcePct}% fleet remaining
           </div>
         </div>
 
         <div className="p-4">
-          <div className="text-[11px] text-[#98aba0]">Interventions</div>
-          <div className="mt-1 font-mono text-xl font-semibold text-[#e6ece8] tabular-nums">
+          <div className="text-[11px] text-[#9aa8b8]">Interventions</div>
+          <div className="mt-1 font-mono text-xl font-semibold text-[#eef2f6] tabular-nums">
             {m.interventionsCount}
           </div>
-          <div className="text-[11px] font-mono text-[#687c71] tabular-nums">
+          <div className="text-[11px] font-mono text-[#768598] tabular-nums">
             {m.activeInterventions} active now
           </div>
         </div>
 
         <div className="p-4">
-          <div className="text-[11px] text-[#98aba0]">Successful Suppressions</div>
-          <div className="mt-1 font-mono text-xl font-semibold text-[#42b87e] tabular-nums">
+          <div className="text-[11px] text-[#9aa8b8]">Successful Suppressions</div>
+          <div className="mt-1 font-mono text-xl font-semibold text-[#3ec481] tabular-nums">
             {m.successfulSuppressions}
           </div>
-          <div className="text-[11px] text-[#687c71]">burning cells extinguished</div>
+          <div className="text-[11px] text-[#768598]">burning cells extinguished</div>
         </div>
 
         <div className="p-4">
-          <div className="text-[11px] text-[#98aba0]">Unassigned Priority Targets</div>
-          <div className="mt-1 font-mono text-xl font-semibold text-[#ef6a56] tabular-nums">
+          <div className="text-[11px] text-[#9aa8b8]">Unassigned Priority Targets</div>
+          <div className="mt-1 font-mono text-xl font-semibold text-[#f87171] tabular-nums">
             {m.unassignedHighPriorityTargets}
           </div>
-          <div className="text-[11px] text-[#687c71]">suppression target priority fronts open</div>
+          <div className="text-[11px] text-[#768598]">suppression target priority fronts open</div>
         </div>
 
         <div className="p-4">
-          <div className="text-[11px] text-[#98aba0]">Avg. Response Time</div>
-          <div className="mt-1 font-mono text-xl font-semibold text-[#e6ece8] tabular-nums">
+          <div className="text-[11px] text-[#9aa8b8]">Avg. Response Time</div>
+          <div className="mt-1 font-mono text-xl font-semibold text-[#eef2f6] tabular-nums">
             {m.averageResponseTimeMin.toFixed(1)}
-            <span className="ml-1 text-[11px] font-normal text-[#687c71]">min</span>
+            <span className="ml-1 text-[11px] font-normal text-[#768598]">min</span>
           </div>
-          <div className="text-[11px] font-mono text-[#687c71] tabular-nums">
+          <div className="text-[11px] font-mono text-[#768598] tabular-nums">
             {formatSimDuration(metrics.elapsedMinutes)} elapsed
           </div>
         </div>
       </div>
 
       {/* Coordination & Resource Efficiency Metrics Strip */}
-      <div className="grid grid-cols-2 divide-y divide-[#213029] border border-[#213029] bg-[#0c1210] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
+      <div className="grid grid-cols-2 divide-y divide-[#222b38] border border-[#222b38] bg-[#0b0e13] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
         <div className="px-4 py-3">
-          <div className="text-[11px] text-[#98aba0]">Resource Utilisation</div>
+          <div className="text-[11px] text-[#9aa8b8]">Resource Utilisation</div>
           <div className="mt-0.5 font-mono text-base font-semibold text-[#f2b154] tabular-nums">
             {m.resourceUtilizationPct.toFixed(1)}
-            <span className="ml-0.5 text-[11px] font-normal text-[#687c71]">%</span>
+            <span className="ml-0.5 text-[11px] font-normal text-[#768598]">%</span>
           </div>
-          <div className="text-[10px] text-[#687c71]">
+          <div className="text-[10px] text-[#768598]">
             incl. refills{m.tankTurnoverRatio !== undefined ? ` · ${m.tankTurnoverRatio.toFixed(2)}× turnover` : ''}
           </div>
         </div>
 
         <div className="px-4 py-3">
-          <div className="text-[11px] text-[#98aba0]">Suppression Success Rate</div>
-          <div className="mt-0.5 font-mono text-base font-semibold text-[#42b87e] tabular-nums">
+          <div className="text-[11px] text-[#9aa8b8]">Suppression Success Rate</div>
+          <div className="mt-0.5 font-mono text-base font-semibold text-[#3ec481] tabular-nums">
             {m.successfulSuppressionRatePct.toFixed(1)}
-            <span className="ml-0.5 text-[11px] font-normal text-[#687c71]">%</span>
+            <span className="ml-0.5 text-[11px] font-normal text-[#768598]">%</span>
           </div>
-          <div className="text-[10px] text-[#687c71]">extinguishing interventions</div>
+          <div className="text-[10px] text-[#768598]">extinguishing interventions</div>
         </div>
 
         <div className="px-4 py-3">
-          <div className="text-[11px] text-[#98aba0]">Duplicate Assignments</div>
-          <div className="mt-0.5 font-mono text-base font-semibold text-[#e6ece8] tabular-nums">
+          <div className="text-[11px] text-[#9aa8b8]">Duplicate Assignments</div>
+          <div className="mt-0.5 font-mono text-base font-semibold text-[#eef2f6] tabular-nums">
             {m.duplicateAssignments}
           </div>
-          <div className="text-[10px] text-[#687c71]">active cell overlaps now</div>
+          <div className="text-[10px] text-[#768598]">active cell overlaps now</div>
         </div>
 
         <div className="px-4 py-3">
-          <div className="text-[11px] text-[#98aba0]">Unattended Threats</div>
-          <div className="mt-0.5 font-mono text-base font-semibold text-[#ef6a56] tabular-nums">
+          <div className="text-[11px] text-[#9aa8b8]">Unattended Threats</div>
+          <div className="mt-0.5 font-mono text-base font-semibold text-[#f87171] tabular-nums">
             {m.unattendedThreats}
           </div>
-          <div className="text-[10px] text-[#687c71]">uncovered burning cells</div>
+          <div className="text-[10px] text-[#768598]">uncovered burning cells</div>
         </div>
 
         <div className="px-4 py-3">
-          <div className="text-[11px] text-[#98aba0]">Workload Balance</div>
-          <div className="mt-0.5 font-mono text-base font-semibold text-[#e6ece8] tabular-nums">
+          <div className="text-[11px] text-[#9aa8b8]">Workload Balance</div>
+          <div className="mt-0.5 font-mono text-base font-semibold text-[#eef2f6] tabular-nums">
             {m.agentWorkloadBalancePct.toFixed(1)}
-            <span className="ml-0.5 text-[11px] font-normal text-[#687c71]">%</span>
+            <span className="ml-0.5 text-[11px] font-normal text-[#768598]">%</span>
           </div>
-          <div className="text-[10px] text-[#687c71]">Jain fairness across units</div>
+          <div className="text-[10px] text-[#768598]">Jain fairness across units</div>
         </div>
 
         <div className="px-4 py-3">
-          <div className="text-[11px] text-[#98aba0]">Allocation Efficiency</div>
+          <div className="text-[11px] text-[#9aa8b8]">Allocation Efficiency</div>
           <div className="mt-0.5 font-mono text-base font-semibold text-[#84d8ad] tabular-nums">
             {m.resourceAllocationEfficiency.toFixed(2)}
-            <span className="ml-1 text-[10px] font-normal text-[#687c71]">cells/100u</span>
+            <span className="ml-1 text-[10px] font-normal text-[#768598]">cells/100u</span>
           </div>
-          <div className="text-[10px] text-[#687c71]">extinguished per 100 water</div>
+          <div className="text-[10px] text-[#768598]">extinguished per 100 water</div>
         </div>
       </div>
 
       {/* Control Ribbon */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#213029] bg-[#0f1613] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#222b38] bg-[#10151c] px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
           {isRunning ? (
             <button
@@ -241,7 +241,7 @@ export function MultiAgentView({
             <button
               type="button"
               onClick={onStartOrResume}
-              className="inline-flex items-center gap-1.5 bg-[#2d9e68] px-3.5 py-2 text-xs font-medium text-[#06110b] hover:bg-[#42b87e] whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 bg-[#28a366] px-3.5 py-2 text-xs font-medium text-[#06110b] hover:bg-[#3ec481] whitespace-nowrap cursor-pointer"
             >
               <Play className="h-3.5 w-3.5" />
               {lifecycle === 'paused' ? 'Resume' : 'Start Coordinated Run'}
@@ -252,7 +252,7 @@ export function MultiAgentView({
             type="button"
             disabled={isRunning}
             onClick={onStep}
-            className="inline-flex items-center gap-1.5 border border-[#2e4238] bg-[#141d19] px-3 py-2 text-xs font-medium text-[#e6ece8] hover:bg-[#1a2620] disabled:opacity-45 whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 border border-[#323f52] bg-[#161c26] px-3 py-2 text-xs font-medium text-[#eef2f6] hover:bg-[#1e2633] disabled:opacity-45 whitespace-nowrap cursor-pointer"
           >
             <StepForward className="h-3.5 w-3.5" />
             Step (+{MINUTES_PER_STEP}m)
@@ -261,7 +261,7 @@ export function MultiAgentView({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 border border-[#213029] bg-transparent px-3 py-2 text-xs font-medium text-[#98aba0] hover:bg-[#141d19] hover:text-[#e6ece8] whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 border border-[#222b38] bg-transparent px-3 py-2 text-xs font-medium text-[#9aa8b8] hover:bg-[#161c26] hover:text-[#eef2f6] whitespace-nowrap cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -269,16 +269,16 @@ export function MultiAgentView({
         </div>
 
         <div className="flex flex-wrap items-center gap-4 text-xs">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-[#e6ece8]">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-[#eef2f6]">
             <input
               type="checkbox"
               checked={agentState.config.autonomousEnabled}
               onChange={(e) => onToggleAutonomous(e.target.checked)}
-              className="accent-[#2d9e68]"
+              className="accent-[#28a366]"
             />
             Autonomous Target Allocation
           </label>
-          <span className="font-mono text-[11px] text-[#687c71] tabular-nums">
+          <span className="font-mono text-[11px] text-[#768598] tabular-nums">
             Seed {agentState.config.seed} · {metrics.burningCells} active burning
           </span>
         </div>
@@ -286,22 +286,22 @@ export function MultiAgentView({
 
       {/* Main Split: 64x64 Coordination Map + Agent Roster / Config */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <section className="border border-[#213029] bg-[#0f1613] p-5 xl:col-span-6">
+        <section className="border border-[#222b38] bg-[#10151c] p-5 xl:col-span-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-[#e6ece8]">Live Coordination Map</h2>
-              <p className="text-xs text-[#687c71]">
+              <h2 className="text-base font-semibold text-[#eef2f6]">Live Coordination Map</h2>
+              <p className="text-xs text-[#768598]">
                 {deployMode && selectedAgent
                   ? `Click any cell to deploy ${selectedAgent.callsign} via A* pathfinding`
                   : 'Dashed lines show A* paths · Circles mark Suppression Target Priority fronts (0–100 allocation score)'}
               </p>
             </div>
-            <div className="flex items-center gap-1 bg-[#090e0c] p-1">
+            <div className="flex items-center gap-1 bg-[#07090c] p-1">
               <button
                 type="button"
                 onClick={() => setLayer('fire')}
                 className={`px-2 py-1 text-[11px] font-medium cursor-pointer ${
-                  layer === 'fire' ? 'bg-[#1a2620] text-[#e6ece8]' : 'text-[#98aba0]'
+                  layer === 'fire' ? 'bg-[#1e2633] text-[#eef2f6]' : 'text-[#9aa8b8]'
                 }`}
               >
                 Fire State
@@ -310,7 +310,7 @@ export function MultiAgentView({
                 type="button"
                 onClick={() => setLayer('risk_class')}
                 className={`px-2 py-1 text-[11px] font-medium cursor-pointer ${
-                  layer === 'risk_class' ? 'bg-[#1a2620] text-[#e6ece8]' : 'text-[#98aba0]'
+                  layer === 'risk_class' ? 'bg-[#1e2633] text-[#eef2f6]' : 'text-[#9aa8b8]'
                 }`}
               >
                 Pred. Risk Class
@@ -318,14 +318,14 @@ export function MultiAgentView({
             </div>
           </div>
 
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[#98aba0]">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[#9aa8b8]">
             <div className="flex flex-wrap items-center gap-4">
               <label className="inline-flex cursor-pointer items-center gap-1.5">
                 <input
                   type="checkbox"
                   checked={showPaths}
                   onChange={(e) => setShowPaths(e.target.checked)}
-                  className="accent-[#2d9e68]"
+                  className="accent-[#28a366]"
                 />
                 A* Paths
               </label>
@@ -334,7 +334,7 @@ export function MultiAgentView({
                   type="checkbox"
                   checked={showTargets}
                   onChange={(e) => setShowTargets(e.target.checked)}
-                  className="accent-[#2d9e68]"
+                  className="accent-[#28a366]"
                 />
                 Suppression Target Priority
               </label>
@@ -346,8 +346,8 @@ export function MultiAgentView({
                 onClick={() => setDeployMode((v) => !v)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium cursor-pointer ${
                   deployMode
-                    ? 'bg-[#e59834] text-[#090e0c]'
-                    : 'bg-[#2d9e68] text-[#06110b] hover:bg-[#42b87e]'
+                    ? 'bg-[#e59834] text-[#07090c]'
+                    : 'bg-[#28a366] text-[#06110b] hover:bg-[#3ec481]'
                 }`}
               >
                 <Crosshair className="h-3.5 w-3.5" />
@@ -382,10 +382,10 @@ export function MultiAgentView({
 
         {/* Agent Roster & Configurator */}
         <section className="flex flex-col gap-5 xl:col-span-6">
-          <div className="border border-[#213029] bg-[#0f1613]">
-            <div className="border-b border-[#213029] px-5 py-3.5">
-              <h2 className="text-base font-semibold text-[#e6ece8]">Autonomous Firefighting Agents</h2>
-              <p className="text-xs text-[#687c71]">
+          <div className="border border-[#222b38] bg-[#10151c]">
+            <div className="border-b border-[#222b38] px-5 py-3.5">
+              <h2 className="text-base font-semibold text-[#eef2f6]">Autonomous Firefighting Agents</h2>
+              <p className="text-xs text-[#768598]">
                 {agentState.agents.length} configurable units · Click any row to inspect or adjust parameters
               </p>
             </div>
@@ -393,7 +393,7 @@ export function MultiAgentView({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[540px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#213029] text-[#687c71]">
+                  <tr className="border-b border-[#222b38] text-[#768598]">
                     <th className="px-4 py-2.5 font-medium">Agent</th>
                     <th className="px-3 py-2.5 font-medium">Status</th>
                     <th className="px-3 py-2.5 font-medium">Pos / Target</th>
@@ -402,7 +402,7 @@ export function MultiAgentView({
                     <th className="px-4 py-2.5 text-right font-medium">Dist</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1a2620]">
+                <tbody className="divide-y divide-[#1e2633]">
                   {agentState.agents.map((a) => {
                     const selected = a.id === selectedAgent?.id;
                     const resPct =
@@ -412,17 +412,17 @@ export function MultiAgentView({
                         key={a.id}
                         onClick={() => setSelectedAgentId(a.id)}
                         className={`cursor-pointer transition-colors ${
-                          selected ? 'bg-[#16221c]' : 'hover:bg-[#141d19]'
+                          selected ? 'bg-[#16221c]' : 'hover:bg-[#161c26]'
                         }`}
                       >
                         <td className="px-4 py-2.5">
                           <div className="flex items-center gap-2">
-                            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center border border-[#2e4238] bg-[#090e0c] font-mono text-[11px] font-semibold text-[#e6ece8]">
+                            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center border border-[#323f52] bg-[#07090c] font-mono text-[11px] font-semibold text-[#eef2f6]">
                               {unitTypeGlyph(a.type)}
                             </span>
                             <div>
-                              <div className="font-medium text-[#e6ece8]">{a.callsign}</div>
-                              <div className="font-mono text-[10px] text-[#687c71]">
+                              <div className="font-medium text-[#eef2f6]">{a.callsign}</div>
+                              <div className="font-mono text-[10px] text-[#768598]">
                                 {a.id} · {unitTypeLabel(a.type)}
                               </div>
                             </div>
@@ -433,34 +433,34 @@ export function MultiAgentView({
                             {classifyAgentOperationalBadge(a).label}
                           </div>
                           {a.cooldownRemaining > 0 && (
-                            <div className="font-mono text-[10px] text-[#687c71]">
+                            <div className="font-mono text-[10px] text-[#768598]">
                               cd {a.cooldownRemaining} step
                             </div>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 font-mono text-[11px] text-[#98aba0] tabular-nums">
+                        <td className="px-3 py-2.5 font-mono text-[11px] text-[#9aa8b8] tabular-nums">
                           ({a.position.x},{a.position.y})
                           {a.assignedTarget ? (
-                            <span className="text-[#687c71]">
+                            <span className="text-[#768598]">
                               {' '}→ ({a.assignedTarget.x},{a.assignedTarget.y})
                             </span>
                           ) : (
-                            <span className="text-[#687c71]"> · none</span>
+                            <span className="text-[#768598]"> · none</span>
                           )}
                         </td>
                         <td className="px-3 py-2.5 text-right font-mono tabular-nums">
                           {a.waterCapacity > 0 ? (
-                            <span className={resPct < 25 ? 'text-[#ef6a56]' : 'text-[#e6ece8]'}>
+                            <span className={resPct < 25 ? 'text-[#f87171]' : 'text-[#eef2f6]'}>
                               {a.remainingResources}/{a.waterCapacity}
                             </span>
                           ) : (
-                            <span className="text-[#687c71]">Recon</span>
+                            <span className="text-[#768598]">Recon</span>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 text-right font-mono text-[#42b87e] tabular-nums">
+                        <td className="px-3 py-2.5 text-right font-mono text-[#3ec481] tabular-nums">
                           {a.suppressionsCount}
                         </td>
-                        <td className="px-4 py-2.5 text-right font-mono text-[#98aba0] tabular-nums">
+                        <td className="px-4 py-2.5 text-right font-mono text-[#9aa8b8] tabular-nums">
                           {(a.totalDistanceCells * 0.1).toFixed(1)} km
                         </td>
                       </tr>
@@ -473,13 +473,13 @@ export function MultiAgentView({
 
           {/* Selected Agent Configuration & Manual Controls */}
           {selectedAgent && (
-            <div className="border border-[#213029] bg-[#0f1613] p-5">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#1c2822] pb-3">
+            <div className="border border-[#222b38] bg-[#10151c] p-5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#1e2734] pb-3">
                 <div>
-                  <h3 className="text-sm font-semibold text-[#e6ece8]">
+                  <h3 className="text-sm font-semibold text-[#eef2f6]">
                     {selectedAgent.callsign} ({selectedAgent.id})
                   </h3>
-                  <p className="text-[11px] text-[#687c71]">
+                  <p className="text-[11px] text-[#768598]">
                     {selectedAgent.assignedTarget
                       ? `${selectedAgent.assignedTarget.reason} · ${selectedAgent.manualOverride ? 'Manual Override' : 'Autonomous'}${
                           (selectedAgent.assignedTarget.reassignmentCount ?? 0) > 0 &&
@@ -495,7 +495,7 @@ export function MultiAgentView({
                     <button
                       type="button"
                       onClick={() => onSendToRefill(selectedAgent.id)}
-                      className="inline-flex items-center gap-1 border border-[#2e4238] bg-[#141d19] px-2.5 py-1 text-[11px] text-[#60a5fa] hover:bg-[#1a2620] cursor-pointer"
+                      className="inline-flex items-center gap-1 border border-[#323f52] bg-[#161c26] px-2.5 py-1 text-[11px] text-[#60a5fa] hover:bg-[#1e2633] cursor-pointer"
                     >
                       <Droplets className="h-3 w-3" />
                       Refill at Base
@@ -505,7 +505,7 @@ export function MultiAgentView({
                     <button
                       type="button"
                       onClick={() => onReleaseToAuto(selectedAgent.id)}
-                      className="border border-[#2e4238] bg-[#141d19] px-2.5 py-1 text-[11px] text-[#42b87e] hover:bg-[#1a2620] cursor-pointer"
+                      className="border border-[#323f52] bg-[#161c26] px-2.5 py-1 text-[11px] text-[#3ec481] hover:bg-[#1e2633] cursor-pointer"
                     >
                       Return to Auto
                     </button>
@@ -515,7 +515,7 @@ export function MultiAgentView({
 
               <div className="grid grid-cols-2 gap-4 text-xs sm:grid-cols-4">
                 <div>
-                  <label className="block text-[11px] text-[#687c71]">Speed (cells/step)</label>
+                  <label className="block text-[11px] text-[#768598]">Speed (cells/step)</label>
                   <input
                     type="number"
                     min={1}
@@ -526,11 +526,11 @@ export function MultiAgentView({
                         movementSpeed: Math.max(1, Math.min(30, Number(e.target.value) || 1)),
                       })
                     }
-                    className="mt-1 w-full border border-[#213029] bg-[#090e0c] px-2 py-1 font-mono text-xs text-[#e6ece8]"
+                    className="mt-1 w-full border border-[#222b38] bg-[#07090c] px-2 py-1 font-mono text-xs text-[#eef2f6]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#687c71]">Range (cells)</label>
+                  <label className="block text-[11px] text-[#768598]">Range (cells)</label>
                   <input
                     type="number"
                     min={1}
@@ -542,11 +542,11 @@ export function MultiAgentView({
                         operationalRange: Math.max(1, Math.min(8, Number(e.target.value) || 1)),
                       })
                     }
-                    className="mt-1 w-full border border-[#213029] bg-[#090e0c] px-2 py-1 font-mono text-xs text-[#e6ece8]"
+                    className="mt-1 w-full border border-[#222b38] bg-[#07090c] px-2 py-1 font-mono text-xs text-[#eef2f6]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#687c71]">Capacity (units)</label>
+                  <label className="block text-[11px] text-[#768598]">Capacity (units)</label>
                   <input
                     type="number"
                     min={0}
@@ -558,11 +558,11 @@ export function MultiAgentView({
                         waterCapacity: Math.max(0, Math.min(500, Number(e.target.value) || 0)),
                       })
                     }
-                    className="mt-1 w-full border border-[#213029] bg-[#090e0c] px-2 py-1 font-mono text-xs text-[#e6ece8]"
+                    className="mt-1 w-full border border-[#222b38] bg-[#07090c] px-2 py-1 font-mono text-xs text-[#eef2f6]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#687c71]">Cooldown (steps)</label>
+                  <label className="block text-[11px] text-[#768598]">Cooldown (steps)</label>
                   <input
                     type="number"
                     min={0}
@@ -573,7 +573,7 @@ export function MultiAgentView({
                         cooldownDuration: Math.max(0, Math.min(6, Number(e.target.value) || 0)),
                       })
                     }
-                    className="mt-1 w-full border border-[#213029] bg-[#090e0c] px-2 py-1 font-mono text-xs text-[#e6ece8]"
+                    className="mt-1 w-full border border-[#222b38] bg-[#07090c] px-2 py-1 font-mono text-xs text-[#eef2f6]"
                   />
                 </div>
               </div>
@@ -583,26 +583,26 @@ export function MultiAgentView({
       </div>
 
       {/* Live Interventions Log */}
-      <section className="border border-[#213029] bg-[#0f1613]">
-        <div className="border-b border-[#213029] px-5 py-3.5 flex items-center justify-between">
+      <section className="border border-[#222b38] bg-[#10151c]">
+        <div className="border-b border-[#222b38] px-5 py-3.5 flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-[#e6ece8]">Intervention &amp; Suppression Log</h2>
-            <p className="text-[11px] text-[#687c71]">Every entry corresponds to actual grid state mutations and resource deductions</p>
+            <h2 className="text-sm font-semibold text-[#eef2f6]">Intervention &amp; Suppression Log</h2>
+            <p className="text-[11px] text-[#768598]">Every entry corresponds to actual grid state mutations and resource deductions</p>
           </div>
-          <span className="font-mono text-[11px] text-[#98aba0] tabular-nums">
+          <span className="font-mono text-[11px] text-[#9aa8b8] tabular-nums">
             {agentState.recentEvents.length} logged
           </span>
         </div>
 
         {agentState.recentEvents.length === 0 ? (
-          <div className="p-6 text-center text-xs text-[#687c71]">
+          <div className="p-6 text-center text-xs text-[#768598]">
             Start or step the simulation to watch agents plan A* routes, reach priority targets, consume water/retardant, and suppress burning cells.
           </div>
         ) : (
           <div className="max-h-64 overflow-auto">
             <table className="w-full min-w-[640px] text-left text-xs">
               <thead>
-                <tr className="border-b border-[#213029] text-[#687c71]">
+                <tr className="border-b border-[#222b38] text-[#768598]">
                   <th className="px-5 py-2 font-medium">Step</th>
                   <th className="px-4 py-2 font-medium">Agent</th>
                   <th className="px-4 py-2 font-medium">Location</th>
@@ -611,16 +611,16 @@ export function MultiAgentView({
                   <th className="px-5 py-2 text-right font-medium">Resources Used</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1a2620] font-mono tabular-nums">
+              <tbody className="divide-y divide-[#1e2633] font-mono tabular-nums">
                 {agentState.recentEvents.map((ev) => (
-                  <tr key={ev.id} className="hover:bg-[#141d19]">
-                    <td className="px-5 py-2 text-[#98aba0]">T+{ev.elapsedMinutes}m</td>
-                    <td className="px-4 py-2 font-sans text-[#e6ece8]">{ev.agentCallsign}</td>
-                    <td className="px-4 py-2 text-[#98aba0]">({ev.x}, {ev.y})</td>
-                    <td className="px-4 py-2 font-sans capitalize text-[#e6ece8]">
+                  <tr key={ev.id} className="hover:bg-[#161c26]">
+                    <td className="px-5 py-2 text-[#9aa8b8]">T+{ev.elapsedMinutes}m</td>
+                    <td className="px-4 py-2 font-sans text-[#eef2f6]">{ev.agentCallsign}</td>
+                    <td className="px-4 py-2 text-[#9aa8b8]">({ev.x}, {ev.y})</td>
+                    <td className="px-4 py-2 font-sans capitalize text-[#eef2f6]">
                       {ev.outcome.replace('_', ' ')}
                     </td>
-                    <td className={`px-4 py-2 text-right ${ev.cellsExtinguished > 0 ? 'text-[#42b87e]' : 'text-[#687c71]'}`}>
+                    <td className={`px-4 py-2 text-right ${ev.cellsExtinguished > 0 ? 'text-[#3ec481]' : 'text-[#768598]'}`}>
                       {ev.cellsExtinguished} / {ev.cellsTargeted}
                     </td>
                     <td className="px-5 py-2 text-right text-[#f2b154]">-{ev.resourcesSpent}</td>
@@ -633,26 +633,26 @@ export function MultiAgentView({
       </section>
 
       {/* Assumptions & Limitations */}
-      <section className="border border-[#213029] bg-[#0f1613] p-5">
+      <section className="border border-[#222b38] bg-[#10151c] p-5">
         <div className="mb-3 flex items-center gap-2">
           <Info className="h-4 w-4 text-[#f2b154]" />
-          <h2 className="text-sm font-semibold text-[#e6ece8]">{AGENT_MODEL_SPEC.title}</h2>
+          <h2 className="text-sm font-semibold text-[#eef2f6]">{AGENT_MODEL_SPEC.title}</h2>
         </div>
         <div className="grid grid-cols-1 gap-6 text-xs leading-relaxed md:grid-cols-2">
           <div>
-            <h3 className="mb-2 font-semibold text-[#e6ece8]">Engineering Assumptions</h3>
-            <ul className="space-y-1.5 text-[#98aba0]">
+            <h3 className="mb-2 font-semibold text-[#eef2f6]">Engineering Assumptions</h3>
+            <ul className="space-y-1.5 text-[#9aa8b8]">
               {AGENT_MODEL_SPEC.assumptions.map((item, i) => (
                 <li key={i} className="flex gap-2">
-                  <span className="font-mono text-[#42b87e]">{i + 1}.</span>
+                  <span className="font-mono text-[#3ec481]">{i + 1}.</span>
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h3 className="mb-2 font-semibold text-[#e6ece8]">Known Limitations</h3>
-            <ul className="space-y-1.5 text-[#98aba0]">
+            <h3 className="mb-2 font-semibold text-[#eef2f6]">Known Limitations</h3>
+            <ul className="space-y-1.5 text-[#9aa8b8]">
               {AGENT_MODEL_SPEC.limitations.map((item, i) => (
                 <li key={i} className="flex gap-2">
                   <span className="font-mono text-[#f2b154]">{i + 1}.</span>

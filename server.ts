@@ -2,7 +2,6 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { createServer as createViteServer } from 'vite';
 import {
   PRESET_META,
   buildPredictiveReport,
@@ -19,6 +18,8 @@ import { createEnvDataRouter } from './server/envDataRoutes.ts';
 import { createStressTestRouter } from './server/stressTestRoutes.ts';
 import { stressTestStore } from './server/stressTestStore.ts';
 import { createDecisionIntelRouter } from './server/decisionIntelRoutes.ts';
+import { createBlackoutB5Router } from './server/blackoutB5Routes.ts';
+import { createBlackoutIntelligenceRouter } from './server/blackoutIntelligenceRoutes.ts';
 import { experimentStore } from './server/experimentStore.ts';
 import { predictiveStore } from './server/predictiveStore.ts';
 import { stateStore } from './server/stateStore.ts';
@@ -43,8 +44,10 @@ import { parseRawDataset, preprocessDataset } from './src/predictive/preprocessi
 import { trainRandomForestModel } from './src/predictive/randomForest.ts';
 import { predictGridRisk } from './src/predictive/riskPredictor.ts';
 import type {
+  DatasetQualityReport,
   MissingValueStrategy,
   RandomForestConfig,
+  TrainedRandomForestModel,
 } from './src/predictive/types.ts';
 import type {
   AIProviderId,
@@ -215,6 +218,7 @@ app.get('/api/predictive/state', (_req, res) => {
   const pState = predictiveStore.getState();
   res.json({
     model: pState.model,
+    legacyPhase2Model: pState.legacyPhase2Model ?? null,
     datasetReport: pState.datasetReport,
     historicalGrid: pState.historicalGrid,
     lastUpdatedAt: pState.lastUpdatedAt,
@@ -291,6 +295,127 @@ app.post('/api/predictive/train', (req, res) => {
   } catch (err) {
     res.status(400).json({
       error: err instanceof Error ? err.message : 'Random Forest training failed.',
+    });
+  }
+});
+
+// Dedicated CAL01 causal 6-feature 3-class Random Forest training route (off-thread worker)
+let inflightCal01Training: Promise<{
+  model: TrainedRandomForestModel;
+  datasetReport: DatasetQualityReport;
+  durationMs: number;
+}> | null = null;
+
+app.post('/api/predictive/train-cal01', async (req, res) => {
+  try {
+    const { Worker } = await import('node:worker_threads');
+    const body = (req.body ?? {}) as {
+      config?: Partial<RandomForestConfig>;
+      classWeighting?: 'none' | 'inverse_frequency_balanced';
+    };
+
+    const activePromise = inflightCal01Training ?? (() => {
+      const workerUrl = new URL('./server/cal01TrainingWorker.ts', import.meta.url);
+      const currentPredictive = predictiveStore.getState();
+      const legacyPhase2Model =
+        currentPredictive.legacyPhase2Model ??
+        (currentPredictive.model?.datasetClassification === 'blackout_cal01_calibration' &&
+        currentPredictive.model.cal01Report?.validationPipelineVersion !== 'phase3_leakage_free_nested_v1'
+          ? currentPredictive.model
+          : null);
+      const p = new Promise<{
+        model: TrainedRandomForestModel;
+        datasetReport: DatasetQualityReport;
+        durationMs: number;
+      }>((resolve, reject) => {
+        const worker = new Worker(workerUrl, {
+          workerData: {
+            config: body.config,
+            classWeighting:
+              body.classWeighting === 'inverse_frequency_balanced'
+                ? 'inverse_frequency_balanced'
+                : 'none',
+            legacyPhase2Model,
+          },
+        });
+        let settled = false;
+
+        worker.on(
+          'message',
+          (
+            msg:
+              | {
+                  ok: true;
+                  model: TrainedRandomForestModel;
+                  datasetReport: DatasetQualityReport;
+                  durationMs: number;
+                }
+              | { ok: false; error: string }
+          ) => {
+            settled = true;
+            if (msg.ok) {
+              resolve({
+                model: msg.model,
+                datasetReport: msg.datasetReport,
+                durationMs: msg.durationMs,
+              });
+            } else {
+              reject(new Error(msg.error));
+            }
+          }
+        );
+
+        worker.on('error', (err) => {
+          if (!settled) {
+            settled = true;
+            reject(err);
+          }
+        });
+
+        worker.on('exit', (code) => {
+          if (!settled) {
+            settled = true;
+            reject(new Error(`CAL01 training worker exited unexpectedly with code ${code}.`));
+          }
+        });
+      }).finally(() => {
+        inflightCal01Training = null;
+      });
+      inflightCal01Training = p;
+      return p;
+    })();
+
+    const result = await activePromise;
+    const iso = result.model.cal01Report?.upstreamIsolation;
+    const isoVerified = Boolean(
+      iso &&
+        iso.b2TruthRestricted &&
+        iso.b2TelemetryRestricted &&
+        iso.b3ModelRestricted &&
+        iso.b3ThresholdRestricted &&
+        iso.b4BaselineRestricted &&
+        iso.nestedTrainingOofVerified &&
+        iso.checkpoint66UntouchedDuringSelection &&
+        iso.blindGroundTruthAccessed === false
+    );
+    if (!isoVerified) {
+      throw new Error(
+        'Phase 3 CAL01 upstream isolation checks failed; existing persisted model was left untouched.'
+      );
+    }
+
+    const saved = predictiveStore.saveCal01Phase3Model(result.model, result.datasetReport);
+    res.json({
+      ok: true,
+      model: saved.model,
+      legacyPhase2Model: saved.legacyPhase2Model ?? null,
+      datasetReport: saved.datasetReport,
+      durationMs: result.durationMs,
+      lastUpdatedAt: saved.lastUpdatedAt,
+    });
+  } catch (err) {
+    res.status(500).json({
+      error: err instanceof Error ? err.message : 'CAL01 Random Forest training failed.',
     });
   }
 });
@@ -423,6 +548,12 @@ app.use('/api/stress-tests', createStressTestRouter(stressTestStore, predictiveS
 
 // Stage F6 Explainable Decision Intelligence read-only evidence endpoint
 app.use('/api/decision-intel', createDecisionIntelRouter(experimentStore, stressTestStore));
+
+// THE BLACKOUT Stage B5.4 Unified Scientific Evaluation read-only endpoints
+app.use('/api/blackout/b5', createBlackoutB5Router());
+
+// THE BLACKOUT Stage I Predictive Intelligence (B3/B4) read-only endpoints
+app.use('/api/blackout/intelligence', createBlackoutIntelligenceRouter());
 
 app.delete('/api/experiments/:id', (req, res) => {
   const result = experimentStore.remove(req.params.id);
@@ -574,7 +705,9 @@ app.post('/api/ai/analyze', async (req, res) => {
   if (providerId === 'adaption_ai') {
     const pState = predictiveStore.getState();
     const { vectors } = extractGridFeatures(baseGrid, params, pState.historicalGrid);
-    const predictionSummary = predictGridRisk(baseGrid, vectors, pState.model);
+    const predictionSummary = predictGridRisk(baseGrid, vectors, pState.model, {
+      ambientTemperatureC: params.temperatureC,
+    });
     const latestExperiment = experimentStore.list().experiments[0] ?? null;
     const coord = st.agentCoordination;
     const agentConfig = {
@@ -661,6 +794,7 @@ async function startServer() {
       res.sendFile(path.join(distDir, 'index.html'));
     });
   } else {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

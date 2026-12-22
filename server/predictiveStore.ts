@@ -14,6 +14,7 @@ const PREDICTIVE_FILE = path.join(DATA_DIR, 'predictive-state.json');
 function createEmptyState(): PersistedPredictiveState {
   return {
     model: null,
+    legacyPhase2Model: null,
     datasetReport: null,
     preparedRecords: [],
     historicalGrid: null,
@@ -56,6 +57,7 @@ class PredictiveStateStore {
         if (parsed && typeof parsed === 'object') {
           return {
             model: parsed.model ?? null,
+            legacyPhase2Model: parsed.legacyPhase2Model ?? null,
             datasetReport: parsed.datasetReport ?? null,
             preparedRecords: Array.isArray(parsed.preparedRecords) ? parsed.preparedRecords : [],
             historicalGrid: Array.isArray(parsed.historicalGrid) ? parsed.historicalGrid : null,
@@ -96,6 +98,42 @@ class PredictiveStateStore {
 
   saveModel(model: TrainedRandomForestModel): PersistedPredictiveState {
     this.state.model = model;
+    this.persist();
+    return this.state;
+  }
+
+  saveCal01Model(
+    model: TrainedRandomForestModel,
+    datasetReport: DatasetQualityReport
+  ): PersistedPredictiveState {
+    this.state.model = model;
+    this.state.datasetReport = datasetReport;
+    // Intentionally avoid persisting all 12,520 raw CAL01 training rows into JSON
+    this.state.preparedRecords = [];
+    this.state.historicalGrid = null;
+    this.persist();
+    return this.state;
+  }
+
+  saveCal01Phase3Model(
+    model: TrainedRandomForestModel,
+    datasetReport: DatasetQualityReport
+  ): PersistedPredictiveState {
+    const current = this.state.model;
+    const isCurrentLegacyPhase2 =
+      current !== null &&
+      current.datasetClassification === 'blackout_cal01_calibration' &&
+      current.cal01Report?.validationPipelineVersion !== 'phase3_leakage_free_nested_v1';
+
+    if (!this.state.legacyPhase2Model && isCurrentLegacyPhase2) {
+      this.state.legacyPhase2Model = current;
+    }
+
+    this.state.model = model;
+    this.state.datasetReport = datasetReport;
+    // Intentionally avoid persisting all 12,520 raw CAL01 training rows into JSON
+    this.state.preparedRecords = [];
+    this.state.historicalGrid = null;
     this.persist();
     return this.state;
   }

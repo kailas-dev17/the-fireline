@@ -6,13 +6,15 @@ export const DOMAIN_SQ_KM = DOMAIN_KM * DOMAIN_KM; // 40.96 km²
 export const TOTAL_CELLS = GRID_SIZE * GRID_SIZE; // 4,096 cells
 export const MINUTES_PER_STEP = 10; // Each simulation step represents 10 minutes
 
-export enum CellState {
-  Unburned = 0,
-  Burning = 1,
-  Burned = 2,
-  Firebreak = 3,
-  Water = 4,
-}
+export const CellState = {
+  Unburned: 0,
+  Burning: 1,
+  Burned: 2,
+  Firebreak: 3,
+  Water: 4,
+} as const;
+
+export type CellState = (typeof CellState)[keyof typeof CellState];
 
 export type SimulationLifecycleStatus = 'idle' | 'running' | 'paused' | 'completed';
 

@@ -41,9 +41,15 @@ function round4(v: number): number {
  * (e.g., compact synthetic unit tests).
  */
 export function estimateCal01BurnSurvivalCurve(
-  cal01TruthByCutoff: ReadonlyMap<number, readonly CalibrationTruthRecord[]>
+  cal01TruthByCutoff: ReadonlyMap<number, readonly CalibrationTruthRecord[]>,
+  allowedCalibrationCutoffs?: readonly number[]
 ): EmpiricalBurnSurvivalCurve {
-  const cutoffs = Array.from(cal01TruthByCutoff.keys()).sort((a, b) => a - b);
+  const allowedSet = allowedCalibrationCutoffs
+    ? new Set(allowedCalibrationCutoffs)
+    : null;
+  const cutoffs = Array.from(cal01TruthByCutoff.keys())
+    .filter((c) => allowedSet === null || allowedSet.has(c))
+    .sort((a, b) => a - b);
 
   let age0to5Total = 0;
   let age0to5Burning = 0;

@@ -84,8 +84,8 @@ export interface AdaptionPredictiveContext {
   scoreScale?: 'predictive_model_score';
   isTrainedMlModel?: boolean;
   factorMethodology?: 'rf_mdi_in_sample_gini' | 'heuristic_weights';
-  datasetClassification?: 'user_uploaded' | 'synthetic_template_demo' | 'unknown';
-  validationMethod?: 'row_level_random_stratified';
+  datasetClassification?: 'user_uploaded' | 'synthetic_template_demo' | 'blackout_cal01_calibration' | 'unknown';
+  validationMethod?: 'row_level_random_stratified' | 'leave_one_checkpoint_out';
   preprocessingScope?: 'train_only' | 'legacy_global';
   trainCount?: number;
   testCount?: number;

@@ -23,7 +23,7 @@ export function formatCoordKm(cell: number): string {
   return `${(cell * 0.1).toFixed(1)} km`;
 }
 
-export function cellStateLabel(state: CellState): string {
+export function cellStateLabel(state: CellState | number): string {
   switch (state) {
     case 0:
       return 'Unburned Fuel';
@@ -92,30 +92,30 @@ export function unitTypeGlyph(t: UnitType): string {
 export function unitStatusColor(s: UnitStatus): string {
   switch (s) {
     case 'suppressing':
-      return 'text-[#ef6a56]';
+      return 'text-[#f87171]';
     case 'en_route':
       return 'text-[#f2b154]';
     case 'refilling':
-      return 'text-[#60a5fa]';
+      return 'text-[#38bdf8]';
     case 'cooldown':
-      return 'text-[#98aba0]';
+      return 'text-[#9aa8b8]';
     case 'idle':
-      return 'text-[#42b87e]';
+      return 'text-[#3ec481]';
     case 'offline':
-      return 'text-[#687c71]';
+      return 'text-[#768598]';
   }
 }
 
 export function incidentSeverityColor(sev: IncidentSeverity): string {
   switch (sev) {
     case 'critical':
-      return 'text-[#ef6a56]';
+      return 'text-[#f87171]';
     case 'high':
-      return 'text-[#f2b154]';
+      return 'text-[#fb923c]';
     case 'moderate':
-      return 'text-[#d9a64c]';
+      return 'text-[#f2b154]';
     case 'low':
-      return 'text-[#42b87e]';
+      return 'text-[#3ec481]';
   }
 }
 

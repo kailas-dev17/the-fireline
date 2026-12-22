@@ -62,8 +62,16 @@ function parseQualityHint(raw: string): number | null {
  *    a calibrated probability (on real CAL01, invalid -999 packets carry nearly identical
  *    quality_hint values to valid packets).
  */
+export interface CalibrationRestrictionOptions {
+  /** Optional explicit whitelist of CAL01 cutoff_step values permitted for calibration. */
+  allowedCalibrationCutoffs?: readonly number[];
+  /** Optional maximum available_step permitted when aggregating CAL01 packet telemetry/consensus stats. */
+  maxTelemetryAvailableStep?: number;
+}
+
 export function estimateSensorReliabilityFromCal01(
-  dataset: BlackoutDatasetBundle
+  dataset: BlackoutDatasetBundle,
+  restrictions?: CalibrationRestrictionOptions
 ): SensorReliabilityModel {
   const calScenario = dataset.scenarios.find((s) => s.scenario_id === CALIBRATION_SCENARIO_ID);
   if (!calScenario) {
@@ -72,15 +80,40 @@ export function estimateSensorReliabilityFromCal01(
     );
   }
 
+  const allowedCutoffSet = restrictions?.allowedCalibrationCutoffs
+    ? new Set(restrictions.allowedCalibrationCutoffs)
+    : null;
+  const maxAvailStep =
+    typeof restrictions?.maxTelemetryAvailableStep === 'number' &&
+    Number.isFinite(restrictions.maxTelemetryAvailableStep)
+      ? restrictions.maxTelemetryAvailableStep
+      : null;
+
   // Strictly isolate CAL01 packets and CAL01 truth (NEVER access BLIND01 / BLIND02)
-  const calThermal = dataset.thermalPackets.filter(
-    (p) => p.scenario_id === CALIBRATION_SCENARIO_ID
-  );
+  // When maxTelemetryAvailableStep is supplied, exclude future/unavailable packets from sample & consensus stats.
+  const calThermal = dataset.thermalPackets.filter((p) => {
+    if (p.scenario_id !== CALIBRATION_SCENARIO_ID) return false;
+    if (maxAvailStep !== null) {
+      if (p.hasTemporalError || p.available_step === null || p.available_step > maxAvailStep) {
+        return false;
+      }
+    }
+    return true;
+  });
   const calCheckpoints = dataset.checkpoints
-    .filter((c) => c.scenario_id === CALIBRATION_SCENARIO_ID && c.cutoff_step !== null)
+    .filter(
+      (c) =>
+        c.scenario_id === CALIBRATION_SCENARIO_ID &&
+        c.cutoff_step !== null &&
+        (allowedCutoffSet === null || allowedCutoffSet.has(c.cutoff_step))
+    )
     .sort((a, b) => a.cutoff_step! - b.cutoff_step!);
   const calTruth = dataset.calibrationTruth.filter(
-    (t) => t.scenario_id === CALIBRATION_SCENARIO_ID && t.valid && t.cutoff_step !== null
+    (t) =>
+      t.scenario_id === CALIBRATION_SCENARIO_ID &&
+      t.valid &&
+      t.cutoff_step !== null &&
+      (allowedCutoffSet === null || allowedCutoffSet.has(t.cutoff_step))
   );
 
   // Build CAL01 truth lookup: `${cutoff_step}::${cell_id}` -> CalibrationTruthRecord

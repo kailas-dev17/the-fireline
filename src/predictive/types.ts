@@ -37,6 +37,21 @@ export const ENGINEERED_FEATURE_NAMES = [
 
 export type FeatureName = (typeof ENGINEERED_FEATURE_NAMES)[number];
 
+/**
+ * Approved causal 6-feature subset genuinely observable/derivable from BLACKOUT CAL01
+ * via B2 weather fusion and B3 fire-front reconstruction (no terrain/fuel/history fabrication).
+ */
+export const CAL01_CAUSAL_FEATURE_NAMES = [
+  'temperatureC',
+  'humidityPct',
+  'windSpeedKmh',
+  'windDirectionAlignment',
+  'distanceToFireM',
+  'neighborBurningCount',
+] as const;
+
+export type Cal01FeatureName = (typeof CAL01_CAUSAL_FEATURE_NAMES)[number];
+
 export const FEATURE_META: Record<
   FeatureName,
   { label: string; unit: string; description: string; min: number; max: number }
@@ -161,6 +176,9 @@ export interface PreparedRecord {
   rowIndex: number;
   x?: number;
   y?: number;
+  /** Optional scenario/checkpoint grouping keys (used for CAL01 Leave-One-Checkpoint-Out CV). */
+  checkpointStep?: number;
+  cellId?: string;
   /** Pre-imputation parsed/domain-clamped feature values (null for missing/invalid) used for leak-free train-only splitting. */
   rawFeatures?: Partial<Record<FeatureName, number | null>>;
   features: FeatureVector;
@@ -173,7 +191,11 @@ export interface PreparedRecord {
   issues: DatasetIssue[];
 }
 
-export type DatasetClassification = 'user_uploaded' | 'synthetic_template_demo' | 'unknown';
+export type DatasetClassification =
+  | 'user_uploaded'
+  | 'synthetic_template_demo'
+  | 'blackout_cal01_calibration'
+  | 'unknown';
 
 export interface DatasetQualityReport {
   sourceName: string;
@@ -251,6 +273,213 @@ export interface EvaluationWarning {
   message: string;
 }
 
+export interface Cal01ClassMetric {
+  riskClass: RiskClass;
+  precision: number;
+  recall: number;
+  f1: number;
+  support: number;
+}
+
+export interface Cal01BinaryTargetMetrics {
+  sampleCount: number;
+  positiveCount: number;
+  prAuc: number;
+  brierScore: number;
+  logLoss: number;
+  precision: number;
+  recall: number;
+  f1: number;
+}
+
+export interface Cal01EvaluationSummary {
+  sampleCount: number;
+  accuracy: number;
+  majorityBaselineAccuracy: number;
+  macroPrecision: number;
+  macroRecall: number;
+  macroF1: number;
+  evaluatedClassCount: number;
+  perClass: Cal01ClassMetric[];
+  confusionMatrix: number[][]; // 4x4 [actual][predicted]
+  highBinary: Cal01BinaryTargetMetrics; // HIGH (+1..+3 steps) one-vs-rest
+  multiclassBrierScore: number | null;
+  multiclassLogLoss: number | null;
+  nearFront: {
+    distanceThresholdM: number;
+    sampleCount: number;
+    positiveAnyCount: number; // MODERATE + HIGH
+    positiveHighCount: number; // HIGH only
+    hardNegativeCount: number; // LOW with distanceToFireM <= threshold
+    accuracy: number;
+    macroF1: number;
+    highPrAuc: number;
+    highBrierScore: number;
+    highF1: number;
+    anySpreadPrAuc: number;
+    anySpreadBrierScore: number;
+    anySpreadF1: number;
+  };
+}
+
+export interface Cal01BaselineComparisonRow {
+  modelId:
+    | 'random_forest_cal01'
+    | 'majority_class'
+    | 'distance_only'
+    | 'heuristic_baseline'
+    | 'b4_forecast';
+  label: string;
+  description: string;
+  probabilityStatus: 'calibrated_b4' | 'forest_leaf_proportions' | 'deterministic_baseline' | 'distance_logistic' | 'constant_majority';
+  metrics: Cal01EvaluationSummary;
+}
+
+export interface Cal01CheckpointFoldReport {
+  heldOutCutoffStep: number;
+  trainingCutoffs: number[];
+  trainCount: number;
+  testCount: number;
+  classSupport: Record<RiskClass, number>;
+  metrics: Cal01EvaluationSummary;
+}
+
+export interface FeatureSupportRange {
+  feature: Cal01FeatureName;
+  min: number;
+  max: number;
+  q1: number;
+  q3: number;
+  median: number;
+  mean: number;
+  std: number;
+}
+
+export interface OodFeatureCheck {
+  feature: Cal01FeatureName;
+  label: string;
+  unit: string;
+  liveValue: number;
+  trainMin: number;
+  trainMax: number;
+  status: 'in_range' | 'out_of_distribution';
+  direction: 'below' | 'above' | 'within';
+}
+
+export interface Cal01OodReport {
+  isOutOfDistribution: boolean;
+  checkedCount: number;
+  outOfRangeCount: number;
+  checks: OodFeatureCheck[];
+  summary: string;
+}
+
+export interface Cal01UpstreamIsolationStatus {
+  b2TruthRestricted: boolean;
+  b2TelemetryRestricted: boolean;
+  b3ModelRestricted: boolean;
+  b3ThresholdRestricted: boolean;
+  b4BaselineRestricted: boolean;
+  nestedTrainingOofVerified: boolean;
+  checkpoint66UntouchedDuringSelection: boolean;
+  blindGroundTruthAccessed: false;
+}
+
+export interface Cal01DecisionRuleCandidate {
+  rule: 'argmax' | 'balanced_prior_adjusted';
+  valAccuracy: number;
+  valMacroF1: number;
+  valHighF1: number;
+  valHighPrAuc: number;
+  valMulticlassLogLoss: number | null;
+}
+
+export interface Cal01ForwardThreeWayReport {
+  validationScheme: 'forward_only_three_way';
+  trainCheckpoints: number[];
+  validationCheckpoint: number;
+  testCheckpoint: number;
+  maxCalibrationTelemetryStep: number;
+  trainCount: number;
+  validationCount: number;
+  testCount: number;
+  validationClassSupport: Record<RiskClass, number>;
+  testClassSupport: Record<RiskClass, number>;
+  ruleCandidatesOnValidation: Cal01DecisionRuleCandidate[];
+  selectedDecisionRule: 'argmax' | 'balanced_prior_adjusted';
+  selectionCriterion: string;
+  validationMetrics: Cal01EvaluationSummary;
+  validationBaselines: Cal01BaselineComparisonRow[];
+  testMetrics: Cal01EvaluationSummary;
+  testBaselines: Cal01BaselineComparisonRow[];
+  upstreamB3BurningThreshold: number;
+  upstreamB3ModelVersion: string;
+  upstreamB4ModelVersion: string;
+}
+
+export interface LegacyPhase2ModelSnapshot {
+  id: string;
+  name: string;
+  trainedAt: string;
+  cohortSize: number;
+  b3BurningThreshold: number | null;
+  upstreamLeaked: true;
+  leakageDisclosure: string;
+  locoSummary: Cal01EvaluationSummary;
+  locoBaselines: Cal01BaselineComparisonRow[];
+  forwardTwoWaySummary?: Cal01EvaluationSummary;
+  forwardTwoWayBaselines?: Cal01BaselineComparisonRow[];
+}
+
+export interface Cal01TrainingReport {
+  version: string;
+  validationPipelineVersion?: 'phase2_global_upstream' | 'phase3_leakage_free_nested_v1';
+  calibrationScenario: 'CAL01';
+  trainedAt: string;
+  datasetFingerprint?: string;
+  checkpoints: number[];
+  cohortDefinition: string;
+  cohortSize: number;
+  classDistribution: Record<RiskClass, number>;
+  trainedClasses: RiskClass[];
+  omittedClasses: RiskClass[];
+  featureNames: Cal01FeatureName[];
+  weightingStrategy: 'inverse_frequency_balanced' | 'none';
+  b3ModelVersion: string;
+  b4ModelVersion: string;
+  b3BurningThreshold: number;
+  temporalIntegrityVerified: boolean;
+  blindGroundTruthAccessed: false;
+  upstreamIsolation?: Cal01UpstreamIsolationStatus;
+  featureSupportRanges?: FeatureSupportRange[];
+  oodWarningThresholds?: Record<Cal01FeatureName, { min: number; max: number }>;
+  nestedPipelineStats?: {
+    uniqueRestrictedB2B3Fits: number;
+    uniqueRestrictedB4Fits: number;
+    durationMs: number;
+  };
+  loco: {
+    validationScheme: 'leave_one_checkpoint_out';
+    pooledOof: Cal01EvaluationSummary;
+    perCheckpointFolds: Cal01CheckpointFoldReport[];
+    baselines: Cal01BaselineComparisonRow[];
+  };
+  forwardTemporal: {
+    validationScheme: 'forward_only_temporal_split';
+    trainCheckpoints: number[];
+    testCheckpoints: number[];
+    trainCount: number;
+    testCount: number;
+    classSupport: Record<RiskClass, number>;
+    metrics: Cal01EvaluationSummary;
+    perCheckpoint: Cal01CheckpointFoldReport[];
+    baselines: Cal01BaselineComparisonRow[];
+  };
+  forwardThreeWay?: Cal01ForwardThreeWayReport;
+  legacyPhase2Snapshot?: LegacyPhase2ModelSnapshot | null;
+  limitations: string[];
+}
+
 export interface ModelEvaluationMetrics {
   accuracy: number;
   macroPrecision: number;
@@ -261,11 +490,16 @@ export interface ModelEvaluationMetrics {
   trainCount: number;
   testCount: number;
   testSplitRatio: number;
-  validationMethod?: 'row_level_random_stratified';
+  validationMethod?: 'row_level_random_stratified' | 'leave_one_checkpoint_out';
   evaluatedClassCount?: number;
   missingTestClasses?: RiskClass[];
   datasetClassification?: DatasetClassification;
   warnings?: EvaluationWarning[];
+  majorityBaselineAccuracy?: number;
+  highPrAuc?: number;
+  highBrierScore?: number;
+  multiclassBrierScore?: number | null;
+  multiclassLogLoss?: number | null;
 }
 
 export interface FeatureImportanceEntry {
@@ -283,6 +517,12 @@ export interface TrainedRandomForestModel {
   datasetClassification: DatasetClassification;
   config: RandomForestConfig;
   featureNames: FeatureName[];
+  featureSchemaVersion?: 'fireline_11_v1' | 'blackout_cal01_6_v1';
+  trainedClasses?: RiskClass[];
+  classWeighting?: 'none' | 'inverse_frequency_balanced';
+  /** Optional training-fold class priors for balanced-accuracy argmax (never alters saved leaf probs). */
+  classDecisionPriors?: [number, number, number, number];
+  discreteDecisionRule?: 'argmax' | 'balanced_prior_adjusted';
   /** Training-partition-only preprocessing statistics (mean, std, median, etc.) reused for test evaluation and inference. */
   normalizationStats: Record<FeatureName, FeatureNormalizationStat>;
   /** Identifies whether normalizationStats were fit strictly on the training split ('train_only') or on a legacy pre-E3.1 dataset. */
@@ -290,6 +530,7 @@ export interface TrainedRandomForestModel {
   trees: DecisionTreeNode[];
   evaluation: ModelEvaluationMetrics;
   featureImportances: FeatureImportanceEntry[];
+  cal01Report?: Cal01TrainingReport;
 }
 
 export interface CellFactorContribution {
@@ -356,6 +597,8 @@ export interface PredictiveModelAdapter {
 
 export interface PersistedPredictiveState {
   model: TrainedRandomForestModel | null;
+  /** Immutable archived Phase 2 CAL01 model preserved verbatim when Phase 3 is promoted. */
+  legacyPhase2Model?: TrainedRandomForestModel | null;
   datasetReport: DatasetQualityReport | null;
   preparedRecords: PreparedRecord[]; // stored for retraining with new hyperparameters
   historicalGrid: number[] | null;   // optional 4096 values (0-1) from uploaded coords

@@ -70,18 +70,18 @@ export function DualSeriesComparisonChart({
 
   return (
     <div className="w-full">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#98aba0]">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#9aa8b8]">
         <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-0.5 w-3 bg-[#e59834]" />
             Baseline (Nearest)
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-3 bg-[#42b87e]" />
+            <span className="inline-block h-0.5 w-3 bg-[#3ec481]" />
             Optimised (Hungarian)
           </span>
         </div>
-        <div className="font-mono text-[11px] tabular-nums text-[#e6ece8]">
+        <div className="font-mono text-[11px] tabular-nums text-[#eef2f6]">
           T+{(targetTick * 10)}m · B: {bPt ? getValue(bPt) : '—'} {unit} · O:{' '}
           {oPt ? getValue(oPt) : '—'} {unit}
         </div>
@@ -113,7 +113,7 @@ export function DualSeriesComparisonChart({
                 x={pad.left - 8}
                 y={y + 3.5}
                 textAnchor="end"
-                className="fill-[#687c71] font-mono text-[10px]"
+                className="fill-[#768598] font-mono text-[10px]"
               >
                 {val}
               </text>
@@ -129,7 +129,7 @@ export function DualSeriesComparisonChart({
               x={xOf(tk)}
               y={height - 10}
               textAnchor="middle"
-              className="fill-[#687c71] font-mono text-[10px]"
+              className="fill-[#768598] font-mono text-[10px]"
             >
               T+{tk * 10}m
             </text>
@@ -149,7 +149,7 @@ export function DualSeriesComparisonChart({
           <path
             d={oPath}
             fill="none"
-            stroke="#42b87e"
+            stroke="#3ec481"
             strokeWidth="2.2"
             strokeLinejoin="round"
           />
@@ -160,7 +160,7 @@ export function DualSeriesComparisonChart({
           y1={pad.top}
           x2={xOf(targetTick)}
           y2={pad.top + plotH}
-          stroke="#2e4238"
+          stroke="#323f52"
           strokeWidth="1"
           strokeDasharray="2 2"
         />
@@ -171,7 +171,7 @@ export function DualSeriesComparisonChart({
             cy={yOf(getValue(bPt))}
             r="3.5"
             fill="#e59834"
-            stroke="#090e0c"
+            stroke="#07090c"
             strokeWidth="1.5"
           />
         )}
@@ -180,8 +180,8 @@ export function DualSeriesComparisonChart({
             cx={xOf(oPt.tick)}
             cy={yOf(getValue(oPt))}
             r="3.5"
-            fill="#42b87e"
-            stroke="#090e0c"
+            fill="#3ec481"
+            stroke="#07090c"
             strokeWidth="1.5"
           />
         )}
@@ -215,15 +215,15 @@ export function BarComparisonMetric({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-[#e6ece8]">{title}</span>
-        <span className="font-mono text-[11px] text-[#687c71]">Lower is better</span>
+        <span className="text-xs font-medium text-[#eef2f6]">{title}</span>
+        <span className="font-mono text-[11px] text-[#768598]">Lower is better</span>
       </div>
 
       <div className="space-y-2.5">
         <div className="space-y-1">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[#98aba0]">Baseline (Nearest)</span>
-            <span className="font-mono text-[#e6ece8] tabular-nums">
+            <span className="text-[#9aa8b8]">Baseline (Nearest)</span>
+            <span className="font-mono text-[#eef2f6] tabular-nums">
               {baselineValue !== null ? `${baselineValue} ${unit}` : nullLabel}
             </span>
           </div>
@@ -237,14 +237,14 @@ export function BarComparisonMetric({
 
         <div className="space-y-1">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[#98aba0]">Optimised (Hungarian)</span>
-            <span className="font-mono text-[#e6ece8] tabular-nums">
+            <span className="text-[#9aa8b8]">Optimised (Hungarian)</span>
+            <span className="font-mono text-[#eef2f6] tabular-nums">
               {optimizedValue !== null ? `${optimizedValue} ${unit}` : nullLabel}
             </span>
           </div>
           <div className="h-2.5 w-full bg-[#131d19]">
             <div
-              className={optimizedValue !== null ? 'h-full bg-[#42b87e]' : 'h-full bg-[#3a281d] border border-[#6e4630] border-dashed'}
+              className={optimizedValue !== null ? 'h-full bg-[#3ec481]' : 'h-full bg-[#3a281d] border border-[#6e4630] border-dashed'}
               style={{ width: `${pctOf(optimizedValue)}%` }}
             />
           </div>
